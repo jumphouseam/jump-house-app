@@ -25,7 +25,7 @@ export default function Premios() {
       <div className="stack" style={{ alignItems: 'center', textAlign: 'center', gap: 6 }}>
         <span className="tag">Acamp Games · 19 a 21 de março</span><h1 className="h1" style={{ fontSize: 32 }}>Prêmios</h1>
         <p className="muted" style={{ maxWidth: 300 }}>Quem mais pontuar até o acampamento leva pra casa. Bora buscar o seu!</p>
-        <img className="float" src="/img/pedras.webp" alt="" style={{ width: 180 }} />
+        <img className="float" src="img/pedras.webp" alt="" style={{ width: 180 }} />
       </div>
       <div className="grid3" style={{ marginTop: 8 }}>{[['1º lugar geral', '#F5F04E'], ['Equipe campeã', '#F39A1E'], ['Maior pescador', '#B8F03A']].map(([t, c], i) => <div key={t} className="pop card" style={{ animationDelay: `${i * 0.15}s`, border: `2px solid ${c}`, textAlign: 'center', padding: '14px 8px', boxShadow: `0 0 24px ${c}44` }}><div style={{ fontSize: 30 }} aria-hidden="true">🏆</div><b className="tag" style={{ color: '#F4EEDC', fontSize: 15, display: 'block' }}>{t}</b><span style={{ fontSize: 12, fontWeight: 700, color: c }}>Em breve</span></div>)}</div>
       <div className="row" style={{ justifyContent: 'space-between', marginTop: 24 }}><h2 className="h2">Itens exclusivos</h2><span className="muted" style={{ fontSize: 12 }}>{total} de {PRIZES.length} liberados</span></div>

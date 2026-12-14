@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -15,7 +16,7 @@ export default function Ranking() {
   const medal = ['#F5F04E', '#C9CED6', '#D08A4E'];
   return (
     <div className="screen">
-      {!T ? <div className="row" style={{ justifyContent: 'space-between' }}><h1 className="h1" style={{ fontSize: 26 }}>Ranking</h1><a href="/" className="chip on" style={{ textDecoration: 'none' }}>Painel</a></div> : <div style={{ position: 'relative', height: 250, borderRadius: 28, overflow: 'hidden', background: T.grad, border: '2px solid #E8C766' }}>
+      {!T ? <div className="row" style={{ justifyContent: 'space-between' }}><h1 className="h1" style={{ fontSize: 26 }}>Ranking</h1><Link to="/" className="chip on" style={{ textDecoration: 'none' }}>Painel</Link></div> : <div style={{ position: 'relative', height: 250, borderRadius: 28, overflow: 'hidden', background: T.grad, border: '2px solid #E8C766' }}>
         <div style={{ height: 34, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px' }}><span className="tag" style={{ color: '#fff', fontSize: 14 }}>Credencial · Acamp Games</span><span className="tag" style={{ fontSize: 14 }}>Nº {String(myPos || 0).padStart(4, '0')}</span></div>
         <img className="float" src={T.img} alt="" style={{ position: 'absolute', right: -20, top: 34, height: 260 }} />
         <div className="stack" style={{ position: 'absolute', left: 18, top: 50, width: 200, gap: 6 }}><img src={T.title} alt={T.name} style={{ width: 130 }} /><b style={{ fontFamily: 'Unbounded', fontSize: 20, textTransform: 'uppercase', lineHeight: 1.05 }}>{profile.full_name}</b><span style={{ fontSize: 12, color: '#FFE9C2' }}>{profile.bairro}</span></div>

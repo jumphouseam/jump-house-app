@@ -13,12 +13,12 @@ export default function Sobre() {
   return (
     <div className="screen">
       <div className="stack">
-        <img src="/img/logo.png" alt="Jump House" style={{ width: 54 }} />
+        <img src="img/logo.png" alt="Jump House" style={{ width: 54 }} />
         <span className="tag">Rede de jovens · MIR Sede</span>
         <h1 className="h1">Conheça a <span style={{ color: '#F5F04E' }}>Jump House</span></h1>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: '#E2D6FA' }}>Somos a Jump House, a rede de jovens do Ministério Internacional da Restauração, sede do Modelo dos 12 no Brasil. Aqui cada jovem encontra uma casa: um lugar pra conhecer Jesus de verdade, fazer amizades que duram e descobrir o propósito que Deus tem pra sua vida. Toda semana a gente se reúne pra adorar, crescer em célula e alcançar a nossa geração.</p>
         <div className="row" style={{ flexWrap: 'wrap' }}><span className="chip on" style={{ display: 'inline-flex', alignItems: 'center' }}>Todo sábado · 19h30</span><span className="chip" style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid rgba(245,240,78,.6)' }}>MIR Sede · Ponta Negra</span></div>
-        <img className="float" src="/img/grupo.webp" alt="Mascotes das equipes" style={{ width: '100%' }} />
+        <img className="float" src="img/grupo.webp" alt="Mascotes das equipes" style={{ width: '100%' }} />
       </div>
       <div className="stack" style={{ marginTop: 20 }}>
         <h2 className="h2" style={{ fontSize: 22 }}>O que é <span style={{ color: '#F5F04E' }}>JUMP</span></h2>
@@ -26,7 +26,7 @@ export default function Sobre() {
       </div>
       <div className="card stack" style={{ marginTop: 24, background: 'radial-gradient(90% 70% at 50% 40%, rgba(122,40,210,.7), transparent 75%), rgba(28,10,58,.7)', borderColor: 'rgba(245,240,78,.35)' }}>
         <h2 className="h2">Nossos pastores</h2>
-        <div className="grid2">{[['Helcio Maia', 'PASTOR', '/img/helcio.webp'], ['Larissa Terra Nova Maia', 'PASTORA', '/img/larissa.webp']].map(([n, t, img]) => <div key={n} className="stack" style={{ alignItems: 'center', gap: 0 }}><img className="float" src={img} alt={n} style={{ width: '100%', height: 240, objectFit: 'contain', objectPosition: 'bottom' }} /><Plate t={t} n={n} purple /></div>)}</div>
+        <div className="grid2">{[['Helcio Maia', 'PASTOR', 'img/helcio.webp'], ['Larissa Terra Nova Maia', 'PASTORA', 'img/larissa.webp']].map(([n, t, img]) => <div key={n} className="stack" style={{ alignItems: 'center', gap: 0 }}><img className="float" src={img} alt={n} style={{ width: '100%', height: 240, objectFit: 'contain', objectPosition: 'bottom' }} /><Plate t={t} n={n} purple /></div>)}</div>
       </div>
       <div className="stack" style={{ marginTop: 24, gap: 22 }}>
         <h2 className="h2" style={{ fontSize: 22 }}>Líderes das equipes</h2>

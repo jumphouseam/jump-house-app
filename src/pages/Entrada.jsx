@@ -2,19 +2,19 @@ import React, { useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 export default function Entrada() {
   const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [showMail, setShowMail] = useState(false); const [err, setErr] = useState('');
-  const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+  const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
   const mail = async () => {
     setErr(''); const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
     if (error) setErr('Não deu pra enviar agora. Tenta de novo em alguns minutos.'); else setSent(true);
   };
   return (
-    <div className="screen plain" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, #7A28D2 0%, rgba(122,40,210,0) 70%), #12082A url(/img/bg.webp) center/cover' }}>
+    <div className="screen plain" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, #7A28D2 0%, rgba(122,40,210,0) 70%), #12082A url(img/bg.webp) center/cover' }}>
       <div className="stack" style={{ alignItems: 'center', marginTop: 40, textAlign: 'center' }}>
-        <img className="pop" src="/img/logo.png" alt="Jump House" style={{ width: 84 }} />
+        <img className="pop" src="img/logo.png" alt="Jump House" style={{ width: 84 }} />
         <h1 className="h1 fade" style={{ fontSize: 44, animationDelay: '.3s' }}>JUMP<br />HOUSE</h1>
         <span className="tag fade" style={{ animationDelay: '.45s' }}>Rede de jovens · MIR Sede</span>
       </div>
-      <img className="float fade" src="/img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', marginTop: 20, animationDelay: '.7s', filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.6))' }} />
+      <img className="float fade" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', marginTop: 20, animationDelay: '.7s', filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.6))' }} />
       <div className="stack fade" style={{ marginTop: 'auto', animationDelay: '1s' }}>
         {!showMail && <>
           <button className="btn" style={{ background: '#fff', fontFamily: 'Sora', fontWeight: 700 }} onClick={google}>

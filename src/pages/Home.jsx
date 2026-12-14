@@ -31,7 +31,7 @@ export default function Home() {
   const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
   const maxT = Math.max(1, ...teams.map((t) => Number(t.total)));
   const ev = feed.length ? feed[k % feed.length] : null;
-  const link = `${window.location.origin}/c/${profile.invite_code}`;
+  const link = `${window.location.origin}${import.meta.env.BASE_URL}c/${profile.invite_code}`;
 
   const doCheckin = (blob) => {
     setCk('loc');
@@ -80,7 +80,7 @@ export default function Home() {
           <span><span style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 84, lineHeight: .85, color: '#F5F04E', textShadow: '0 4px 0 #5B16A0' }}>{Math.floor(diff / 864e5)}</span> <b style={{ fontFamily: 'Unbounded', color: '#F5F04E' }}>DIAS</b></span>
           <span style={{ fontFamily: 'Big Shoulders Display', fontWeight: 800, fontSize: 20 }}>{pad(Math.floor(diff / 36e5) % 24)}H {pad(Math.floor(diff / 6e4) % 60)}M {pad(Math.floor(diff / 1e3) % 60)}S</span>
         </div>
-        <img className="float" src="/img/pedras.webp" alt="" style={{ position: 'absolute', right: -34, bottom: -14, width: 220 }} />
+        <img className="float" src="img/pedras.webp" alt="" style={{ position: 'absolute', right: -34, bottom: -14, width: 220 }} />
       </div>
 
       <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => setCk('cam')} disabled={Boolean(ck)}>

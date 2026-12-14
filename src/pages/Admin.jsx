@@ -73,7 +73,7 @@ function Adms() {
   useEffect(() => { load(); }, []);
   const ok = async (id) => { await supabase.from('profiles').update({ role: 'admin' }).eq('id', id); load(); };
   const no = async (id) => { await supabase.from('profiles').update({ wants_admin: false }).eq('id', id); load(); };
-  return <div className="stack"><p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{window.location.origin}/adm</b>. Quem entra por ele não participa de equipe nem do ranking.</p>{!list.length && <p className="muted">Nenhum pedido de admin esperando.</p>}{list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><div className="row"><button className="btn" onClick={() => ok(p.id)}>LIBERAR ADMIN</button><button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div></div>)}</div>;
+  return <div className="stack"><p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{window.location.origin}${import.meta.env.BASE_URL}adm</b>. Quem entra por ele não participa de equipe nem do ranking.</p>{!list.length && <p className="muted">Nenhum pedido de admin esperando.</p>}{list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><div className="row"><button className="btn" onClick={() => ok(p.id)}>LIBERAR ADMIN</button><button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div></div>)}</div>;
 }
 const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Local', Config], ['adms', 'Admins', Adms]];
 export default function Admin() {
