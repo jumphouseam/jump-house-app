@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { supabase, DEMO } from '../lib/supabase.js';
 export default function Entrada() {
-  const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [showMail, setShowMail] = useState(!DEMO); const [err, setErr] = useState('');
+  const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [showMail, setShowMail] = useState(!DEMO); const [err, setErr] = useState(''); const [code, setCode] = useState(''); const [busy, setBusy] = useState(false);
+  const verify = async () => { setBusy(true); setErr(''); const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' }); setBusy(false); if (error) setErr('Código inválido ou expirado. Confere o e-mail ou pede um novo.'); };
   const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
   const mail = async () => {
     setErr(''); const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : '') } });
@@ -26,11 +27,18 @@ export default function Entrada() {
         {showMail && !sent && <>
           <label className="lbl" htmlFor="em">Seu e-mail</label>
           <input id="em" className="field" type="email" inputMode="email" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="btn" disabled={!email.includes('@')} onClick={mail}>RECEBER LINK DE ACESSO</button>
+          <button className="btn" disabled={!email.includes('@')} onClick={mail}>RECEBER CÓDIGO DE ACESSO</button>
           {DEMO && <button className="btn ghost" onClick={() => setShowMail(false)}>Voltar</button>}
           {err && <p className="muted">{err}</p>}
         </>}
-        {sent && <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um link pra {email}. Toca nele pra entrar.</p></div>}
+        {sent && <>
+          <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um código pra {email}. Digita ele aqui embaixo.</p></div>
+          <label className="lbl" htmlFor="cd">Código do e-mail</label>
+          <input id="cd" className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ fontSize: 26, letterSpacing: '.4em', textAlign: 'center' }} />
+          <button className="btn" disabled={code.length < 6 || busy} onClick={verify}>{busy ? 'ENTRANDO...' : 'ENTRAR'}</button>
+          <button className="btn ghost" onClick={() => { setSent(false); setCode(''); setErr(''); }}>Usar outro e-mail</button>
+          {err && <p className="muted">{err}</p>}
+        </>}
         <p className="muted" style={{ textAlign: 'center', fontSize: 11 }}>Ao continuar, você aceita os Termos de uso e a Política de privacidade da Jump House.</p>
       </div>
     </div>
