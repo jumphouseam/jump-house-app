@@ -49,6 +49,7 @@ function Q(table) {
     eq(c, v) { st.f.push((r) => r[c] === v); return q; },
     in(c, v) { st.f.push((r) => v.includes(r[c])); return q; },
     not(c, _o, v) { st.f.push((r) => r[c] !== v); return q; },
+    neq(c, v) { st.f.push((r) => r[c] !== v); return q; },
     order(c, o) { st.ord = { c, asc: o?.ascending !== false }; return q; },
     limit(n) { st.lim = n; return q; },
     maybeSingle() { st.one = 'maybe'; return q; },
@@ -90,7 +91,8 @@ export const mockSupabase = {
 };
 function login() {
   const id = 'me-' + uid();
-  db.profiles.push({ id, full_name: '', role: 'admin', invite_code: Math.random().toString(36).slice(2, 10), avatar: {}, onboarding_done: false, is_cell_leader: false });
+  const adm = localStorage.getItem('jh_adm') === '1';
+  db.profiles.push({ id, full_name: adm ? 'Admin Jump House' : '', whatsapp: adm ? '92900000000' : undefined, wants_admin: adm, role: 'admin', invite_code: Math.random().toString(36).slice(2, 10), avatar: {}, onboarding_done: false, is_cell_leader: false });
   db.session = { user: { id, email: 'demo@jumphouse.app' } }; save(); setTimeout(fire, 0);
   return { data: {}, error: null };
 }

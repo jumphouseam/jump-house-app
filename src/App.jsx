@@ -18,12 +18,40 @@ function Convite() {
   useEffect(() => { if (code) localStorage.setItem('jh_convite', code.toLowerCase()); }, [code]);
   return <Navigate to="/" replace />;
 }
+function Aguardando() {
+  const { signOut } = useAuth();
+  return (
+    <div className="screen plain" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16, minHeight: '100dvh' }}>
+      <span className="tag kick">Administração</span>
+      <h1 className="h1" style={{ fontSize: 28 }}>Pedido enviado!</h1>
+      <p className="muted" style={{ fontSize: 16 }}>Seu acesso de admin precisa ser aprovado por outro administrador. Assim que liberar, é só abrir o app de novo.</p>
+      <button className="btn ghost" onClick={() => window.location.reload()}>JÁ FOI APROVADO? ATUALIZAR</button>
+      <button className="btn ghost" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button>
+    </div>
+  );
+}
+
+function EntradaAdm() {
+  localStorage.setItem('jh_adm', '1');
+  return <Navigate to="/" replace />;
+}
+
 function Gate() {
   const { session, profile } = useAuth();
   const loc = useLocation();
   if (session === undefined) return <div className="screen plain" />;
   if (!session) return <Entrada />;
   if (!profile) return <div className="screen plain" />;
+  const staff = profile.role === 'admin' && profile.wants_admin && !profile.team_id;
+  if (profile.wants_admin && profile.role !== 'admin') return <Aguardando />;
+  if (staff) return (
+    <Routes>
+      <Route path="/" element={<Admin />} />
+      <Route path="/ranking" element={<Ranking />} />
+      <Route path="/jump" element={<Sobre />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
   if (!profile.team_id || !profile.whatsapp || !profile.full_name) return <Cadastro />;
   if (!profile.onboarding_done && loc.pathname !== '/admin') return <Onboarding />;
   return (
@@ -46,6 +74,7 @@ export default function App() {
       {DEMO && <div style={{ position: 'fixed', top: 'env(safe-area-inset-top)', left: 0, right: 0, zIndex: 100, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', padding: '3px 0', background: '#F5F04E', color: '#1A0B2E' }}>MODO DEMONSTRAÇÃO · DADOS DE EXEMPLO</div>}
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
+        <Route path="/adm" element={<EntradaAdm />} />
         <Route path="*" element={<Gate />} />
       </Routes>
     </AuthProvider>

@@ -8,7 +8,8 @@ button{font-family:inherit}
 .screen.plain{padding-bottom:24px}
 .h1{font-family:'Unbounded',sans-serif;font-weight:900;font-size:30px;line-height:1;margin:0;text-transform:uppercase}
 .h2{font-family:'Unbounded',sans-serif;font-weight:800;font-size:18px;margin:0;text-transform:uppercase}
-.tag{display:inline-block;align-self:flex-start;font-family:'Sora',sans-serif;font-weight:800;font-size:12px;letter-spacing:.14em;color:#1A0B2E;background:var(--amarelo);border-radius:999px;padding:5px 12px;text-transform:uppercase}
+.tag{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:16px;letter-spacing:.08em;color:var(--amarelo);text-transform:uppercase;text-shadow:0 1px 8px rgba(10,3,24,.9)}
+.tag.kick{display:inline-block;align-self:flex-start;font-family:'Sora',sans-serif;font-size:12px;letter-spacing:.14em;color:#1A0B2E;background:var(--amarelo);border-radius:999px;padding:5px 12px;text-shadow:none}
 .h1{text-shadow:0 2px 14px rgba(10,3,24,.9)}
 .lbl{display:block;color:#F3ECFF;font-size:15px;font-weight:700;margin:14px 0 8px;text-shadow:0 1px 8px rgba(10,3,24,.95)}
 .muted{color:#E2D6FA;font-size:14px;line-height:1.5;text-shadow:0 1px 8px rgba(10,3,24,.9)}
@@ -20,7 +21,7 @@ button{font-family:inherit}
 .field{width:100%;height:58px;border-radius:18px;border:1.5px solid rgba(200,170,255,.35);background:rgba(14,5,32,.88);color:var(--creme);font-family:'Sora',sans-serif;font-size:17px;font-weight:600;padding:0 18px;outline:none}
 .field:focus{border-color:var(--amarelo)}
 .field::placeholder{color:#A79CC6}
-.chip{height:44px;padding:0 14px;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:13px;background:rgba(244,238,220,.1);color:var(--creme)}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 14px;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:13px;background:rgba(244,238,220,.1);color:var(--creme)}
 .chip.on{background:var(--amarelo);color:#1A0B2E}
 .stack{display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:10px;align-items:center}

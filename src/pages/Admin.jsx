@@ -67,11 +67,21 @@ function Jovens() {
   };
   return <div className="stack"><p className="muted">{list.length} jovens cadastrados.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button>{list.slice(0, 50).map((p) => <div key={p.id} className="card"><b>{p.full_name || '(sem nome)'}</b><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
 }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Local', Config]];
+function Adms() {
+  const [list, setList] = useState([]);
+  const load = () => supabase.from('profiles').select('id,full_name,whatsapp').eq('wants_admin', true).neq('role', 'admin').then(({ data }) => setList(data || []));
+  useEffect(() => { load(); }, []);
+  const ok = async (id) => { await supabase.from('profiles').update({ role: 'admin' }).eq('id', id); load(); };
+  const no = async (id) => { await supabase.from('profiles').update({ wants_admin: false }).eq('id', id); load(); };
+  return <div className="stack"><p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{window.location.origin}/adm</b>. Quem entra por ele não participa de equipe nem do ranking.</p>{!list.length && <p className="muted">Nenhum pedido de admin esperando.</p>}{list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><div className="row"><button className="btn" onClick={() => ok(p.id)}>LIBERAR ADMIN</button><button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div></div>)}</div>;
+}
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Local', Config], ['adms', 'Admins', Adms]];
 export default function Admin() {
-  const { profile } = useAuth(); const [t, setT] = useState('lideres');
+  const { profile, signOut } = useAuth(); const [t, setT] = useState('lideres');
+  const staff = !profile.team_id;
   if (profile.role !== 'admin') return <div className="screen plain"><p className="muted">Área só pra admins.</p><Link to="/">Voltar</Link></div>;
   const C = TABS.find((x) => x[0] === t)[2];
-  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1><Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link></div>
+  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6 }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
+    {staff && <p className="muted" style={{ marginTop: 6 }}>Olá, {profile.full_name?.split(' ')[0]}! Painel da administração da Jump House.</p>}
     <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div><C /></div>;
 }

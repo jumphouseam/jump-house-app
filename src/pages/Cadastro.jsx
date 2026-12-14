@@ -31,15 +31,16 @@ export default function Cadastro() {
   useEffect(() => { supabase.from('profiles_public').select('team_id').then(({ data }) => { const c = {}; (data || []).forEach((p) => { if (p.team_id) c[p.team_id] = (c[p.team_id] || 0) + 1; }); setCounts(c); }); }, []);
 
   const isMinor = useMemo(() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return (Date.now() - d) / 31557600000 < 18; }, [f.birth]);
-  const conv = inv === true && inviter;
+  const adm = localStorage.getItem('jh_adm') === '1';
+  const conv = !adm && inv === true && inviter;
   const finalTeam = conv ? inviter.team_id : team;
-  const steps = ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
+  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
   const cur = steps[Math.min(step, steps.length - 1)];
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
     nasc: /^\d{2}\/\d{2}\/\d{4}$/.test(f.birth), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
     celula: true, caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.cellBairro && f.cellSince && f.cellDay,
-    termos: f.terms && (!isMinor || f.guardian.trim().length > 5)
+    termos: f.terms && (adm || !isMinor || f.guardian.trim().length > 5)
   }[cur];
 
   const save = async () => {
@@ -47,6 +48,10 @@ export default function Cadastro() {
     try {
       let selfie_path = null;
       if (selfie) { const p = `${user.id}/perfil-${Date.now()}.jpg`; const up = await supabase.storage.from('selfies').upload(p, selfie.blob, { contentType: 'image/jpeg' }); if (!up.error) selfie_path = p; }
+      if (adm) {
+        const { error } = await supabase.from('profiles').update({ full_name: f.full_name.trim(), whatsapp: f.whatsapp, wants_admin: true, selfie_path, onboarding_done: true }).eq('id', user.id);
+        if (error) throw error; await refresh(); return;
+      }
       const [d, m, y] = f.birth.split('/');
       const { error } = await supabase.from('profiles').update({
         full_name: f.full_name.trim(), whatsapp: f.whatsapp, birth_date: `${y}-${m}-${d}`, bairro: f.bairro.trim(), team_id: finalTeam,
@@ -68,53 +73,53 @@ export default function Cadastro() {
         <div className="bar" style={{ flex: 1, height: 8 }}><div style={{ width: `${((step + 1) / steps.length) * 100}%`, background: 'linear-gradient(90deg,#F5F04E,#B8F03A)', transition: 'width .4s', animation: 'none' }} /></div>
       </div>
       <div className="stack fade" key={cur} style={{ flex: 1 }}>
-        {cur === 'nome' && <><span className="tag">Bora começar</span><h1 className="h1" style={{ fontSize: 26 }}>Como você se chama?</h1><label className="lbl" htmlFor="n">Nome completo</label><input id="n" className="field" value={f.full_name} onChange={set('full_name')} placeholder="Seu nome e sobrenome" /></>}
-        {cur === 'whats' && <><span className="tag">Contato</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu WhatsApp?</h1><label className="lbl" htmlFor="w">É por ele que você recebe os avisos</label><input id="w" className="field" type="tel" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} placeholder="(92) 9 0000-0000" /></>}
-        {cur === 'convite' && <><span className="tag">Convite</span><h1 className="h1" style={{ fontSize: 26 }}>Alguém te convidou?</h1><p className="muted">Se você chegou por convite, quem te chamou ganha pontos e você entra direto na equipe dela.</p>
+        {cur === 'nome' && <><span className="tag kick">{adm ? 'Acesso da administração' : 'Bora começar'}</span><h1 className="h1" style={{ fontSize: 26 }}>Como você se chama?</h1><label className="lbl" htmlFor="n">Nome completo</label><input id="n" className="field" value={f.full_name} onChange={set('full_name')} placeholder="Seu nome e sobrenome" /></>}
+        {cur === 'whats' && <><span className="tag kick">Contato</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu WhatsApp?</h1><label className="lbl" htmlFor="w">É por ele que você recebe os avisos</label><input id="w" className="field" type="tel" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} placeholder="(92) 9 0000-0000" /></>}
+        {cur === 'convite' && <><span className="tag kick">Convite</span><h1 className="h1" style={{ fontSize: 26 }}>Alguém te convidou?</h1><p className="muted">Se você chegou por convite, quem te chamou ganha pontos e você entra direto na equipe dela.</p>
           <div className="row"><button className={'chip' + (inv === true ? ' on' : '')} style={{ flex: 1, height: 54 }} onClick={() => setInv(true)}>Sim, fui convidado</button><button className={'chip' + (inv === false ? ' on' : '')} style={{ flex: 1, height: 54 }} onClick={() => setInv(false)}>Não</button></div>
           {inv === true && <><label className="lbl" htmlFor="cv">Cole o link ou o código de quem te convidou</label><input id="cv" className="field" value={code} onChange={(e) => setCode(e.target.value)} placeholder="jumphouse.app/c/codigo" />
             {inviter ? <div className="card row" style={{ borderColor: TEAMS[inviter.team_id]?.color }}><img src={TEAMS[inviter.team_id]?.img} alt="" style={{ height: 44 }} /><span style={{ flex: 1 }}><b>Convite encontrado!</b><br /><span className="muted">{inviter.full_name} · Equipe {TEAMS[inviter.team_id]?.name}</span></span></div>
               : code.length > 5 && <p className="muted">Não achamos esse convite. Confere o link com quem te chamou.</p>}</>}</>}
-        {cur === 'nasc' && <><span className="tag">Sobre você</span><h1 className="h1" style={{ fontSize: 26 }}>Quando você nasceu?</h1><label className="lbl" htmlFor="b">Data de nascimento</label><input id="b" className="field" inputMode="numeric" value={f.birth} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 8); if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4); else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2); set('birth')(v); }} placeholder="DD/MM/AAAA" /><p className="muted">No seu aniversário a Jump House inteira vai celebrar você!</p></>}
-        {cur === 'bairro' && <><span className="tag">De onde você é</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu bairro?</h1><label className="lbl" htmlFor="ba">Só o bairro aparece no ranking</label><input id="ba" className="field" value={f.bairro} onChange={set('bairro')} placeholder="Ex.: Ponta Negra" /></>}
-        {cur === 'foto' && <><span className="tag">Foto de perfil</span><h1 className="h1" style={{ fontSize: 26 }}>Sorria pra câmera!</h1>
+        {cur === 'nasc' && <><span className="tag kick">Sobre você</span><h1 className="h1" style={{ fontSize: 26 }}>Quando você nasceu?</h1><label className="lbl" htmlFor="b">Data de nascimento</label><input id="b" className="field" inputMode="numeric" value={f.birth} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 8); if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4); else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2); set('birth')(v); }} placeholder="DD/MM/AAAA" /><p className="muted">No seu aniversário a Jump House inteira vai celebrar você!</p></>}
+        {cur === 'bairro' && <><span className="tag kick">De onde você é</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu bairro?</h1><label className="lbl" htmlFor="ba">Só o bairro aparece no ranking</label><input id="ba" className="field" value={f.bairro} onChange={set('bairro')} placeholder="Ex.: Ponta Negra" /></>}
+        {cur === 'foto' && <><span className="tag kick">Foto de perfil</span><h1 className="h1" style={{ fontSize: 26 }}>Sorria pra câmera!</h1>
           {selfie ? <div className="stack" style={{ alignItems: 'center' }}><img src={selfie.url} alt="Sua foto" style={{ width: 220, height: 220, borderRadius: '50%', border: '4px solid #F5F04E', objectFit: 'cover' }} /><button className="btn ghost" onClick={() => setSelfie(null)}>Tirar de novo</button></div>
             : <Camera onShot={(blob, url) => setSelfie({ blob, url })} />}
           <p className="muted" style={{ textAlign: 'center' }}>A foto é tirada na hora. Só os líderes veem; pra galera aparece o seu avatar.</p></>}
         {cur === 'equipe' && (conv ? <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
-          <Confetti /><span className="tag">Convite aceito</span><h1 className="h1 pop" style={{ fontSize: 40 }}>PARABÉNS!</h1><p className="muted" style={{ fontSize: 16, color: '#E2D6FA' }}>Você é da equipe</p>
+          <Confetti /><span className="tag kick">Convite aceito</span><h1 className="h1 pop" style={{ fontSize: 40 }}>PARABÉNS!</h1><p className="muted" style={{ fontSize: 16, color: '#E2D6FA' }}>Você é da equipe</p>
           <div style={{ position: 'relative', height: 380, width: '100%', display: 'flex', justifyContent: 'center' }}>
             <div aria-hidden="true" style={{ position: 'absolute', top: 30, width: 320, height: 320, borderRadius: '50%', background: `repeating-conic-gradient(${T.color}66 0deg 10deg, transparent 10deg 22deg)`, WebkitMaskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', maskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', animation: 'jhSpin 14s linear infinite' }} />
             <img className="pop float" src={T.img} alt={`Mascote ${T.name}`} style={{ height: 340, position: 'relative', filter: 'drop-shadow(0 20px 26px rgba(0,0,0,.6))' }} />
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 20, width: 260, animationDelay: '.6s' }} />
           </div>
           <p className="card" style={{ margin: 0, padding: '10px 16px', borderRadius: 999 }}>Você chegou pelo convite de <b style={{ color: '#F5F04E' }}>{inviter.full_name}</b></p></div>
-          : <><span className="tag">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>Escolha seu lado</h1>
+          : <><span className="tag kick">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>Escolha seu lado</h1>
             <div className="grid2">{Object.values(TEAMS).map((t) => (
               <button key={t.id} onClick={() => setTeam(t.id)} aria-pressed={team === t.id} style={{ height: 160, borderRadius: 20, background: t.grad, border: team === t.id ? '3px solid #F5F04E' : '1px solid rgba(255,255,255,.18)', position: 'relative', overflow: 'hidden', padding: 0, textAlign: 'left' }}>
                 <img src={t.img} alt="" style={{ position: 'absolute', right: -8, bottom: -36, height: 170 }} />
                 <span style={{ position: 'absolute', left: 12, top: 10, fontFamily: 'Unbounded', fontWeight: 800, fontSize: 13, color: t.light ? '#0B2410' : '#fff' }}>{t.name.toUpperCase()}</span>
                 <span style={{ position: 'absolute', left: 12, top: 30, fontFamily: 'Big Shoulders Display', fontWeight: 800, fontSize: 15, color: t.light ? '#0B2410' : '#fff' }}>{counts[t.id] || 0} membros</span>
               </button>))}</div></>)}
-        {cur === 'celula' && <><span className="tag">Sua célula</span><h1 className="h1" style={{ fontSize: 24 }}>Sua célula e quem te acompanha</h1>
+        {cur === 'celula' && <><span className="tag kick">Sua célula</span><h1 className="h1" style={{ fontSize: 24 }}>Sua célula e quem te acompanha</h1>
           <label className="lbl" htmlFor="ce">Nome da célula</label><input id="ce" className="field" value={f.celula} onChange={set('celula')} placeholder="Ex.: Célula Leões de Judá" />
           <label className="lbl" htmlFor="li">Nome do seu líder de célula</label><input id="li" className="field" value={f.lider} onChange={set('lider')} placeholder="Nome do líder" />
           <label className="lbl" htmlFor="di">Quem é o seu discipulador?</label><input id="di" className="field" value={f.disc} onChange={set('disc')} placeholder="Nome do discipulador" /></>}
-        {cur === 'caminhada' && <><span className="tag">Sua caminhada</span><h1 className="h1" style={{ fontSize: 26 }}>Conta pra gente</h1>
+        {cur === 'caminhada' && <><span className="tag kick">Sua caminhada</span><h1 className="h1" style={{ fontSize: 26 }}>Conta pra gente</h1>
           <div className="card stack"><b>Você já participou do Atualizei New Life?</b><YN v={f.nl} set={set('nl')} /></div>
           <div className="card stack"><b>Você já participou do Atualizei Full?</b><YN v={f.full} set={set('full')} /></div>
           <div className="card stack"><b>Você é líder de célula?</b><span className="muted">Líder de célula é quem já concluiu a Escola de Líderes</span><YN v={f.wantLeader} set={set('wantLeader')} /></div></>}
-        {cur === 'lider' && <><span className="tag">Para líderes de célula</span><h1 className="h1" style={{ fontSize: 24 }}>Conta sobre a sua célula</h1>
+        {cur === 'lider' && <><span className="tag kick">Para líderes de célula</span><h1 className="h1" style={{ fontSize: 24 }}>Conta sobre a sua célula</h1>
           <label className="lbl" htmlFor="cb">Em qual bairro é a sua célula?</label><input id="cb" className="field" value={f.cellBairro} onChange={set('cellBairro')} placeholder="Ex.: Tarumã" />
           <span className="lbl">Há quanto tempo você faz célula?</span><div className="row" style={{ flexWrap: 'wrap' }}>{TEMPOS.map((t) => <button key={t} className={'chip' + (f.cellSince === t ? ' on' : '')} onClick={() => set('cellSince')(t)}>{t}</button>)}</div>
           <span className="lbl">Qual dia da semana ela acontece?</span><div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 6 }}>{DIAS.map((d) => <button key={d} className={'chip' + (f.cellDay === d ? ' on' : '')} style={{ padding: 0, borderRadius: 12 }} onClick={() => set('cellDay')(d)}>{d}</button>)}</div>
           <p className="muted">Um líder da Jump House vai confirmar seu cadastro como líder.</p></>}
-        {cur === 'termos' && <><span className="tag">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
-          <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> Li e aceito os Termos de uso e autorizo o uso da minha foto e dos meus dados pela Jump House.</label>
-          {isMinor && <><label className="lbl" htmlFor="g">Você tem menos de 18: nome e WhatsApp do responsável</label><input id="g" className="field" value={f.guardian} onChange={set('guardian')} placeholder="Nome e telefone do responsável" /></>}
+        {cur === 'termos' && <><span className="tag kick">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
+          <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
+          {!adm && isMinor && <><label className="lbl" htmlFor="g">Você tem menos de 18: nome e WhatsApp do responsável</label><input id="g" className="field" value={f.guardian} onChange={set('guardian')} placeholder="Nome e telefone do responsável" /></>}
           {err && <p className="muted" style={{ color: '#ffb0b0' }}>{err}</p>}</>}
       </div>
-      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? 'FINALIZAR CADASTRO' : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : 'CONTINUAR'}</button>
+      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? (adm ? 'PEDIR ACESSO' : 'FINALIZAR CADASTRO') : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : 'CONTINUAR'}</button>
     </div>
   );
 }
