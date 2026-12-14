@@ -20,9 +20,9 @@ function html(nome: string, teamId: string, code: string) {
   const full = esc(nome);
   const invite = `${APP}/c/${code}`;
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bem-vindo à Jump House</title></head>
-<body style="margin:0;padding:0;background:#12082A;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#12082A;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#2A0B52;border-radius:24px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">
+<body style="margin:0;padding:0;background:#EFE7FF;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE7FF;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#2A0B52;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px rgba(42,11,82,.25);font-family:Arial,Helvetica,sans-serif;">
 <tr><td align="center" style="padding:28px 24px 6px;">
 <img src="${APP}/email/logo.png" width="52" alt="Jump House" style="display:block;border:0;">
 <div style="margin-top:12px;font-size:13px;font-weight:700;color:#F5F04E;letter-spacing:3px;">BEM-VINDO À JUMP HOUSE</div>
