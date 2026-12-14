@@ -61,7 +61,10 @@ Deno.serve(async (req) => {
     if (!me?.email) return new Response(JSON.stringify({ error: "sem_usuario" }), { status: 401, headers: cors });
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: p } = await admin.from("profiles").select("full_name, team_id, invite_code, welcome_sent_at").eq("id", me.id).single();
+    const { data: p0 } = await admin.from("profiles").select("full_name, team_id, invite_code, welcome_sent_at, role").eq("id", me.id).single();
+    const body = await req.json().catch(() => ({}));
+    const teste = body?.teste === true && p0?.role === "admin";
+    const p = teste ? { ...p0, full_name: p0?.full_name || "Jump House", team_id: body.equipe in TEAMS ? body.equipe : "aguia", welcome_sent_at: null } : p0;
     if (!p?.team_id || !p.full_name || !TEAMS[p.team_id]) return new Response(JSON.stringify({ skip: "sem_equipe" }), { headers: cors });
     if (p.welcome_sent_at) return new Response(JSON.stringify({ skip: "ja_enviado" }), { headers: cors });
 
@@ -78,7 +81,7 @@ Deno.serve(async (req) => {
       }),
     });
     if (!r.ok) return new Response(JSON.stringify({ error: "brevo", status: r.status, detail: await r.text() }), { status: 502, headers: cors });
-    await admin.from("profiles").update({ welcome_sent_at: new Date().toISOString() }).eq("id", me.id);
+    if (!teste) await admin.from("profiles").update({ welcome_sent_at: new Date().toISOString() }).eq("id", me.id);
     return new Response(JSON.stringify({ ok: true }), { headers: cors });
   } catch (e) {
     return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: cors });
