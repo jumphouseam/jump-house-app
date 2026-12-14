@@ -1,0 +1,77 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../lib/supabase.js';
+import { useAuth } from '../lib/auth.jsx';
+import { TEAMS } from '../lib/data.js';
+
+function Leaders() {
+  const [list, setList] = useState([]);
+  const load = () => supabase.from('profiles').select('id,full_name,team_id,celula,cell_bairro,cell_since,cell_day,whatsapp').eq('wants_cell_leader', true).eq('is_cell_leader', false).then(({ data }) => setList(data || []));
+  useEffect(() => { load(); }, []);
+  const ok = async (id) => { await supabase.from('profiles').update({ is_cell_leader: true }).eq('id', id); load(); };
+  return <div className="stack">{!list.length && <p className="muted">Nenhum líder esperando aprovação.</p>}{list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">Equipe {TEAMS[p.team_id]?.name} · Célula {p.celula || '-'} · {p.cell_bairro} · {p.cell_day} · {p.cell_since}</span><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => ok(p.id)}>APROVAR COMO LÍDER</button></div>)}</div>;
+}
+function Celulas() {
+  const [list, setList] = useState([]);
+  const load = async () => {
+    const { data } = await supabase.from('checkins').select('id,user_id,event_date,selfie_path').eq('kind', 'celula').eq('status', 'pendente').order('created_at');
+    const ids = [...new Set((data || []).map((c) => c.user_id))]; const { data: ps } = ids.length ? await supabase.from('profiles').select('id,full_name,celula').in('id', ids) : { data: [] };
+    const m = Object.fromEntries((ps || []).map((p) => [p.id, p]));
+    const withUrls = await Promise.all((data || []).map(async (c) => ({ ...c, p: m[c.user_id], url: c.selfie_path ? (await supabase.storage.from('selfies').createSignedUrl(c.selfie_path, 3600)).data?.signedUrl : null })));
+    setList(withUrls);
+  };
+  useEffect(() => { load(); }, []);
+  const act = async (id, ok) => { await supabase.rpc('approve_celula', { p_checkin: id, p_ok: ok }); load(); };
+  return <div className="stack">{!list.length && <p className="muted">Nenhuma célula esperando aprovação.</p>}{list.map((c) => <div key={c.id} className="card stack">{c.url && <img src={c.url} alt="Selfie da célula" style={{ width: '100%', borderRadius: 14 }} />}<b>{c.p?.full_name}</b><span className="muted">{c.p?.celula} · semana de {c.event_date}</span><div className="row"><button className="btn" onClick={() => act(c.id, true)}>APROVAR +20</button><button className="btn ghost" onClick={() => act(c.id, false)}>Recusar</button></div></div>)}</div>;
+}
+function Provas() {
+  const [title, setTitle] = useState(''); const [pts, setPts] = useState({}); const [msg, setMsg] = useState('');
+  const save = async () => {
+    const { data, error } = await supabase.from('provas').insert({ title, prova_date: new Date().toISOString().slice(0, 10) }).select().single();
+    if (error) { setMsg('Erro ao salvar.'); return; }
+    for (const [t, v] of Object.entries(pts)) if (Number(v)) await supabase.rpc('score_prova', { p_prova: data.id, p_team: t, p_amount: Number(v) });
+    setMsg('Pontos lançados!'); setTitle(''); setPts({});
+  };
+  return <div className="stack"><label className="lbl" htmlFor="pt">Nome da prova</label><input id="pt" className="field" value={title} onChange={(e) => setTitle(e.target.value)} />{Object.values(TEAMS).map((t) => <div key={t.id} className="row"><b style={{ width: 100, color: t.color }}>{t.name}</b><input className="field" inputMode="numeric" placeholder="Pontos" value={pts[t.id] || ''} onChange={(e) => setPts({ ...pts, [t.id]: e.target.value })} /></div>)}<button className="btn" disabled={!title} onClick={save}>LANÇAR PONTOS</button>{msg && <p className="muted">{msg}</p>}</div>;
+}
+function Devos() {
+  const blank = { dev_date: '', title: '', verse_ref: '', verse_text: '', body: '', challenge: '', questions: [0, 1, 2, 3].map(() => ({ q: '', options: ['', '', ''], correct: 0 })) };
+  const [d, setD] = useState(blank); const [msg, setMsg] = useState('');
+  const setQ = (i, k, v) => { const qs = d.questions.map((q, j) => (j === i ? { ...q, [k]: v } : q)); setD({ ...d, questions: qs }); };
+  const save = async () => { const { error } = await supabase.from('devotionals').upsert(d, { onConflict: 'dev_date' }); setMsg(error ? 'Erro: ' + error.message : 'Devocional salvo!'); if (!error) setD(blank); };
+  return <div className="stack">
+    <label className="lbl" htmlFor="dd">Data</label><input id="dd" className="field" type="date" value={d.dev_date} onChange={(e) => setD({ ...d, dev_date: e.target.value })} />
+    <input className="field" placeholder="Título" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
+    <input className="field" placeholder="Referência (ex.: Salmos 23:1)" value={d.verse_ref} onChange={(e) => setD({ ...d, verse_ref: e.target.value })} />
+    <textarea className="field" style={{ height: 80, paddingTop: 12 }} placeholder="Texto do versículo" value={d.verse_text} onChange={(e) => setD({ ...d, verse_text: e.target.value })} />
+    <textarea className="field" style={{ height: 160, paddingTop: 12 }} placeholder="Reflexão" value={d.body} onChange={(e) => setD({ ...d, body: e.target.value })} />
+    <input className="field" placeholder="Desafio do dia" value={d.challenge} onChange={(e) => setD({ ...d, challenge: e.target.value })} />
+    {d.questions.map((q, i) => <div key={i} className="card stack"><input className="field" placeholder={`Pergunta ${i + 1}`} value={q.q} onChange={(e) => setQ(i, 'q', e.target.value)} />{q.options.map((o, j) => <div key={j} className="row"><input type="radio" name={`c${i}`} checked={q.correct === j} onChange={() => setQ(i, 'correct', j)} aria-label="Resposta certa" style={{ width: 22, height: 22, accentColor: '#F5F04E' }} /><input className="field" placeholder={`Opção ${j + 1}`} value={o} onChange={(e) => setQ(i, 'options', q.options.map((x, k) => (k === j ? e.target.value : x)))} /></div>)}</div>)}
+    <button className="btn" disabled={!d.dev_date || !d.title} onClick={save}>SALVAR DEVOCIONAL</button>{msg && <p className="muted">{msg}</p>}
+  </div>;
+}
+function Config() {
+  const [s, setS] = useState(null); const [msg, setMsg] = useState('');
+  useEffect(() => { supabase.from('settings').select('*').eq('id', 1).single().then(({ data }) => setS(data)); }, []);
+  const here = () => navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.from('settings').update({ church_lat: p.coords.latitude, church_lng: p.coords.longitude }).eq('id', 1); setMsg(error ? 'Erro ao salvar.' : 'Local da igreja salvo!'); setS({ ...s, church_lat: p.coords.latitude, church_lng: p.coords.longitude }); }, () => setMsg('Libere a localização.'), { enableHighAccuracy: true });
+  return <div className="stack"><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
+}
+function Jovens() {
+  const [list, setList] = useState([]);
+  useEffect(() => { supabase.from('profiles').select('*').order('created_at', { ascending: false }).then(({ data }) => setList(data || [])); }, []);
+  const csv = () => {
+    const cols = ['full_name', 'whatsapp', 'birth_date', 'bairro', 'team_id', 'celula', 'lider_celula_nome', 'discipulador', 'did_new_life', 'did_full', 'wants_cell_leader', 'is_cell_leader', 'cell_bairro', 'cell_since', 'cell_day', 'guardian', 'created_at'];
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const txt = [cols.join(';'), ...list.map((p) => cols.map((c) => esc(p[c])).join(';'))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' })); a.download = 'jump-house-jovens.csv'; a.click();
+  };
+  return <div className="stack"><p className="muted">{list.length} jovens cadastrados.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button>{list.slice(0, 50).map((p) => <div key={p.id} className="card"><b>{p.full_name || '(sem nome)'}</b><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
+}
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Local', Config]];
+export default function Admin() {
+  const { profile } = useAuth(); const [t, setT] = useState('lideres');
+  if (profile.role !== 'admin') return <div className="screen plain"><p className="muted">Área só pra admins.</p><Link to="/">Voltar</Link></div>;
+  const C = TABS.find((x) => x[0] === t)[2];
+  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1><Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link></div>
+    <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div><C /></div>;
+}

@@ -1,0 +1,38 @@
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase.js';
+import { useAuth } from '../lib/auth.jsx';
+import { TEAMS } from '../lib/data.js';
+import Nav from '../components/Nav.jsx';
+export default function Ranking() {
+  const { user, profile } = useAuth(); const T = TEAMS[profile.team_id];
+  const [tab, setTab] = useState(0); const [ind, setInd] = useState([]); const [teams, setTeams] = useState([]);
+  useEffect(() => {
+    supabase.from('ranking_individual').select('*').order('total', { ascending: false }).limit(300).then(({ data }) => setInd(data || []));
+    supabase.from('ranking_equipes').select('*').order('total', { ascending: false }).then(({ data }) => setTeams(data || []));
+  }, []);
+  const myPos = ind.findIndex((r) => r.id === user.id) + 1; const me = ind[myPos - 1];
+  const rows = tab === 0 ? ind : tab === 1 ? ind.filter((r) => r.team_id === profile.team_id) : teams.map((t) => ({ id: t.id, full_name: t.name, bairro: 'Membros + provas', team_id: t.id, total: t.total }));
+  const medal = ['#F5F04E', '#C9CED6', '#D08A4E'];
+  return (
+    <div className="screen">
+      <div style={{ position: 'relative', height: 250, borderRadius: 28, overflow: 'hidden', background: T.grad, border: '2px solid #E8C766' }}>
+        <div style={{ height: 34, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px' }}><span className="tag" style={{ color: '#fff', fontSize: 14 }}>Credencial · Acamp Games</span><span className="tag" style={{ fontSize: 14 }}>Nº {String(myPos || 0).padStart(4, '0')}</span></div>
+        <img className="float" src={T.img} alt="" style={{ position: 'absolute', right: -20, top: 34, height: 260 }} />
+        <div className="stack" style={{ position: 'absolute', left: 18, top: 50, width: 200, gap: 6 }}><img src={T.title} alt={T.name} style={{ width: 130 }} /><b style={{ fontFamily: 'Unbounded', fontSize: 20, textTransform: 'uppercase', lineHeight: 1.05 }}>{profile.full_name}</b><span style={{ fontSize: 12, color: '#FFE9C2' }}>{profile.bairro}</span></div>
+        <div className="grid3" style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>{[[Number(me?.total || 0).toLocaleString('pt-BR'), 'PONTOS'], ['#' + (myPos || '-'), 'GERAL'], [T.name.toUpperCase(), 'EQUIPE']].map(([v, l]) => <div key={l} style={{ padding: '8px 0', borderRadius: 14, background: 'rgba(10,6,20,.62)', textAlign: 'center' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 24, color: '#F5F04E', lineHeight: 1 }}>{v}</div><div className="tag" style={{ fontSize: 12, color: '#fff' }}>{l}</div></div>)}</div>
+      </div>
+      <div className="card" style={{ marginTop: 12, padding: 4, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 4 }}>{['Geral', 'Minha equipe', 'Equipes'].map((l, i) => <button key={l} onClick={() => setTab(i)} style={{ height: 40, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 13, background: tab === i ? '#F5F04E' : 'transparent', color: tab === i ? '#1A0B2E' : '#D9D3BE' }}>{l}</button>)}</div>
+      <div className="stack" style={{ marginTop: 10, gap: 8 }}>
+        {rows.map((r, i) => { const mine = r.id === user.id; return (
+          <div key={r.id} className="fade row" style={{ animationDelay: `${Math.min(i, 10) * 50}ms`, height: 54, borderRadius: 16, padding: '0 14px', background: mine ? 'rgba(245,240,78,.14)' : 'rgba(18,8,42,.72)', border: mine ? '1px solid #F5F04E' : '1px solid rgba(200,170,255,.15)' }}>
+            <b style={{ width: 26, fontFamily: 'Unbounded', color: i < 3 ? medal[i] : '#A9A38E' }}>{i + 1}</b>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: TEAMS[r.team_id]?.color }} />
+            <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14, display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.full_name || 'Sem nome'}</b><span className="muted" style={{ fontSize: 11 }}>{tab === 2 ? r.bairro : `${TEAMS[r.team_id]?.name || ''} · ${r.bairro || ''}`}</span></span>
+            <b style={{ fontFamily: 'Unbounded', color: '#F5F04E' }}>{Number(r.total).toLocaleString('pt-BR')}</b>
+          </div>); })}
+        {!rows.length && <p className="muted">O ranking começa no primeiro check-in. Bora!</p>}
+      </div>
+      <Nav />
+    </div>
+  );
+}

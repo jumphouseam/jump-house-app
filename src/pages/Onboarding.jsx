@@ -1,0 +1,25 @@
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase.js';
+import { useAuth } from '../lib/auth.jsx';
+import { TEAMS, CAMP } from '../lib/data.js';
+export default function Onboarding() {
+  const { user, refresh } = useAuth(); const [s, setS] = useState(0); const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
+  const done = async () => { await supabase.from('profiles').update({ onboarding_done: true }).eq('id', user.id); refresh(); };
+  const slides = [
+    <><span className="tag">Rede de jovens · MIR Sede</span><h1 className="h1">Bem-vindo à <span style={{ color: '#F5F04E' }}>Jump House</span></h1><p className="muted" style={{ fontSize: 16 }}>A selva tá chamando. Junte-se à sua equipe e viva o Acamp Games 2027.</p><img className="float" src="/img/grupo.webp" alt="Mascotes" style={{ width: '110%', marginLeft: '-5%', marginTop: 30 }} /></>,
+    <><span className="tag">4 equipes · 1 selva</span><h1 className="h1">Cada equipe, <span style={{ color: '#F5F04E' }}>um mascote</span></h1><div className="grid2" style={{ marginTop: 10 }}>{Object.values(TEAMS).map((t) => <div key={t.id} style={{ height: 150, borderRadius: 22, background: t.grad, position: 'relative', overflow: 'hidden' }}><img className="float" src={t.img} alt="" style={{ position: 'absolute', right: -8, bottom: -40, height: 180 }} /><span style={{ position: 'absolute', left: 14, top: 12, fontFamily: 'Unbounded', fontWeight: 800, fontSize: 14, color: t.light ? '#0B2410' : '#fff' }}>{t.name.toUpperCase()}</span></div>)}</div></>,
+    <><span className="tag">Como pontuar</span><h1 className="h1">Cada passo <span style={{ color: '#F5F04E' }}>conta</span></h1>{[['Jump House', 'Check-in no sábado, 19h30', '+10'], ['Célula realizada', 'Para o líder, 1 por semana', '+20'], ['Nova vida', 'Quem você convidou chegou', '+15'], ['Devocional do dia', '4 perguntas de 0,25', '+1']].map(([a, b, p]) => <div key={a} className="card row" style={{ justifyContent: 'space-between' }}><span><b>{a}</b><br /><span className="muted" style={{ fontSize: 12 }}>{b}</span></span><b style={{ fontFamily: 'Unbounded', fontSize: 22, color: '#F5F04E' }}>{p}</b></div>)}</>,
+    <><span className="tag">Seu link · sua missão</span><h1 className="h1">Chame sua <span style={{ color: '#F5F04E' }}>galera</span></h1><p className="muted">Você ganha um link só seu. Cada nova vida que chega por ele vale pontos, e quem ela convidar também conta pra você.</p><div className="card"><div className="row" style={{ justifyContent: 'space-between', fontFamily: 'Big Shoulders Display', fontWeight: 800, color: '#C9B8F0' }}><span>SUA REDE</span><span>CADASTRO · PRESENÇA</span></div>{[['Você convidou', '+15 · +5'], ['O convidado dele', '+3 · +2'], ['E o próximo', '+2 · +1']].map(([a, b], i) => <div key={a} className="row" style={{ justifyContent: 'space-between', paddingLeft: i * 12, marginTop: 8 }}><b>{a}</b><b style={{ color: '#F5F04E', fontFamily: 'Unbounded' }}>{b}</b></div>)}</div></>,
+    <><span className="tag">19 · 20 · 21 de março</span><h1 className="h1">Rumo ao <span style={{ color: '#F5F04E' }}>acamp</span></h1><div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8 }}>{[[Math.floor(diff / 864e5), 'DIAS'], [pad(Math.floor(diff / 36e5) % 24), 'HORAS'], [pad(Math.floor(diff / 6e4) % 60), 'MIN'], [pad(Math.floor(diff / 1e3) % 60), 'SEG']].map(([v, l]) => <div key={l} className="card" style={{ textAlign: 'center', padding: '12px 0' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 40, color: '#F5F04E' }}>{v}</div><div className="muted" style={{ fontSize: 11 }}>{l}</div></div>)}</div><p className="muted">Os maiores pontuadores levam prêmios no Acamp Games.</p><img className="float" src="/img/pedras.webp" alt="" style={{ width: '80%', alignSelf: 'center' }} /></>
+  ];
+  return (
+    <div className="screen plain" style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
+      <div className="row" style={{ justifyContent: 'space-between' }}><img src="/img/logo.png" alt="" style={{ width: 28 }} /><button onClick={done} style={{ background: 'none', border: 0, color: '#F4EEDC', fontFamily: 'Big Shoulders Display', fontWeight: 800, fontSize: 16, padding: 12 }}>PULAR</button></div>
+      <div className="stack fade" key={s} style={{ flex: 1, marginTop: 20 }}>{slides[s]}</div>
+      <div className="row" style={{ justifyContent: 'center', margin: '16px 0' }}>{slides.map((_, i) => <button key={i} aria-label={`Tela ${i + 1}`} onClick={() => setS(i)} style={{ width: i === s ? 28 : 8, height: 8, borderRadius: 4, border: 0, padding: 0, background: i === s ? '#F5F04E' : 'rgba(244,238,220,.35)', transition: 'width .3s' }} />)}</div>
+      {s < slides.length - 1 ? <button className="btn" onClick={() => setS(s + 1)}>PRÓXIMO</button> : <button className="btn purple" onClick={done}>BORA PRA SELVA!</button>}
+    </div>
+  );
+}
