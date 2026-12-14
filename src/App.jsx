@@ -42,8 +42,8 @@ function Gate() {
 export default function App() {
   return (
     <AuthProvider>
-      {DEMO && <style>{'body{padding-top:18px}'}</style>}
-      {DEMO && <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', padding: '3px 0', background: '#F5F04E', color: '#1A0B2E' }}>MODO DEMONSTRAÇÃO · DADOS DE EXEMPLO</div>}
+      {DEMO && <style>{':root{--demo:22px}'}</style>}
+      {DEMO && <div style={{ position: 'fixed', top: 'env(safe-area-inset-top)', left: 0, right: 0, zIndex: 100, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', padding: '3px 0', background: '#F5F04E', color: '#1A0B2E' }}>MODO DEMONSTRAÇÃO · DADOS DE EXEMPLO</div>}
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
         <Route path="*" element={<Gate />} />
