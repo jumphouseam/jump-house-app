@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { supabase } from '../lib/supabase.js';
+import { supabase, DEMO } from '../lib/supabase.js';
 export default function Entrada() {
-  const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [showMail, setShowMail] = useState(false); const [err, setErr] = useState('');
+  const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [showMail, setShowMail] = useState(!DEMO); const [err, setErr] = useState('');
   const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
   const mail = async () => {
     setErr(''); const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
@@ -27,7 +27,7 @@ export default function Entrada() {
           <label className="lbl" htmlFor="em">Seu e-mail</label>
           <input id="em" className="field" type="email" inputMode="email" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           <button className="btn" disabled={!email.includes('@')} onClick={mail}>RECEBER LINK DE ACESSO</button>
-          <button className="btn ghost" onClick={() => setShowMail(false)}>Voltar</button>
+          {DEMO && <button className="btn ghost" onClick={() => setShowMail(false)}>Voltar</button>}
           {err && <p className="muted">{err}</p>}
         </>}
         {sent && <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um link pra {email}. Toca nele pra entrar.</p></div>}
