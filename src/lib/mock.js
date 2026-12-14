@@ -1,0 +1,96 @@
+// MODO DEMONSTRAÇÃO: imita o Supabase com dados de exemplo salvos no próprio aparelho.
+const KEY = 'jh_demo_db_v1';
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' });
+const uid = () => 'u' + Math.random().toString(36).slice(2, 10);
+const NAMES = [['Lucas Andrade', 'aguia', 'Ponta Negra', 214], ['Bia Souza', 'onca', 'Tarumã', 198], ['Rafa Lima', 'camaleao', 'Flores', 176], ['Pedro Costa', 'jacare', 'Aleixo', 162], ['Júlia Rocha', 'onca', 'Parque 10', 151], ['Mateus Nunes', 'aguia', 'Compensa', 140], ['Ana Luiza', 'jacare', 'Cidade Nova', 128], ['Davi Melo', 'camaleao', 'Dom Pedro', 117], ['Sara Freitas', 'aguia', 'Japiim', 104], ['Gabi Ramos', 'onca', 'Centro', 96], ['João Vitor', 'jacare', 'Adrianópolis', 88], ['Lara Pinto', 'camaleao', 'Coroado', 75]];
+function seed() {
+  const profiles = NAMES.map(([n, t, b], i) => ({ id: 'demo' + i, full_name: n, team_id: t, bairro: b, invite_code: 'demo000' + (i % 10), avatar: {}, is_cell_leader: false, birth_date: i === 1 ? '2008-' + today().slice(5) : '2007-05-0' + ((i % 9) + 1), onboarding_done: true }));
+  const reasons = ['presenca_jump', 'nova_vida_g1', 'devocional', 'celula', 'presenca_g1'];
+  const points = [];
+  NAMES.forEach(([, t, , pts], i) => { points.push({ id: points.length + 1, user_id: 'demo' + i, team_id: t, amount: pts, reason: reasons[i % 5], created_at: new Date(Date.now() - i * 600000).toISOString() }); });
+  [['aguia', 420], ['onca', 510], ['jacare', 300], ['camaleao', 380]].forEach(([t, a]) => points.push({ id: points.length + 1, user_id: null, team_id: t, amount: a, reason: 'prova', created_at: new Date(Date.now() - 86400000).toISOString() }));
+  const devotionals = [{ id: 1, dev_date: today(), title: 'Coragem pra começar de novo', verse_ref: 'Isaías 43:19', verse_text: 'Eis que faço uma coisa nova; agora sairá à luz; porventura não a percebeis?', body: 'Tem dia que a gente acorda achando que já perdeu a chance. Mas Deus é especialista em recomeços. Ele não olha só pro que você foi ontem: ele vê quem você pode ser hoje.\n\nRecomeçar não é fraqueza. É fé em ação. Hoje, entrega pra Deus aquilo que você acha que não tem mais jeito, e dá o primeiro passo.', challenge: 'Manda uma mensagem pra alguém que você não fala há tempo e convida pra Jump House no sábado.', questions: [{ q: 'Qual versículo o devocional usou?', options: ['Isaías 43:19', 'João 3:16', 'Salmos 23:1'], correct: 0 }, { q: 'Segundo o texto, recomeçar é...', options: ['Fraqueza', 'Fé em ação', 'Perda de tempo'], correct: 1 }, { q: 'Deus é especialista em quê?', options: ['Cobranças', 'Recomeços', 'Regras'], correct: 1 }, { q: 'Qual é o desafio do dia?', options: ['Ler 3 capítulos', 'Jejuar', 'Convidar alguém pra Jump House'], correct: 2 }] }];
+  return { profiles, points, checkins: [], devotionals, devotional_answers: [], provas: [], settings: [{ id: 1, church_lat: -3.0846, church_lng: -60.0727, church_radius_m: 300 }], session: null };
+}
+let db; try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { db = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+const listeners = new Set();
+const fire = () => listeners.forEach((f) => f('SIGNED_IN', db.session));
+
+function view(name) {
+  const sum = (f) => db.points.filter(f).reduce((a, p) => a + Number(p.amount), 0);
+  if (name === 'profiles_public') return db.profiles.map(({ id, full_name, bairro, team_id, avatar, is_cell_leader, invite_code }) => ({ id, full_name, bairro, team_id, avatar, is_cell_leader, invite_code }));
+  if (name === 'ranking_individual') return db.profiles.filter((p) => p.team_id).map((p) => ({ id: p.id, full_name: p.full_name, bairro: p.bairro, team_id: p.team_id, avatar: p.avatar, total: sum((x) => x.user_id === p.id) }));
+  if (name === 'ranking_equipes') return [['aguia', 'Águia', '#2E62F0'], ['onca', 'Onça', '#F39A1E'], ['jacare', 'Jacaré', '#5E8F30'], ['camaleao', 'Camaleão', '#A6E02E']].map(([id, n, c]) => ({ id, name: n, color: c, total: sum((x) => x.team_id === id) }));
+  if (name === 'aniversariantes_hoje') return db.profiles.filter((p) => p.birth_date && p.birth_date.slice(5) === today().slice(5)).map((p) => ({ id: p.id, full_name: p.full_name, team_id: p.team_id }));
+  return db[name] || (db[name] = []);
+}
+function Q(table) {
+  const st = { f: [], ord: null, lim: null, one: null, op: 'select', val: null, head: false, count: false };
+  const run = () => {
+    let rows = view(table);
+    const match = (r) => st.f.every((fn) => fn(r));
+    if (st.op === 'update') { rows.filter(match).forEach((r) => Object.assign(r, st.val)); save(); return { data: null, error: null }; }
+    if (st.op === 'insert' || st.op === 'upsert') {
+      const arr = [].concat(st.val).map((v) => ({ id: rows.length + 1 + Math.floor(Math.random() * 1e6), created_at: new Date().toISOString(), ...v }));
+      if (st.op === 'upsert') arr.forEach((v) => { const i = rows.findIndex((r) => r.dev_date && r.dev_date === v.dev_date); if (i >= 0) rows[i] = { ...rows[i], ...v }; else rows.push(v); }); else rows.push(...arr);
+      save(); return { data: st.one ? arr[0] : arr, error: null };
+    }
+    rows = rows.filter(match);
+    if (st.ord) rows = [...rows].sort((a, b) => (a[st.ord.c] > b[st.ord.c] ? 1 : a[st.ord.c] < b[st.ord.c] ? -1 : 0) * (st.ord.asc ? 1 : -1));
+    if (st.lim) rows = rows.slice(0, st.lim);
+    rows = rows.map((r) => JSON.parse(JSON.stringify(r)));
+    if (st.head) return { data: null, count: rows.length, error: null };
+    if (st.one) return { data: rows[0] || null, error: st.one === 'single' && !rows[0] ? { message: 'not found' } : null };
+    return { data: rows, count: rows.length, error: null };
+  };
+  const q = {
+    select(_c, o) { if (o?.head) st.head = true; return q; },
+    eq(c, v) { st.f.push((r) => r[c] === v); return q; },
+    in(c, v) { st.f.push((r) => v.includes(r[c])); return q; },
+    not(c, _o, v) { st.f.push((r) => r[c] !== v); return q; },
+    order(c, o) { st.ord = { c, asc: o?.ascending !== false }; return q; },
+    limit(n) { st.lim = n; return q; },
+    maybeSingle() { st.one = 'maybe'; return q; },
+    single() { st.one = 'single'; return q; },
+    update(v) { st.op = 'update'; st.val = v; return q; },
+    insert(v) { st.op = 'insert'; st.val = v; return q; },
+    upsert(v) { st.op = 'upsert'; st.val = v; return q; },
+    then(res, rej) { try { return Promise.resolve(run()).then(res, rej); } catch (e) { return Promise.reject(e).then(res, rej); } }
+  };
+  return q;
+}
+const give = (u, a, r) => { const p = db.profiles.find((x) => x.id === u); if (p) db.points.push({ id: Date.now() + Math.random(), user_id: u, team_id: p.team_id, amount: a, reason: r, created_at: new Date().toISOString() }); };
+export const mockSupabase = {
+  demo: true,
+  auth: {
+    getSession: async () => ({ data: { session: db.session } }),
+    onAuthStateChange: (f) => { listeners.add(f); return { data: { subscription: { unsubscribe: () => listeners.delete(f) } } }; },
+    signInWithOAuth: async () => login(), signInWithOtp: async () => { login(); return { error: null }; },
+    signOut: async () => { db.session = null; save(); listeners.forEach((f) => f('SIGNED_OUT', null)); }
+  },
+  from: (t) => Q(t),
+  rpc: async (name, a) => {
+    const me = db.session?.user?.id;
+    if (name === 'checkin_jump') {
+      if (db.checkins.some((c) => c.user_id === me && c.kind === 'jump' && c.event_date === today())) return { data: 'ja_fez_hoje' };
+      db.checkins.push({ id: Date.now(), user_id: me, kind: 'jump', event_date: today(), status: 'ok' }); give(me, 10, 'presenca_jump'); save(); return { data: 'ok' };
+    }
+    if (name === 'checkin_celula') { db.checkins.push({ id: Date.now(), user_id: me, kind: 'celula', event_date: today(), status: 'pendente', created_at: new Date().toISOString() }); save(); return { data: 'enviado_para_aprovacao' }; }
+    if (name === 'submit_devotional') {
+      const d = db.devotionals.find((x) => x.id === a.p_dev); let sc = 0; d.questions.forEach((q, i) => { if (a.p_answers[i] === q.correct) sc += 0.25; });
+      if (db.devotional_answers.some((x) => x.user_id === me && x.devotional_id === d.id)) return { error: { message: 'ja' } };
+      db.devotional_answers.push({ user_id: me, devotional_id: d.id, score: sc }); if (sc) give(me, sc, 'devocional'); save(); return { data: sc };
+    }
+    if (name === 'approve_celula') { const c = db.checkins.find((x) => x.id === a.p_checkin); if (c) { c.status = a.p_ok ? 'ok' : 'rejeitado'; if (a.p_ok) give(c.user_id, 20, 'celula'); save(); } return { data: null }; }
+    if (name === 'score_prova') { db.points.push({ id: Date.now(), user_id: null, team_id: a.p_team, amount: a.p_amount, reason: 'prova', created_at: new Date().toISOString() }); save(); return { data: null }; }
+    return { data: null };
+  },
+  storage: { from: () => ({ upload: async (p) => ({ data: { path: p }, error: null }), createSignedUrl: async () => ({ data: { signedUrl: null } }) }) }
+};
+function login() {
+  const id = 'me-' + uid();
+  db.profiles.push({ id, full_name: '', role: 'admin', invite_code: Math.random().toString(36).slice(2, 10), avatar: {}, onboarding_done: false, is_cell_leader: false });
+  db.session = { user: { id, email: 'demo@jumphouse.app' } }; save(); setTimeout(fire, 0);
+  return { data: {}, error: null };
+}

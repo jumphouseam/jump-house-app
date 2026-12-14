@@ -1,7 +1,7 @@
 import React, { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
-import { configured } from './lib/supabase.js';
+import { DEMO } from './lib/supabase.js';
 import Entrada from './pages/Entrada.jsx';
 import Cadastro from './pages/Cadastro.jsx';
 import Onboarding from './pages/Onboarding.jsx';
@@ -21,7 +21,6 @@ function Convite() {
 function Gate() {
   const { session, profile } = useAuth();
   const loc = useLocation();
-  if (!configured) return <div className="screen plain"><p className="muted">App sem configuração do Supabase (variáveis de ambiente).</p></div>;
   if (session === undefined) return <div className="screen plain" />;
   if (!session) return <Entrada />;
   if (!profile) return <div className="screen plain" />;
@@ -43,6 +42,8 @@ function Gate() {
 export default function App() {
   return (
     <AuthProvider>
+      {DEMO && <style>{'body{padding-top:18px}'}</style>}
+      {DEMO && <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', padding: '3px 0', background: '#F5F04E', color: '#1A0B2E' }}>MODO DEMONSTRAÇÃO · DADOS DE EXEMPLO</div>}
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
         <Route path="*" element={<Gate />} />

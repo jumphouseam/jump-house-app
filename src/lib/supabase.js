@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+import { mockSupabase } from './mock.js';
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const supabase = createClient(url || 'https://example.supabase.co', key || 'missing', {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-export const configured = Boolean(url && key);
+export const configured = Boolean(url && key && !key.includes('placeholder'));
+export const DEMO = !configured;
+export const supabase = configured
+  ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  : mockSupabase;
