@@ -87,6 +87,7 @@ export const mockSupabase = {
     if (name === 'score_prova') { db.points.push({ id: Date.now(), user_id: null, team_id: a.p_team, amount: a.p_amount, reason: 'prova', created_at: new Date().toISOString() }); save(); return { data: null }; }
     return { data: null };
   },
+  functions: { invoke: async () => ({ data: { demo: true } }) },
   storage: { from: () => ({ upload: async (p) => ({ data: { path: p }, error: null }), createSignedUrl: async () => ({ data: { signedUrl: null } }) }) }
 };
 function login() {

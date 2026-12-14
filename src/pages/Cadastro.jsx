@@ -60,7 +60,9 @@ export default function Cadastro() {
         guardian: isMinor ? f.guardian : null, selfie_path
       }).eq('id', user.id);
       if (error) throw error;
-      localStorage.removeItem('jh_convite'); await refresh();
+      localStorage.removeItem('jh_convite');
+      supabase.functions?.invoke('boas-vindas').catch(() => {});
+      await refresh();
     } catch (e) { setErr('Não conseguimos salvar. Confere a internet e tenta de novo.'); setSaving(false); }
   };
   const next = () => (step === steps.length - 1 ? save() : setStep(step + 1));
