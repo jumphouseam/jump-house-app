@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 // GitHub Pages: volta da página 404 para a rota certa
 if (new URLSearchParams(location.search).get('adm') === '1') localStorage.setItem('jh_adm', '1');
+const qc = new URLSearchParams(location.search).get('c'); if (qc && /^[a-z0-9]{4,16}$/i.test(qc)) localStorage.setItem('jh_convite', qc.toLowerCase());
 const redir = sessionStorage.getItem('jh_redir'); if (redir) { sessionStorage.removeItem('jh_redir'); history.replaceState(null, '', redir); }
 import App from './App.jsx';
 import './styles.css';
