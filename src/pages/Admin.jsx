@@ -60,7 +60,7 @@ function Jovens() {
   const [list, setList] = useState([]);
   useEffect(() => { supabase.from('profiles').select('*').order('created_at', { ascending: false }).then(({ data }) => setList(data || [])); }, []);
   const csv = () => {
-    const cols = ['full_name', 'whatsapp', 'birth_date', 'bairro', 'team_id', 'celula', 'lider_celula_nome', 'discipulador', 'did_new_life', 'did_full', 'wants_cell_leader', 'is_cell_leader', 'cell_bairro', 'cell_since', 'cell_day', 'guardian', 'created_at'];
+    const cols = ['full_name', 'whatsapp', 'birth_date', 'bairro', 'team_id', 'celula', 'discipulador', 'did_new_life', 'did_full', 'wants_cell_leader', 'is_cell_leader', 'cell_bairro', 'cell_since', 'cell_day', 'guardian', 'created_at'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const txt = [cols.join(';'), ...list.map((p) => cols.map((c) => esc(p[c])).join(';'))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' })); a.download = 'jump-house-jovens.csv'; a.click();

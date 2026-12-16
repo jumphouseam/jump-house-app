@@ -35,7 +35,7 @@ export default function Cadastro() {
   const vip = !adm && localStorage.getItem('jh_vip') === 'helcio';
   const conv = !adm && !vip && inv === true && inviter;
   const finalTeam = conv ? inviter.team_id : team;
-  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'termos'] : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
+  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
   const cur = steps[Math.min(step, steps.length - 1)];
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
@@ -56,7 +56,7 @@ export default function Cadastro() {
       const [d, m, y] = f.birth.split('/');
       const { error } = await supabase.from('profiles').update({
         full_name: f.full_name.trim(), whatsapp: f.whatsapp, birth_date: `${y}-${m}-${d}`, bairro: f.bairro.trim(), team_id: finalTeam,
-        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : null, celula: f.celula, lider_celula_nome: f.lider, discipulador: f.disc,
+        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : null, celula: f.celula, lider_celula_nome: f.disc, discipulador: f.disc,
         did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.cellBairro || null, cell_since: f.cellSince || null, cell_day: f.cellDay || null,
         guardian: isMinor ? f.guardian : null, selfie_path
       }).eq('id', user.id);
@@ -106,8 +106,7 @@ export default function Cadastro() {
               </button>))}</div></>)}
         {cur === 'celula' && <><span className="tag kick">Sua célula</span><h1 className="h1" style={{ fontSize: 24 }}>Sua célula e quem te acompanha</h1>
           <label className="lbl" htmlFor="ce">Nome da célula</label><input id="ce" className="field" value={f.celula} onChange={set('celula')} placeholder="Ex.: Célula Leões de Judá" />
-          <label className="lbl" htmlFor="li">Nome do seu líder de célula</label><input id="li" className="field" value={f.lider} onChange={set('lider')} placeholder="Nome do líder" />
-          <label className="lbl" htmlFor="di">Quem é o seu discipulador?</label><input id="di" className="field" value={f.disc} onChange={set('disc')} placeholder="Nome do discipulador" /></>}
+          <label className="lbl" htmlFor="di">Quem é o seu líder?</label><input id="di" className="field" value={f.disc} onChange={set('disc')} placeholder="Nome do seu líder (discipulador)" /></>}
         {cur === 'caminhada' && <><span className="tag kick">Sua caminhada</span><h1 className="h1" style={{ fontSize: 26 }}>Conta pra gente</h1>
           <div className="card stack"><b>Você já participou do Atualizei New Life?</b><YN v={f.nl} set={set('nl')} /></div>
           <div className="card stack"><b>Você já participou do Atualizei Full?</b><YN v={f.full} set={set('full')} /></div>
