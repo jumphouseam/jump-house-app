@@ -51,6 +51,39 @@ function html(nome: string, teamId: string, code: string) {
 </table></td></tr></table></body></html>`;
 }
 
+function vipHtml(nome: string, teamId: string) {
+  const t = TEAMS[teamId];
+  const full = esc(nome);
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seja bem-vindo, Big Boss</title></head>
+<body style="margin:0;padding:0;background:#EFE7FF;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE7FF;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#1A0B2E;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px rgba(42,11,82,.3);font-family:Arial,Helvetica,sans-serif;border:3px solid #E8C766;">
+<tr><td align="center" style="padding:30px 24px 0;background:#2A0B52;background-image:linear-gradient(180deg,#5B16A0,#1A0B2E);">
+<img src="${APP}/email/logo.png" width="64" alt="Jump House" style="display:block;border:0;">
+<div style="margin-top:10px;font-size:13px;font-weight:700;color:#F5F04E;letter-spacing:4px;">CONVITE ESPECIAL · JUMP HOUSE</div>
+<div style="margin-top:10px;font-size:34px;line-height:38px;font-weight:900;color:#FFFFFF;">SEJA BEM-VINDO,<br><span style="color:#F5F04E;">BIG BOSS!</span> 👑</div>
+</td></tr>
+<tr><td style="padding:22px 22px 6px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(160deg,#F5D76E,#B8860B);border-radius:22px;border:3px solid #FFF3B0;">
+<tr><td style="padding:18px 18px 0;" valign="top">
+<div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#3A2400;">CREDENCIAL OURO · ACAMP GAMES 2027</div>
+<div style="margin-top:6px;font-size:24px;line-height:28px;font-weight:900;color:#1A0B2E;">${full}</div>
+<div style="margin-top:4px;font-size:14px;font-weight:800;color:#3A2400;">COORDENADOR DA REDE JUMP HOUSE</div>
+<div style="margin-top:10px;display:inline-block;background:${t.color};color:${t.text};font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;">Escolheu a Equipe ${t.name}</div>
+</td><td width="150" align="right" valign="bottom" style="padding:10px 10px 0 0;"><img src="${APP}/email/helcio.png" width="140" alt="" style="display:block;border:0;"></td></tr>
+</table>
+</td></tr>
+<tr><td align="center" style="padding:12px 18px 0;"><img src="${APP}/email/${teamId}.png" width="180" alt="Mascote da equipe ${t.name}" style="display:block;width:180px;height:auto;border:0;"></td></tr>
+<tr><td align="center" style="padding:0 18px 6px;"><img src="${APP}/email/t_${teamId}.png" width="220" alt="${t.name}" style="display:block;width:240px;height:auto;border:0;"></td></tr>
+<tr><td style="padding:14px 28px 0;">
+<p style="margin:0;font-size:16px;line-height:24px;color:#E2D6FA;">Pastor, é uma honra ter o senhor no app da <b style="color:#F5F04E;">Jump House</b>. Daqui o senhor acompanha cada jovem, cada equipe e cada nova vida rumo ao <b style="color:#FFFFFF;">Acamp Games, 19 a 21 de março</b>.</p>
+<p style="margin:12px 0 0;font-size:15px;line-height:24px;color:#FFFFFF;">🏆 Ranking ao vivo das equipes<br>🔥 Novas vidas chegando pelos convites<br>📖 Devocional diário da rede</p>
+</td></tr>
+<tr><td align="center" style="padding:22px 28px 26px;"><a href="${APP}/" style="display:inline-block;background:#F5F04E;color:#1A0B2E;font-size:17px;font-weight:900;letter-spacing:1px;text-decoration:none;padding:16px 36px;border-radius:16px;">ABRIR O APP</a></td></tr>
+<tr><td align="center" style="padding:16px;background:#12082A;font-size:11px;color:#8F84AE;letter-spacing:2px;">JOVENS EM UNIDADE MULTIPLICANDO O PODER</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -61,10 +94,11 @@ Deno.serve(async (req) => {
     if (!me?.email) return new Response(JSON.stringify({ error: "sem_usuario" }), { status: 401, headers: cors });
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: p0 } = await admin.from("profiles").select("full_name, team_id, invite_code, welcome_sent_at, role").eq("id", me.id).single();
+    const { data: p0 } = await admin.from("profiles").select("full_name, team_id, invite_code, welcome_sent_at, role, vip").eq("id", me.id).single();
     const body = await req.json().catch(() => ({}));
     const teste = body?.teste === true && p0?.role === "admin";
-    const p = teste ? { ...p0, full_name: p0?.full_name || "Jump House", team_id: body.equipe in TEAMS ? body.equipe : "aguia", welcome_sent_at: null } : p0;
+    const testeVip = teste && body?.vip === true;
+    const p = teste ? { ...p0, full_name: p0?.full_name || "Jump House", team_id: body.equipe in TEAMS ? body.equipe : "aguia", welcome_sent_at: null, vip: testeVip ? "pastor" : p0?.vip } : p0;
     if (!p?.team_id || !p.full_name || !TEAMS[p.team_id]) return new Response(JSON.stringify({ skip: "sem_equipe" }), { headers: cors });
     if (p.welcome_sent_at) return new Response(JSON.stringify({ skip: "ja_enviado" }), { headers: cors });
 
@@ -76,8 +110,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         sender: { name: "Jump House", email: Deno.env.get("SENDER_EMAIL") ?? "jumphouseam@gmail.com" },
         to: [{ email: me.email, name: p.full_name }],
-        subject: `Bem-vindo à Equipe ${TEAMS[p.team_id].name}, ${p.full_name.split(" ")[0]}! 🔥`,
-        htmlContent: html(p.full_name, p.team_id, p.invite_code),
+        subject: p.vip === "pastor" ? "Seja bem-vindo, Big Boss! 👑" : `Bem-vindo à Equipe ${TEAMS[p.team_id].name}, ${p.full_name.split(" ")[0]}! 🔥`,
+        htmlContent: p.vip === "pastor" ? vipHtml(p.full_name, p.team_id) : html(p.full_name, p.team_id, p.invite_code),
       }),
     });
     if (!r.ok) return new Response(JSON.stringify({ error: "brevo", status: r.status, detail: await r.text() }), { status: 502, headers: cors });

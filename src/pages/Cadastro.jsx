@@ -32,14 +32,15 @@ export default function Cadastro() {
 
   const isMinor = useMemo(() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return (Date.now() - d) / 31557600000 < 18; }, [f.birth]);
   const adm = localStorage.getItem('jh_adm') === '1';
-  const conv = !adm && inv === true && inviter;
+  const vip = !adm && localStorage.getItem('jh_vip') === 'helcio';
+  const conv = !adm && !vip && inv === true && inviter;
   const finalTeam = conv ? inviter.team_id : team;
-  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
+  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'termos'] : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
   const cur = steps[Math.min(step, steps.length - 1)];
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
     nasc: /^\d{2}\/\d{2}\/\d{4}$/.test(f.birth), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
-    celula: true, caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.cellBairro && f.cellSince && f.cellDay,
+    boss: true, celula: true, caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.cellBairro && f.cellSince && f.cellDay,
     termos: f.terms && (adm || !isMinor || f.guardian.trim().length > 5)
   }[cur];
 
@@ -55,12 +56,12 @@ export default function Cadastro() {
       const [d, m, y] = f.birth.split('/');
       const { error } = await supabase.from('profiles').update({
         full_name: f.full_name.trim(), whatsapp: f.whatsapp, birth_date: `${y}-${m}-${d}`, bairro: f.bairro.trim(), team_id: finalTeam,
-        invited_by: conv ? inviter.id : null, celula: f.celula, lider_celula_nome: f.lider, discipulador: f.disc,
+        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : null, celula: f.celula, lider_celula_nome: f.lider, discipulador: f.disc,
         did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.cellBairro || null, cell_since: f.cellSince || null, cell_day: f.cellDay || null,
         guardian: isMinor ? f.guardian : null, selfie_path
       }).eq('id', user.id);
       if (error) throw error;
-      localStorage.removeItem('jh_convite');
+      localStorage.removeItem('jh_convite'); localStorage.removeItem('jh_vip');
       supabase.functions?.invoke('boas-vindas').catch(() => {});
       await refresh();
     } catch (e) { setErr('Não conseguimos salvar. Confere a internet e tenta de novo.'); setSaving(false); }
@@ -75,7 +76,7 @@ export default function Cadastro() {
         <div className="bar" style={{ flex: 1, height: 8 }}><div style={{ width: `${((step + 1) / steps.length) * 100}%`, background: 'linear-gradient(90deg,#F5F04E,#B8F03A)', transition: 'width .4s', animation: 'none' }} /></div>
       </div>
       <div className="stack fade" key={cur} style={{ flex: 1 }}>
-        {cur === 'nome' && <><span className="tag kick">{adm ? 'Acesso da administração' : 'Bora começar'}</span><h1 className="h1" style={{ fontSize: 26 }}>Como você se chama?</h1><label className="lbl" htmlFor="n">Nome completo</label><input id="n" className="field" value={f.full_name} onChange={set('full_name')} placeholder="Seu nome e sobrenome" /></>}
+        {cur === 'nome' && <><span className="tag kick">{adm ? 'Acesso da administração' : vip ? 'Convite especial 👑' : 'Bora começar'}</span><h1 className="h1" style={{ fontSize: 26 }}>Como você se chama?</h1><label className="lbl" htmlFor="n">Nome completo</label><input id="n" className="field" value={f.full_name} onChange={set('full_name')} placeholder="Seu nome e sobrenome" /></>}
         {cur === 'whats' && <><span className="tag kick">Contato</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu WhatsApp?</h1><label className="lbl" htmlFor="w">É por ele que você recebe os avisos</label><input id="w" className="field" type="tel" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} placeholder="(92) 9 0000-0000" /></>}
         {cur === 'convite' && <><span className="tag kick">Convite</span><h1 className="h1" style={{ fontSize: 26 }}>Alguém te convidou?</h1><p className="muted">Se você chegou por convite, quem te chamou ganha pontos e você entra direto na equipe dela.</p>
           <div className="row"><button className={'chip' + (inv === true ? ' on' : '')} style={{ flex: 1, height: 54 }} onClick={() => setInv(true)}>Sim, fui convidado</button><button className={'chip' + (inv === false ? ' on' : '')} style={{ flex: 1, height: 54 }} onClick={() => setInv(false)}>Não</button></div>
@@ -96,7 +97,7 @@ export default function Cadastro() {
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 20, width: 260, animationDelay: '.6s' }} />
           </div>
           <p className="card" style={{ margin: 0, padding: '10px 16px', borderRadius: 999 }}>Você chegou pelo convite de <b style={{ color: '#F5F04E' }}>{inviter.full_name}</b></p></div>
-          : <><span className="tag kick">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>Escolha seu lado</h1>
+          : <><span className="tag kick">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>{vip ? 'Pastor, escolha a sua equipe' : 'Escolha seu lado'}</h1>
             <div className="grid2">{Object.values(TEAMS).map((t) => (
               <button key={t.id} onClick={() => setTeam(t.id)} aria-pressed={team === t.id} style={{ height: 160, borderRadius: 20, background: t.grad, border: team === t.id ? '3px solid #F5F04E' : '1px solid rgba(255,255,255,.18)', position: 'relative', overflow: 'hidden', padding: 0, textAlign: 'left' }}>
                 <img src={t.img} alt="" style={{ position: 'absolute', right: -8, bottom: -36, height: 170 }} />
@@ -116,12 +117,22 @@ export default function Cadastro() {
           <span className="lbl">Há quanto tempo você faz célula?</span><div className="row" style={{ flexWrap: 'wrap' }}>{TEMPOS.map((t) => <button key={t} className={'chip' + (f.cellSince === t ? ' on' : '')} onClick={() => set('cellSince')(t)}>{t}</button>)}</div>
           <span className="lbl">Qual dia da semana ela acontece?</span><div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 6 }}>{DIAS.map((d) => <button key={d} className={'chip' + (f.cellDay === d ? ' on' : '')} style={{ padding: 0, borderRadius: 12 }} onClick={() => set('cellDay')(d)}>{d}</button>)}</div>
           <p className="muted">Um líder da Jump House vai confirmar seu cadastro como líder.</p></>}
+        {cur === 'boss' && T && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <Confetti /><span className="tag kick">Coordenador da rede</span>
+          <h1 className="h1 pop" style={{ fontSize: 38, lineHeight: 1.05 }}>SEJA BEM-VINDO,<br /><span style={{ color: '#F5F04E' }}>BIG BOSS!</span></h1>
+          <div style={{ position: 'relative', height: 330, width: '100%', display: 'flex', justifyContent: 'center' }}>
+            <div aria-hidden="true" style={{ position: 'absolute', top: 10, width: 320, height: 320, borderRadius: '50%', background: 'repeating-conic-gradient(#F5F04E55 0deg 10deg, transparent 10deg 22deg)', WebkitMaskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', maskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', animation: 'jhSpin 14s linear infinite' }} />
+            <img className="pop float" src={T.img} alt={`Mascote ${T.name}`} style={{ height: 300, position: 'relative', filter: 'drop-shadow(0 20px 26px rgba(0,0,0,.6))' }} />
+            <span className="pop" aria-hidden="true" style={{ position: 'absolute', top: -14, fontSize: 64, animationDelay: '.4s' }}>👑</span>
+            <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 0, width: 240, animationDelay: '.6s' }} />
+          </div>
+          <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>A rede tá completa agora. <b style={{ color: '#F5F04E' }}>Equipe {T.name}</b> ganhou o reforço mais forte do Acamp Games.</p></div>}
         {cur === 'termos' && <><span className="tag kick">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
           <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
           {!adm && isMinor && <><label className="lbl" htmlFor="g">Você tem menos de 18: nome e WhatsApp do responsável</label><input id="g" className="field" value={f.guardian} onChange={set('guardian')} placeholder="Nome e telefone do responsável" /></>}
           {err && <p className="muted" style={{ color: '#ffb0b0' }}>{err}</p>}</>}
       </div>
-      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? (adm ? 'PEDIR ACESSO' : 'FINALIZAR CADASTRO') : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : 'CONTINUAR'}</button>
+      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? (adm ? 'PEDIR ACESSO' : 'FINALIZAR CADASTRO') : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : cur === 'boss' ? 'BORA, PASTOR!' : 'CONTINUAR'}</button>
     </div>
   );
 }

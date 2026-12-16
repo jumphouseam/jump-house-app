@@ -9,7 +9,7 @@ const I = {
 const items = [['/', 'Início', I.home], ['/ranking', 'Ranking', I.rank], ['/premios', 'Prêmios', I.prize], ['/avatar', 'Avatar', I.avatar], ['/jump', 'Jump House', I.info]];
 export default function Nav() {
   const { profile } = useAuth();
-  const staff = profile?.role === 'admin' && profile?.wants_admin && !profile?.team_id;
+  const staff = ['admin', 'observador'].includes(profile?.role) && profile?.wants_admin && !profile?.team_id;
   const list = staff ? [['/', 'Painel', I.home], ['/ranking', 'Ranking', I.rank], ['/jump', 'Jump House', I.info]] : items;
   return (
     <nav className="nav" aria-label="Menu principal" style={staff ? { gridTemplateColumns: 'repeat(3,1fr)' } : undefined}>

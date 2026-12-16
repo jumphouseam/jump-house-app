@@ -5,7 +5,7 @@ export default function Entrada() {
   const verify = async () => { setBusy(true); setErr(''); const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' }); setBusy(false); if (error) setErr('Código inválido ou expirado. Confere o e-mail ou pede um novo.'); };
   const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
   const mail = async () => {
-    setErr(''); const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
+    setErr(''); const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_vip') ? '?boss=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
     if (error) setErr('Não deu pra enviar agora. Tenta de novo em alguns minutos.'); else setSent(true);
   };
   return (
@@ -14,6 +14,7 @@ export default function Entrada() {
         <img className="pop" src="img/logo.png" alt="Jump House" style={{ width: 84 }} />
         <h1 className="h1 fade" style={{ fontSize: 44, animationDelay: '.3s' }}>JUMP<br />HOUSE</h1>
         <span className="tag fade" style={{ animationDelay: '.45s' }}>Rede de jovens · MIR Sede</span>
+        {localStorage.getItem('jh_vip') === 'helcio' && <span className="tag kick fade" style={{ animationDelay: '.6s', marginTop: 10 }}>👑 Convite especial · Pastor Helcio</span>}
       </div>
       <img className="float fade" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', marginTop: 20, animationDelay: '.7s', filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.6))' }} />
       <div className="stack fade" style={{ marginTop: 'auto', animationDelay: '1s' }}>

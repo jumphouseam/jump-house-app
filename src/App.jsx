@@ -31,6 +31,11 @@ function Aguardando() {
   );
 }
 
+function EntradaVip() {
+  localStorage.setItem('jh_vip', 'helcio'); localStorage.removeItem('jh_convite'); localStorage.removeItem('jh_adm');
+  return <Navigate to="/" replace />;
+}
+
 function EntradaAdm() {
   localStorage.setItem('jh_adm', '1');
   return <Navigate to="/" replace />;
@@ -42,8 +47,8 @@ function Gate() {
   if (session === undefined) return <div className="screen plain" />;
   if (!session) return <Entrada />;
   if (!profile) return <div className="screen plain" />;
-  const staff = profile.role === 'admin' && profile.wants_admin && !profile.team_id;
-  if (profile.wants_admin && profile.role !== 'admin') return <Aguardando />;
+  const staff = ['admin', 'observador'].includes(profile.role) && profile.wants_admin && !profile.team_id;
+  if (profile.wants_admin && !['admin', 'observador'].includes(profile.role)) return <Aguardando />;
   if (staff) return (
     <Routes>
       <Route path="/" element={<Admin />} />
@@ -75,6 +80,7 @@ export default function App() {
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
         <Route path="/adm" element={<EntradaAdm />} />
+        <Route path="/boss" element={<EntradaVip />} />
         <Route path="*" element={<Gate />} />
       </Routes>
     </AuthProvider>
