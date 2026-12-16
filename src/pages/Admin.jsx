@@ -60,12 +60,16 @@ function Jovens() {
   const [list, setList] = useState([]);
   useEffect(() => { supabase.from('profiles').select('*').order('created_at', { ascending: false }).then(({ data }) => setList(data || [])); }, []);
   const csv = () => {
-    const cols = ['full_name', 'whatsapp', 'birth_date', 'bairro', 'team_id', 'celula', 'discipulador', 'did_new_life', 'did_full', 'wants_cell_leader', 'is_cell_leader', 'cell_bairro', 'cell_since', 'cell_day', 'guardian', 'created_at'];
+    const cols = ['full_name', 'whatsapp', 'birth_date', 'bairro', 'team_id', 'in_cell', 'discipulador', 'did_new_life', 'did_full', 'wants_cell_leader', 'leads_cell', 'is_cell_leader', 'cell_bairro', 'cell_since', 'cell_day', 'guardian', 'created_at'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const txt = [cols.join(';'), ...list.map((p) => cols.map((c) => esc(p[c])).join(';'))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' })); a.download = 'jump-house-jovens.csv'; a.click();
   };
-  return <div className="stack"><p className="muted">{list.length} jovens cadastrados.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button>{list.slice(0, 50).map((p) => <div key={p.id} className="card"><b>{p.full_name || '(sem nome)'}</b><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
+  const j = list.filter((p) => p.team_id);
+  const n = (fn) => j.filter(fn).length;
+  const M = [['Jovens cadastrados', j.length], ['Fazem parte de célula', n((p) => p.in_cell)], ['Ainda sem célula', n((p) => p.in_cell === false)], ['Líderes formados na Escola', n((p) => p.wants_cell_leader)], ['Líderes fazendo célula', n((p) => p.wants_cell_leader && p.leads_cell)], ['Líderes sem célula agora', n((p) => p.wants_cell_leader && p.leads_cell === false)], ['Fizeram o New Life', n((p) => p.did_new_life)], ['Fizeram o Full', n((p) => p.did_full)]];
+  return <div className="stack"><b>Mapa da rede</b><div className="grid2">{M.map(([l, v]) => <div key={l} className="card" style={{ padding: '12px 14px' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 30, color: '#F5F04E', lineHeight: 1 }}>{v}</div><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{l}</div></div>)}</div>
+  <p className="muted">A planilha traz cada jovem com célula, líder, caminhada e liderança, pra igreja acompanhar de perto.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button>{list.slice(0, 50).map((p) => <div key={p.id} className="card"><b>{p.full_name || '(sem nome)'}</b><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
 }
 function Adms() {
   const [list, setList] = useState([]); const [team, setTeam] = useState([]);

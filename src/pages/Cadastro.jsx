@@ -17,7 +17,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function Cadastro() {
   const { user, profile, refresh } = useAuth();
   const [step, setStep] = useState(0);
-  const [f, setF] = useState({ full_name: profile?.full_name || '', whatsapp: '', birth: '', bairro: '', celula: '', lider: '', disc: '', nl: null, full: null, wantLeader: null, cellBairro: '', cellSince: '', cellDay: '', guardian: '', terms: false });
+  const [f, setF] = useState({ full_name: profile?.full_name || '', whatsapp: '', birth: '', bairro: '', celula: '', lider: '', disc: '', nl: null, full: null, wantLeader: null, inCell: null, leadsCell: null, cellBairro: '', cellSince: '', cellDay: '', guardian: '', terms: false });
   const [inv, setInv] = useState(null); const [code, setCode] = useState(localStorage.getItem('jh_convite') || ''); const [inviter, setInviter] = useState(null);
   const [team, setTeam] = useState(null); const [counts, setCounts] = useState({}); const [selfie, setSelfie] = useState(null); const [saving, setSaving] = useState(false); const [err, setErr] = useState('');
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v?.target ? v.target.value : v }));
@@ -40,7 +40,7 @@ export default function Cadastro() {
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
     nasc: /^\d{2}\/\d{2}\/\d{4}$/.test(f.birth), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
-    boss: true, celula: true, caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.cellBairro && f.cellSince && f.cellDay,
+    boss: true, celula: f.inCell === false || (f.inCell === true && f.disc.trim().length > 1), caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.leadsCell === false || (f.leadsCell === true && f.cellBairro && f.cellSince && f.cellDay),
     termos: f.terms && (adm || !isMinor || f.guardian.trim().length > 5)
   }[cur];
 
@@ -56,8 +56,8 @@ export default function Cadastro() {
       const [d, m, y] = f.birth.split('/');
       const { error } = await supabase.from('profiles').update({
         full_name: f.full_name.trim(), whatsapp: f.whatsapp, birth_date: `${y}-${m}-${d}`, bairro: f.bairro.trim(), team_id: finalTeam,
-        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : null, celula: f.celula, lider_celula_nome: f.disc, discipulador: f.disc,
-        did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.cellBairro || null, cell_since: f.cellSince || null, cell_day: f.cellDay || null,
+        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : null, celula: null, in_cell: f.inCell, lider_celula_nome: f.inCell ? f.disc.trim() : null, discipulador: f.inCell ? f.disc.trim() : null, leads_cell: f.wantLeader ? f.leadsCell : null,
+        did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.wantLeader && f.leadsCell ? f.cellBairro : null, cell_since: f.wantLeader && f.leadsCell ? f.cellSince : null, cell_day: f.wantLeader && f.leadsCell ? f.cellDay : null,
         guardian: isMinor ? f.guardian : null, selfie_path
       }).eq('id', user.id);
       if (error) throw error;
@@ -104,17 +104,18 @@ export default function Cadastro() {
                 <span style={{ position: 'absolute', left: 12, top: 10, fontFamily: 'Unbounded', fontWeight: 800, fontSize: 13, color: t.light ? '#0B2410' : '#fff' }}>{t.name.toUpperCase()}</span>
                 <span style={{ position: 'absolute', left: 12, top: 30, fontFamily: 'Big Shoulders Display', fontWeight: 800, fontSize: 15, color: t.light ? '#0B2410' : '#fff' }}>{counts[t.id] || 0} membros</span>
               </button>))}</div></>)}
-        {cur === 'celula' && <><span className="tag kick">Sua célula</span><h1 className="h1" style={{ fontSize: 24 }}>Sua célula e quem te acompanha</h1>
-          <label className="lbl" htmlFor="ce">Nome da célula</label><input id="ce" className="field" value={f.celula} onChange={set('celula')} placeholder="Ex.: Célula Leões de Judá" />
-          <label className="lbl" htmlFor="di">Quem é o seu líder?</label><input id="di" className="field" value={f.disc} onChange={set('disc')} placeholder="Nome do seu líder (discipulador)" /></>}
+        {cur === 'celula' && <><span className="tag kick">Sua célula</span><h1 className="h1" style={{ fontSize: 26 }}>Sobre a sua célula</h1>
+          <div className="card stack"><b>Você faz parte de uma célula?</b><YN v={f.inCell} set={set('inCell')} /></div>
+          {f.inCell && <><label className="lbl" htmlFor="di">Quem é o seu líder de célula?</label><input id="di" className="field" value={f.disc} onChange={set('disc')} placeholder="Nome do seu líder" /></>}</>}
         {cur === 'caminhada' && <><span className="tag kick">Sua caminhada</span><h1 className="h1" style={{ fontSize: 26 }}>Conta pra gente</h1>
           <div className="card stack"><b>Você já participou do Atualizei New Life?</b><YN v={f.nl} set={set('nl')} /></div>
           <div className="card stack"><b>Você já participou do Atualizei Full?</b><YN v={f.full} set={set('full')} /></div>
-          <div className="card stack"><b>Você é líder de célula?</b><span className="muted">Líder de célula é quem já concluiu a Escola de Líderes</span><YN v={f.wantLeader} set={set('wantLeader')} /></div></>}
-        {cur === 'lider' && <><span className="tag kick">Para líderes de célula</span><h1 className="h1" style={{ fontSize: 24 }}>Conta sobre a sua célula</h1>
-          <label className="lbl" htmlFor="cb">Em qual bairro é a sua célula?</label><input id="cb" className="field" value={f.cellBairro} onChange={set('cellBairro')} placeholder="Ex.: Tarumã" />
-          <span className="lbl">Há quanto tempo você faz célula?</span><div className="row" style={{ flexWrap: 'wrap' }}>{TEMPOS.map((t) => <button key={t} className={'chip' + (f.cellSince === t ? ' on' : '')} onClick={() => set('cellSince')(t)}>{t}</button>)}</div>
+          <div className="card stack"><b>Você é líder?</b><span className="muted">Formado na Escola de Líderes</span><YN v={f.wantLeader} set={set('wantLeader')} /></div></>}
+        {cur === 'lider' && <><span className="tag kick">Para líderes</span><h1 className="h1" style={{ fontSize: 26 }}>Sua liderança</h1>
+          <div className="card stack"><b>Você está fazendo célula?</b><YN v={f.leadsCell} set={set('leadsCell')} /></div>
+          {f.leadsCell && <><span className="lbl">Há quanto tempo você faz célula?</span><div className="row" style={{ flexWrap: 'wrap' }}>{TEMPOS.map((t) => <button key={t} className={'chip' + (f.cellSince === t ? ' on' : '')} onClick={() => set('cellSince')(t)}>{t}</button>)}</div>
           <span className="lbl">Qual dia da semana ela acontece?</span><div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 6 }}>{DIAS.map((d) => <button key={d} className={'chip' + (f.cellDay === d ? ' on' : '')} style={{ padding: 0, borderRadius: 12 }} onClick={() => set('cellDay')(d)}>{d}</button>)}</div>
+          <label className="lbl" htmlFor="cb">Em qual bairro é a sua célula?</label><input id="cb" className="field" value={f.cellBairro} onChange={set('cellBairro')} placeholder="Ex.: Tarumã" /></>}
           <p className="muted">Um líder da Jump House vai confirmar seu cadastro como líder.</p></>}
         {cur === 'boss' && T && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <Confetti /><span className="tag kick">Coordenador da rede</span>
