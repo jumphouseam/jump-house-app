@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Você foi convocado! Futebol Solidário com Neibe Araújo</title>
+<meta name="description" content="Futebol Solidário: sexta, 18/12, às 17h, no Estádio Carlos Zamith. Aceite a convocação e ajude a fazer o Natal de muitas famílias mais feliz.">
+<meta property="og:title" content="⚽ Você foi convocado para fazer o bem!">
+<meta property="og:description" content="Futebol Solidário com Neibe Araújo: sexta, 18/12, 17h, Estádio Carlos Zamith. Aceite a convocação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch:#06291b; --pitch2:#0b3d28; --gold:#f5c542; --gold2:#ffdf7e;
+    --red:#e0312f; --white:#fff; --muted:#b9d3c5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:Inter,system-ui,sans-serif;color:var(--white);
+    background:
+      radial-gradient(ellipse 120% 60% at 50% -10%, rgba(245,197,66,.28), transparent 60%),
+      repeating-linear-gradient(90deg, var(--pitch) 0 60px, var(--pitch2) 60px 120px);
+    min-height:100vh; overflow-x:hidden;
+  }
+  /* linhas do campo */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 118px, rgba(255,255,255,.07) 119px, rgba(255,255,255,.07) 121px, transparent 122px),
+      linear-gradient(transparent calc(50% - 1px), rgba(255,255,255,.07) calc(50% - 1px), rgba(255,255,255,.07) calc(50% + 1px), transparent calc(50% + 1px));
+  }
+  .wrap{position:relative;max-width:480px;margin:0 auto;padding:28px 22px 40px;min-height:100vh;display:flex;flex-direction:column}
+  .screen{display:none;flex:1;flex-direction:column;animation:in .6s cubic-bezier(.2,.8,.2,1)}
+  .screen.on{display:flex}
+  @keyframes in{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+
+  .tag{align-self:center;display:inline-flex;gap:8px;align-items:center;
+    font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--pitch);background:var(--gold);padding:7px 14px;border-radius:99px}
+  .tag .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+
+  h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1;text-align:center}
+  .big{font-size:clamp(54px,16vw,82px);margin-top:18px;
+    background:linear-gradient(180deg,#fff 30%,var(--gold2) 70%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+  .sub{font-family:Anton,Impact,sans-serif;text-transform:uppercase;text-align:center;font-size:clamp(22px,6.5vw,30px);letter-spacing:.02em;margin-top:8px}
+  .sub b{color:var(--gold);font-weight:400}
+
+  .hero{position:relative;margin:14px auto 0;width:100%;aspect-ratio:4/4.3;display:flex;align-items:flex-end;justify-content:center}
+  .hero::before{content:"";position:absolute;inset:8% 6% 0;border-radius:50% 50% 0 0;
+    background:radial-gradient(closest-side, rgba(245,197,66,.5), rgba(245,197,66,0))}
+  .hero img{position:relative;max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;
+    -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+  .hero .ph{position:relative;width:70%;height:90%;border-radius:40% 40% 0 0;border:2px dashed rgba(255,255,255,.35);
+    display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;padding:20px}
+  .name{position:absolute;left:50%;bottom:6px;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;
+    background:var(--white);color:var(--pitch);font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:20px;padding:4px 14px;box-shadow:4px 4px 0 var(--gold)}
+
+  .info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+  .info div{background:rgba(0,0,0,.32);border:1px solid rgba(245,197,66,.35);border-radius:14px;padding:10px 6px;text-align:center}
+  .info small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .info strong{display:block;font-size:14px;margin-top:3px;line-height:1.2}
+
+  .btn{appearance:none;border:0;cursor:pointer;width:100%;margin-top:22px;
+    font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:24px;letter-spacing:.04em;
+    color:var(--pitch);background:linear-gradient(180deg,var(--gold2),var(--gold));
+    padding:20px 18px;border-radius:18px;box-shadow:0 8px 0 #b38a1c,0 18px 40px rgba(245,197,66,.45);
+    animation:bounce 1.8s ease-in-out infinite;transition:transform .1s}
+  .btn:active{transform:translateY(6px);box-shadow:0 2px 0 #b38a1c}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .btn.ghost{animation:none;background:transparent;color:var(--white);border:2px solid rgba(255,255,255,.4);box-shadow:none;font-size:18px;padding:14px}
+  .note{text-align:center;color:var(--muted);font-size:13px;margin-top:14px;line-height:1.5}
+
+  /* tela 2 */
+  .trophy{font-size:76px;text-align:center;margin-top:10px;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+  .card{background:rgba(0,0,0,.38);border:1px solid rgba(245,197,66,.35);border-radius:20px;padding:20px;margin-top:20px;backdrop-filter:blur(4px)}
+  .card p{line-height:1.55;color:#e8f2ec}
+  label{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px}
+  input{width:100%;font:600 17px Inter,sans-serif;padding:15px 16px;border-radius:12px;border:2px solid transparent;background:#fff;color:#0b2a1c;outline:none}
+  input:focus{border-color:var(--gold)}
+  .err{color:#ffb4b3;font-size:13px;margin-top:8px;display:none}
+
+  /* tela 3 */
+  .amount{font-family:Anton,Impact,sans-serif;font-size:76px;text-align:center;color:var(--gold);line-height:1;margin-top:6px}
+  .amount small{font-size:28px;vertical-align:top}
+  .qr{background:#fff;border-radius:16px;padding:14px;width:220px;height:220px;margin:16px auto 0;display:flex;align-items:center;justify-content:center;color:#5b6b63;font-size:13px;text-align:center}
+  .qr img{width:100%;height:100%;object-fit:contain}
+  .pix{display:flex;gap:8px;margin-top:14px}
+  .pix input{font-size:13px;background:#eaf3ee}
+  .pix button{flex:none;border:0;border-radius:12px;background:var(--gold);color:var(--pitch);font:800 14px Inter;padding:0 16px;cursor:pointer}
+  .legal{font-size:12px;color:var(--muted);line-height:1.55;margin-top:18px;border-top:1px dashed rgba(255,255,255,.2);padding-top:14px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#fff;color:var(--pitch);font-weight:800;padding:12px 18px;border-radius:99px;transition:.3s;z-index:9}
+  .toast.on{transform:translateX(-50%);opacity:1}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <!-- TELA 1: CONVOCAÇÃO -->
+  <section class="screen on" id="s1">
+    <span class="tag"><span class="dot"></span> Convocação oficial</span>
+    <h1 class="big">Você foi<br>convocado!</h1>
+    <p class="sub">Para fazer <b>o bem</b> ⚽</p>
+
+    <div class="hero">
+      <img src="neibe.webp" alt="Neibe Araújo apontando para você" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'Foto do Neibe apontando para a câmera'}))">
+      <span class="name">Neibe Araújo</span>
+    </div>
+
+    <div class="info">
+      <div><small>Quando</small><strong>Sexta<br>18/12</strong></div>
+      <div><small>Horário</small><strong>17h</strong></div>
+      <div><small>Onde</small><strong>Estádio Carlos Zamith</strong></div>
+    </div>
+
+    <button class="btn" id="aceitar">Aceitar a convocação</button>
+    <p class="note">Futebol Solidário de Natal · Manaus</p>
+  </section>
+
+  <!-- TELA 2: PARABÉNS + CADASTRO -->
+  <section class="screen" id="s2">
+    <div class="trophy">🏆</div>
+    <h1 class="big" style="font-size:clamp(44px,13vw,64px)">Parabéns!</h1>
+    <p class="sub">Você aceitou a convocação<br>para o <b>Futebol Solidário</b></p>
+
+    <form class="card" id="form" name="convocados" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="convocados">
+      <p hidden><input name="bot-field"></p>
+      <p>Agora confirme sua presença no time:</p>
+      <label for="nome">Seu nome</label>
+      <input id="nome" name="nome" autocomplete="name" placeholder="Nome completo" required>
+      <label for="tel">WhatsApp</label>
+      <input id="tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(92) 9 0000-0000" required>
+      <p class="err" id="err">Preencha seu nome e um telefone válido.</p>
+      <button class="btn" type="submit" style="animation:none">Confirmar presença</button>
+    </form>
+  </section>
+
+  <!-- TELA 3: DOAÇÃO -->
+  <section class="screen" id="s3">
+    <span class="tag">🎄 Natal Solidário</span>
+    <h1 class="big" style="font-size:clamp(38px,11vw,56px)">Faça o Natal<br>de alguém feliz</h1>
+    <p class="note" style="font-size:15px;color:#e8f2ec">Presença confirmada, <b id="primeiro">craque</b>! Agora entre em campo pela causa: sua doação ajuda famílias a terem um Natal mais feliz.</p>
+
+    <div class="card" style="text-align:center">
+      <small style="letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;font-size:12px">Doação solidária</small>
+      <div class="amount"><small>R$</small>40</div>
+      <div class="qr" id="qr"><img src="qrcode.png" alt="QR Code Pix" onerror="this.replaceWith(document.createTextNode('QR Code do Pix aqui'))"></div>
+      <div class="pix">
+        <input id="pixcode" readonly value="00020126360014br.gov.bcb.pix0114499336970001425204000053039865802BR5925ESCOLA SUPERIOR DE ESTUDO6008SALVADOR62070503***63041490">
+        <button id="copiar" type="button">Copiar</button>
+      </div>
+      <p class="legal">
+        Doação voluntária. Todo o valor arrecadado é destinado integralmente à ação solidária de Natal. Esta é uma ação beneficente, sem qualquer finalidade comercial, eleitoral ou de venda de ingressos.
+      </p>
+    </div>
+    <p class="note">Nos vemos sexta, 18/12, às 17h, no Estádio Carlos Zamith. ⚽</p>
+  </section>
+
+</div>
+<div class="toast" id="toast">Código Pix copiado!</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const go = n => { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $('s'+n).classList.add('on'); scrollTo({top:0,behavior:'smooth'}); };
+
+$('aceitar').onclick = () => { confetti(); go(2); };
+
+$('tel').addEventListener('input', e => {
+  let d = e.target.value.replace(/\D/g,'').slice(0,11);
+  e.target.value = d.length>6 ? `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}` : d.length>2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nome = $('nome').value.trim(), tel = $('tel').value.replace(/\D/g,'');
+  if (nome.length < 2 || tel.length < 10) { $('err').textContent='Preencha seu nome e um telefone válido.'; $('err').style.display='block'; return; }
+  $('err').style.display='none';
+  const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Enviando...';
+  const SB = 'https://kqwsdccxdzoitamggdbx.supabase.co', KEY = 'sb_publishable_fQ7D03lkMd2xb-Eo4SPJag_3MScRtdt';
+  try {
+    const r = await fetch(SB + '/rest/v1/convocados', {method:'POST', headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify({nome, telefone:$('tel').value})});
+    if (!r.ok) throw new Error(r.status);
+  } catch(_) {
+    btn.disabled = false; btn.textContent = 'Confirmar presença';
+    $('err').textContent = 'Não conseguimos registrar agora. Verifique sua internet e tente de novo.'; $('err').style.display='block'; return;
+  }
+  fetch('/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(e.target)).toString()}).catch(()=>{});
+  $('primeiro').textContent = nome.split(' ')[0];
+  confetti(); go(3);
+});
+
+$('copiar').onclick = async () => {
+  const v = $('pixcode').value;
+  try { await navigator.clipboard.writeText(v); } catch(_) { $('pixcode').select(); document.execCommand('copy'); }
+  $('toast').classList.add('on'); setTimeout(()=>$('toast').classList.remove('on'),1800);
+};
+
+/* confete */
+function confetti(){
+  const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#f5c542','#fff','#e0312f','#2fbf71'];
+  const p=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:4+Math.random()*6,vx:-2+Math.random()*4,vy:3+Math.random()*4,a:Math.random()*6,c:cols[Math.random()*4|0]}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);p.forEach(o=>{o.x+=o.vx;o.y+=o.vy;o.a+=.1;x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle=o.c;x.fillRect(-o.r/2,-o.r/2,o.r,o.r*.6);x.restore()});if(++t<160)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+</script>
+</body>
+</html>
