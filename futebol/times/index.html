@@ -61,8 +61,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
     <span class="tag">Futebol Solidário · Sexta 18/12 · 17h</span>
     <h1 class="mk t1">Descubra<b>seu time!</b></h1>
     <div class="hero"><img src="neibe.webp" alt="Neibe Araújo"></div>
-    <button class="btn" id="go">Descobrir meu time</button>
-    <p class="note">Estádio Carlos Zamith · Manaus</p>
+    <button class="btn" id="go">Sortear meu time</button>
+    <p class="note">Times definidos por sorteio · Estádio Carlos Zamith · Manaus</p>
   </section>
 
   <section class="screen" id="s2">
@@ -74,7 +74,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
       <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(92) 9 0000-0000">
       <p class="err" id="err"></p>
       <div class="sug" id="sug"></div>
-      <button class="btn still" type="submit">Ver meu time</button>
+      <button class="btn still" type="submit">Sortear meu time</button>
     </form>
   </section>
 
@@ -104,11 +104,11 @@ $('tel').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').sli
 function show(t,pi){
   go(3);$('res').style.display='none';
   const imgs=TEAMS.map(x=>x.img);let i=0,d=90;$('drum').style.display='block';
-  $('drum').innerHTML='<p>Sorteando seu capitão...</p><img id="dimg" alt="">';
+  $('drum').innerHTML='<p>Sorteando seu time...</p><img id="dimg" alt="">';
   const tick=()=>{$('dimg').src=imgs[i++%imgs.length];d*=1.09;if(d<420)tm=setTimeout(tick,d)};let tm;tick();
   setTimeout(()=>{clearTimeout(tm);$('drum').style.display='none';
     const T=TEAMS[t],me=T.jogadores[pi];
-    $('hi').textContent=me?`${me.split(' ')[0]}, você caiu no time do`:'Você caiu no time do';
+    $('hi').textContent=me?`${me.split(' ')[0]}, você foi sorteado para o time do`:'Você foi sorteado para o time do';
     $('capimg').src=T.img;$('capimg').alt=T.capitao;
     $('tname').textContent='Time '+T.capitao;
     $('lista').innerHTML=T.jogadores.map((n,k)=>`<li class="${k===pi?'me':''}">${esc(n)}${k===T.cap?'<small>Capitão</small>':k===pi?'<small>Você</small>':''}</li>`).join('');
