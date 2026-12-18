@@ -132,7 +132,7 @@ function show(t,pi){
   setTimeout(()=>{clearTimeout(tm);$('drum').style.display='none';
     const T=TEAMS[t],me=T.jogadores[pi];
     $('hi').textContent=me?`${me.split(' ')[0]}, você foi sorteado para o time do`:'Você foi sorteado para o time do';
-    const isCap=pi===T.cap;$('caph').textContent=isCap?'Você é o capitão!':'Esse é o seu capitão!';if(isCap)$('hi').textContent=(me?me.split(' ')[0]+', ':'')+'o sorteio confirmou: você comanda o time';$('capimg').src=T.img;$('capimg').alt=T.capitao;
+    const isCap=pi===T.cap;$('caph').textContent=isCap?'Você é o capitão!':'Esse é o seu capitão!';if(isCap)$('hi').textContent=(me?me.split(' ')[0]+', ':'')+'você é o capitão do time';$('capimg').src=T.img;$('capimg').alt=T.capitao;
     $('tname').textContent='Time '+T.capitao;
     $('lista').innerHTML=T.jogadores.map((n,k)=>`<li class="${k===pi?'me':''}">${esc(n)}${k===T.cap?(k===pi?'<small>Você · Capitão</small>':'<small>Capitão</small>'):k===pi?'<small>Você</small>':''}</li>`).join('');
     $('cfbox').innerHTML='';$('vercf').style.display='';MEU=T.capitao;$('res').style.display='block';confetti();
