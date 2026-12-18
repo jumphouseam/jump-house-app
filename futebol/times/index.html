@@ -50,6 +50,16 @@ li::before{counter-increment:j;content:counter(j);flex:none;width:28px;height:28
 li.me{background:rgba(250,204,21,.18);outline:2px solid var(--gold)}
 li small{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .again{background:none;border:0;color:var(--muted);text-decoration:underline;font:600 14px Inter;margin-top:18px;cursor:pointer}
+.jogos{margin-top:26px;background:rgba(0,0,0,.35);border:1px solid rgba(250,204,21,.35);border-radius:20px;padding:18px}
+.jogos h3{font-family:'Permanent Marker',cursive;text-transform:uppercase;font-weight:400;font-size:28px;color:var(--gold);text-align:center}
+.jogos .sys{text-align:center;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.jg{margin-top:12px;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px}
+.jg small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.jg div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-family:Anton,Impact,sans-serif;font-size:20px;text-transform:uppercase}
+.jg div span{flex:1}.jg div span:last-child{text-align:right}.jg div i{font-style:normal;color:var(--gold);font-size:16px}
+.jg .me{color:var(--gold)}
+.inicio{text-align:center;margin-top:14px;font-weight:800;font-size:15px}
+.inicio b{color:var(--gold)}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
 </style>
 <link rel="preload" as="image" href="sandro.webp"><link rel="preload" as="image" href="lico.webp"><link rel="preload" as="image" href="arnei.webp"><link rel="preload" as="image" href="oroca.webp">
@@ -62,7 +72,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
     <h1 class="mk t1">Descubra<b>seu time!</b></h1>
     <div class="hero"><img src="neibe.webp" alt="Neibe Araújo"></div>
     <button class="btn" id="go">Sortear meu time</button>
-    <p class="note">Times definidos por sorteio · Estádio Carlos Zamith · Manaus</p>
+    <div class="jogos" data-jogos></div>
+    <p class="note">Times e confrontos sorteados pelo sistema · Estádio Carlos Zamith · Manaus</p>
   </section>
 
   <section class="screen" id="s2">
@@ -86,6 +97,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
       <div class="cap"><img id="capimg" alt=""></div>
       <h2 class="mk team" id="tname" style="margin-top:22px"></h2>
       <ol id="lista"></ol>
+      <div class="jogos" id="jogos2"></div>
       <p class="note">Nos vemos sexta, 18/12, às 17h, no Estádio Carlos Zamith. ⚽</p>
       <button class="again" id="again" type="button">Consultar outro número</button>
     </div>
@@ -99,6 +111,9 @@ const $=id=>document.getElementById(id);
 const go=n=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('s'+n).classList.add('on');scrollTo({top:0,behavior:'smooth'})};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function h(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fs2026:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
+const JOGOS=[['Semifinal 1','Sandro Vianna','Lico do Bronx'],['Semifinal 2','Oroca Delas','Arnei da ZL'],['Disputa de 3º lugar','Perdedor da Semi 1','Perdedor da Semi 2'],['Final','Vencedor da Semi 1','Vencedor da Semi 2']];
+function jogosHTML(meu){const m=x=>`<span class="${x===meu?'me':''}">${x}</span>`;return '<h3>Confrontos</h3><p class="sys">Times e confrontos definidos por sorteio automático do sistema</p>'+JOGOS.map(j=>`<div class="jg"><small>${j[0]}</small><div>${m(j[1])}<i>x</i>${m(j[2])}</div></div>`).join('')+'<p class="inicio">Início: <b>17h</b> · todos no Estádio Carlos Zamith às 17h<br><span style="font-weight:600;color:var(--muted);font-size:13px">Cada time joga 2 jogos · término previsto às 19h</span></p>'}
+document.querySelectorAll('[data-jogos]').forEach(e=>e.innerHTML=jogosHTML());
 $('go').onclick=()=>{go(2);setTimeout(()=>$('tel').focus(),300)};
 $('tel').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d});
 function show(t,pi){
@@ -112,7 +127,7 @@ function show(t,pi){
     $('capimg').src=T.img;$('capimg').alt=T.capitao;
     $('tname').textContent='Time '+T.capitao;
     $('lista').innerHTML=T.jogadores.map((n,k)=>`<li class="${k===pi?'me':''}">${esc(n)}${k===T.cap?'<small>Capitão</small>':k===pi?'<small>Você</small>':''}</li>`).join('');
-    $('res').style.display='block';confetti();
+    $('jogos2').innerHTML=jogosHTML(T.capitao);$('res').style.display='block';confetti();
   },3600);
 }
 $('form').addEventListener('submit',async e=>{
