@@ -60,6 +60,9 @@ li small{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.1em;tex
 .jg .me{color:var(--gold)}
 .inicio{text-align:center;margin-top:14px;font-weight:800;font-size:15px}
 .inicio b{color:var(--gold)}
+.cfd{margin-top:22px;text-align:center}.cfd p{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+.cfd .row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}.cfd img{width:38%;aspect-ratio:1/1;object-fit:cover;object-position:50% 18%;border-radius:16px;box-shadow:0 0 0 3px var(--gold);animation:flip .14s linear infinite}.cfd b{font-family:'Permanent Marker',cursive;font-size:30px;color:var(--gold)}
+.aleat{margin-top:16px;background:rgba(250,204,21,.12);border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:#eee;text-align:center}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
 </style>
 <link rel="preload" as="image" href="sandro.webp"><link rel="preload" as="image" href="lico.webp"><link rel="preload" as="image" href="arnei.webp"><link rel="preload" as="image" href="oroca.webp">
@@ -72,8 +75,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
     <h1 class="mk t1">Descubra<b>seu time!</b></h1>
     <div class="hero"><img src="neibe.webp" alt="Neibe Araújo"></div>
     <button class="btn" id="go">Sortear meu time</button>
-    <div class="jogos" data-jogos></div>
-    <p class="note">Times e confrontos sorteados pelo sistema · Estádio Carlos Zamith · Manaus</p>
+    <p class="note">Times e confrontos sorteados aleatoriamente pelo sistema · Estádio Carlos Zamith · Manaus</p>
   </section>
 
   <section class="screen" id="s2">
@@ -94,10 +96,12 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
     <div id="res" style="display:none">
       <p class="hi" id="hi"></p>
       <h2 class="mk team">Esse é o seu capitão!</h2>
+      <p class="note" style="margin-top:4px">Sorteio aleatório feito pelo sistema</p>
       <div class="cap"><img id="capimg" alt=""></div>
       <h2 class="mk team" id="tname" style="margin-top:22px"></h2>
       <ol id="lista"></ol>
-      <div class="jogos" id="jogos2"></div>
+      <button class="btn" id="vercf" type="button">Descobrir os confrontos</button>
+      <div id="cfbox"></div>
       <p class="note">Nos vemos sexta, 18/12, às 17h, no Estádio Carlos Zamith. ⚽</p>
       <button class="again" id="again" type="button">Consultar outro número</button>
     </div>
@@ -112,8 +116,12 @@ const go=n=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove(
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function h(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fs2026:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
 const JOGOS=[['Semifinal 1','Sandro Vianna','Lico do Bronx'],['Semifinal 2','Oroca Delas','Arnei da ZL'],['Disputa de 3º lugar','Perdedor da Semi 1','Perdedor da Semi 2'],['Final','Vencedor da Semi 1','Vencedor da Semi 2']];
-function jogosHTML(meu){const m=x=>`<span class="${x===meu?'me':''}">${x}</span>`;return '<h3>Confrontos</h3><p class="sys">Times e confrontos definidos por sorteio automático do sistema</p>'+JOGOS.map(j=>`<div class="jg"><small>${j[0]}</small><div>${m(j[1])}<i>x</i>${m(j[2])}</div></div>`).join('')+'<p class="inicio">Início: <b>17h</b> · todos no Estádio Carlos Zamith às 17h<br><span style="font-weight:600;color:var(--muted);font-size:13px">Cada time joga 2 jogos · término previsto às 19h</span></p>'}
-document.querySelectorAll('[data-jogos]').forEach(e=>e.innerHTML=jogosHTML());
+function jogosHTML(meu){const m=x=>`<span class="${x===meu?'me':''}">${x}</span>`;return '<h3>Confrontos</h3><p class="sys">Sorteio aleatório feito pelo sistema: ninguém escolheu times nem adversários</p>'+JOGOS.map(j=>`<div class="jg"><small>${j[0]}</small><div>${m(j[1])}<i>x</i>${m(j[2])}</div></div>`).join('')+'<p class="inicio">Início: <b>17h</b> · todos no Estádio Carlos Zamith às 17h<br><span style="font-weight:600;color:var(--muted);font-size:13px">Cada time joga 2 jogos · término previsto às 19h</span></p>'}
+let MEU='';
+$('vercf').onclick=()=>{$('vercf').style.display='none';const im=TEAMS.map(x=>x.img);
+$('cfbox').innerHTML='<div class="cfd"><p>Sorteando os confrontos...</p><div class="row"><img id="c1"><b>x</b><img id="c2"></div><div class="row"><img id="c3"><b>x</b><img id="c4"></div></div>';
+$('cfbox').scrollIntoView({behavior:'smooth',block:'center'});let d=80,tm;const tick=()=>{const a=[...im].sort(()=>Math.random()-.5);for(let k=0;k<4;k++){const e=$('c'+(k+1));if(e)e.src=a[k]}d*=1.08;if(d<400)tm=setTimeout(tick,d)};tick();
+setTimeout(()=>{clearTimeout(tm);$('cfbox').innerHTML='<div class="jogos">'+jogosHTML(MEU)+'<p class="aleat">🎲 Os 4 times e os confrontos foram definidos por <b>sorteio aleatório no sistema</b>. Ninguém escolheu jogadores, times ou adversários.</p></div>';confetti();$('cfbox').scrollIntoView({behavior:'smooth',block:'start'})},3400)};
 $('go').onclick=()=>{go(2);setTimeout(()=>$('tel').focus(),300)};
 $('tel').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d});
 function show(t,pi){
@@ -127,7 +135,7 @@ function show(t,pi){
     $('capimg').src=T.img;$('capimg').alt=T.capitao;
     $('tname').textContent='Time '+T.capitao;
     $('lista').innerHTML=T.jogadores.map((n,k)=>`<li class="${k===pi?'me':''}">${esc(n)}${k===T.cap?'<small>Capitão</small>':k===pi?'<small>Você</small>':''}</li>`).join('');
-    $('jogos2').innerHTML=jogosHTML(T.capitao);$('res').style.display='block';confetti();
+    $('cfbox').innerHTML='';$('vercf').style.display='';MEU=T.capitao;$('res').style.display='block';confetti();
   },3600);
 }
 $('form').addEventListener('submit',async e=>{
