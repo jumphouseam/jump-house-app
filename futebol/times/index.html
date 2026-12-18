@@ -95,7 +95,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
     <div class="drum" id="drum"></div>
     <div id="res" style="display:none">
       <p class="hi" id="hi"></p>
-      <h2 class="mk team">Esse é o seu capitão!</h2>
+      <h2 class="mk team" id="caph">Esse é o seu capitão!</h2>
       <p class="note" style="margin-top:4px">Sorteio aleatório feito pelo sistema</p>
       <div class="cap"><img id="capimg" alt=""></div>
       <h2 class="mk team" id="tname" style="margin-top:22px"></h2>
@@ -132,9 +132,9 @@ function show(t,pi){
   setTimeout(()=>{clearTimeout(tm);$('drum').style.display='none';
     const T=TEAMS[t],me=T.jogadores[pi];
     $('hi').textContent=me?`${me.split(' ')[0]}, você foi sorteado para o time do`:'Você foi sorteado para o time do';
-    $('capimg').src=T.img;$('capimg').alt=T.capitao;
+    const isCap=pi===T.cap;$('caph').textContent=isCap?'Você é o capitão!':'Esse é o seu capitão!';if(isCap)$('hi').textContent=(me?me.split(' ')[0]+', ':'')+'o sorteio confirmou: você comanda o time';$('capimg').src=T.img;$('capimg').alt=T.capitao;
     $('tname').textContent='Time '+T.capitao;
-    $('lista').innerHTML=T.jogadores.map((n,k)=>`<li class="${k===pi?'me':''}">${esc(n)}${k===T.cap?'<small>Capitão</small>':k===pi?'<small>Você</small>':''}</li>`).join('');
+    $('lista').innerHTML=T.jogadores.map((n,k)=>`<li class="${k===pi?'me':''}">${esc(n)}${k===T.cap?(k===pi?'<small>Você · Capitão</small>':'<small>Capitão</small>'):k===pi?'<small>Você</small>':''}</li>`).join('');
     $('cfbox').innerHTML='';$('vercf').style.display='';MEU=T.capitao;$('res').style.display='block';confetti();
   },3600);
 }
