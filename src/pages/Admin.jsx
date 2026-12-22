@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
+import Extrato from '../components/Extrato.jsx';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import { MODALIDADES } from '../lib/acamp.js';
 import { PADRAO, eventoAberto, eventoFuturo, hora, useConfig } from '../lib/pontos.js';
@@ -104,6 +105,7 @@ function Config() {
   return <div className="stack"><Especial /><b style={{ marginTop: 10 }}>Check-in de sábado</b><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
 }
 function Jovens() {
+  const [ver, setVer] = useState(null);
   const [list, setList] = useState([]);
   useEffect(() => { supabase.from('profiles').select('*').order('created_at', { ascending: false }).then(({ data }) => setList(data || [])); }, []);
   const csv = () => {
@@ -116,7 +118,7 @@ function Jovens() {
   const n = (fn) => j.filter(fn).length;
   const M = [['Jovens cadastrados', j.length], ['Fazem parte de célula', n((p) => p.in_cell)], ['Ainda sem célula', n((p) => p.in_cell === false)], ['Líderes formados na Escola', n((p) => p.wants_cell_leader)], ['Líderes fazendo célula', n((p) => p.wants_cell_leader && p.leads_cell)], ['Líderes sem célula agora', n((p) => p.wants_cell_leader && p.leads_cell === false)], ['Fizeram o New Life', n((p) => p.did_new_life)], ['Fizeram o Full', n((p) => p.did_full)]];
   return <div className="stack"><b>Mapa da rede</b><div className="grid2">{M.map(([l, v]) => <div key={l} className="card" style={{ padding: '12px 14px' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 30, color: '#F5F04E', lineHeight: 1 }}>{v}</div><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{l}</div></div>)}</div>
-  <p className="muted">A planilha traz cada jovem com célula, líder, caminhada e liderança, pra igreja acompanhar de perto.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button>{list.slice(0, 50).map((p) => <div key={p.id} className="card"><b>{p.full_name || '(sem nome)'}</b><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
+  <p className="muted">A planilha traz cada jovem com célula, líder, caminhada e liderança, pra igreja acompanhar de perto.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button><b>Toca no nome pra ver os pontos</b>{ver && <Extrato alvo={ver} onClose={() => setVer(null)} />}{list.slice(0, 50).map((p) => <div key={p.id} className="card"><button onClick={() => setVer(p)} style={{ background: 'none', border: 0, padding: 0, color: '#F4EEDC', fontSize: 16, fontWeight: 800, textAlign: 'left', textDecoration: 'underline', textUnderlineOffset: 4 }}>{p.full_name || '(sem nome)'}</button><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
 }
 function Experiencia() {
   const [list, setList] = useState([]); const [fora, setFora] = useState([]); const [ok, setOk] = useState(false); const [msg, setMsg] = useState(''); const [ex, setEx] = useState(false); const [okEx, setOkEx] = useState(false);
@@ -161,7 +163,7 @@ export default function Admin() {
   const ro = profile.role === 'observador';
   if (!['admin', 'observador'].includes(profile.role)) return <div className="screen plain"><p className="muted">Área só pra admins.</p><Link to="/">Voltar</Link></div>;
   const C = TABS.find((x) => x[0] === t)[2];
-  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6 }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
+  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
     {staff && <p className="muted" style={{ marginTop: 6 }}>Olá, {profile.full_name?.split(' ')[0]}! Painel da administração da Jump House.</p>}
     <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && k === 'adms')).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os admins totais.</p>}<fieldset disabled={ro && t !== 'jovens'} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
 }

@@ -3,10 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
+import Extrato from '../components/Extrato.jsx';
 import Nav from '../components/Nav.jsx';
 export default function Ranking() {
   const { user, profile } = useAuth(); const T = TEAMS[profile.team_id];
-  const [tab, setTab] = useState(0); const [ind, setInd] = useState([]); const [teams, setTeams] = useState([]);
+  const [ver, setVer] = useState(null); const [tab, setTab] = useState(0); const [ind, setInd] = useState([]); const [teams, setTeams] = useState([]);
   useEffect(() => {
     supabase.from('ranking_individual').select('*').order('total', { ascending: false }).limit(300).then(({ data }) => setInd(data || []));
     supabase.from('ranking_equipes').select('*').order('total', { ascending: false }).then(({ data }) => setTeams(data || []));
@@ -23,16 +24,18 @@ export default function Ranking() {
         <div className="grid3" style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>{[[Number(me?.total || 0).toLocaleString('pt-BR'), 'PONTOS'], ['#' + (myPos || '-'), 'GERAL'], [T.name.toUpperCase(), 'EQUIPE']].map(([v, l]) => <div key={l} style={{ padding: '8px 0', borderRadius: 14, background: 'rgba(10,6,20,.62)', textAlign: 'center' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 24, color: '#F5F04E', lineHeight: 1 }}>{v}</div><div className="tag" style={{ fontSize: 12, color: '#fff' }}>{l}</div></div>)}</div>
       </div>}
       <div className="card" style={{ marginTop: 12, padding: 4, display: 'grid', gridTemplateColumns: T ? 'repeat(3,1fr)' : 'repeat(2,1fr)', gap: 4 }}>{(T ? ['Geral', 'Minha equipe', 'Equipes'] : ['Geral', 'Equipes']).map((l, j) => { const i = T ? j : j * 2; return <button key={l} onClick={() => setTab(i)} style={{ height: 40, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 13, background: tab === i ? '#F5F04E' : 'transparent', color: tab === i ? '#1A0B2E' : '#D9D3BE' }}>{l}</button>; })}</div>
+      <p className="muted" style={{ margin: '10px 4px 0', fontSize: 13 }}>Toca no nome pra ver de onde vêm os pontos.</p>
       <div className="stack" style={{ marginTop: 10, gap: 8 }}>
         {rows.map((r, i) => { const mine = r.id === user.id; return (
-          <div key={r.id} className="fade row" style={{ animationDelay: `${Math.min(i, 10) * 50}ms`, height: 54, borderRadius: 16, padding: '0 14px', background: mine ? 'rgba(245,240,78,.14)' : 'rgba(18,8,42,.72)', border: mine ? '1px solid #F5F04E' : '1px solid rgba(200,170,255,.15)' }}>
+          <button key={r.id} onClick={() => setVer(r)} className="fade row" style={{ width: '100%', textAlign: 'left', color: '#F4EEDC', cursor: 'pointer', animationDelay: `${Math.min(i, 10) * 50}ms`, height: 54, borderRadius: 16, padding: '0 14px', background: mine ? 'rgba(245,240,78,.14)' : 'rgba(18,8,42,.72)', border: mine ? '1px solid #F5F04E' : '1px solid rgba(200,170,255,.15)' }}>
             <b style={{ width: 26, fontFamily: 'Unbounded', color: i < 3 ? medal[i] : '#A9A38E' }}>{i + 1}</b>
             <span style={{ width: 10, height: 10, borderRadius: '50%', background: TEAMS[r.team_id]?.color }} />
             <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14, display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.full_name || 'Sem nome'}</b><span className="muted" style={{ fontSize: 11 }}>{tab === 2 ? r.bairro : `${TEAMS[r.team_id]?.name || ''} · ${r.bairro || ''}`}</span></span>
             <b style={{ fontFamily: 'Unbounded', color: '#F5F04E' }}>{Number(r.total).toLocaleString('pt-BR')}</b>
-          </div>); })}
+          </button>); })}
         {!rows.length && <p className="muted">O ranking começa no primeiro check-in. Bora!</p>}
       </div>
+      {ver && <Extrato alvo={ver} onClose={() => setVer(null)} />}
       <Nav />
     </div>
   );

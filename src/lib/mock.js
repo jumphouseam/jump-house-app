@@ -73,6 +73,7 @@ export const mockSupabase = {
   from: (t) => Q(t),
   rpc: async (name, a) => {
     const me = db.session?.user?.id;
+    if (name === 'resumo_pontos') { const g = {}; db.points.filter((p) => (a.p_user ? p.user_id === a.p_user : p.team_id === a.p_team)).forEach((p) => { g[p.reason] = g[p.reason] || { reason: p.reason, vezes: 0, total: 0 }; g[p.reason].vezes += 1; g[p.reason].total += Number(p.amount); }); return { data: Object.values(g).sort((x, y) => y.total - x.total), error: null }; }
     if (name === 'checkin_jump') {
       if (db.checkins.some((c) => c.user_id === me && c.kind === 'jump' && c.event_date === today())) return { data: 'ja_fez_hoje' };
       db.checkins.push({ id: Date.now(), user_id: me, kind: 'jump', event_date: today(), status: 'ok' }); give(me, 10, 'presenca_jump'); save(); return { data: 'ok' };
