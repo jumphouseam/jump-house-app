@@ -11,6 +11,7 @@ import Premios from './pages/Premios.jsx';
 const AvatarPage = lazy(() => import('./pages/AvatarPage.jsx'));
 import Sobre from './pages/Sobre.jsx';
 import Devocional from './pages/Devocional.jsx';
+import Pontos from './pages/Pontos.jsx';
 import Admin from './pages/Admin.jsx';
 
 function Convite() {
@@ -33,6 +34,11 @@ function Aguardando() {
 
 function EntradaVip() {
   localStorage.setItem('jh_vip', 'helcio'); localStorage.removeItem('jh_convite'); localStorage.removeItem('jh_adm');
+  return <Navigate to="/" replace />;
+}
+
+function EntradaLider() {
+  localStorage.setItem('jh_vip', 'lider'); localStorage.removeItem('jh_convite'); localStorage.removeItem('jh_adm');
   return <Navigate to="/" replace />;
 }
 
@@ -66,6 +72,7 @@ function Gate() {
       <Route path="/premios" element={<Premios />} />
       <Route path="/avatar" element={<Suspense fallback={<div className="screen" />}><AvatarPage /></Suspense>} />
       <Route path="/jump" element={<Sobre />} />
+      <Route path="/pontos" element={<Pontos />} />
       <Route path="/devocional" element={<Devocional />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -80,6 +87,7 @@ export default function App() {
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
         <Route path="/adm" element={<EntradaAdm />} />
+        <Route path="/lideres" element={<EntradaLider />} />
         <Route path="/boss" element={<EntradaVip />} />
         <Route path="*" element={<Gate />} />
       </Routes>

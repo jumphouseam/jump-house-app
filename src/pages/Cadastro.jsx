@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
-import { TEAMS } from '../lib/data.js';
+import { TEAMS, acharCapitao } from '../lib/data.js';
 import Camera from '../components/Camera.jsx';
 import Confetti from '../components/Confetti.jsx';
 
@@ -33,14 +33,16 @@ export default function Cadastro() {
   const isMinor = useMemo(() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return (Date.now() - d) / 31557600000 < 18; }, [f.birth]);
   const adm = localStorage.getItem('jh_adm') === '1';
   const vip = !adm && localStorage.getItem('jh_vip') === 'helcio';
-  const conv = !adm && !vip && inv === true && inviter;
-  const finalTeam = conv ? inviter.team_id : team;
-  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
+  const lid = !adm && !vip && localStorage.getItem('jh_vip') === 'lider';
+  const cap = lid ? acharCapitao(f.full_name) : null;
+  const conv = !adm && !vip && !lid && inv === true && inviter;
+  const finalTeam = conv ? inviter.team_id : cap ? cap.team : team;
+  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : lid ? ['nome', 'whats', 'nasc', 'bairro', 'foto'].concat(cap ? [] : ['equipe'], ['bemlider', 'celula', 'caminhada'], f.wantLeader ? ['lider'] : [], ['termos']) : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
   const cur = steps[Math.min(step, steps.length - 1)];
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
     nasc: /^\d{2}\/\d{2}\/\d{4}$/.test(f.birth), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
-    boss: true, celula: f.inCell === false || (f.inCell === true && f.disc.trim().length > 1), caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.leadsCell === false || (f.leadsCell === true && f.cellBairro && f.cellSince && f.cellDay),
+    boss: true, bemlider: true, celula: f.inCell === false || (f.inCell === true && f.disc.trim().length > 1), caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.leadsCell === false || (f.leadsCell === true && f.cellBairro && f.cellSince && f.cellDay),
     termos: f.terms && (adm || !isMinor || f.guardian.trim().length > 5)
   }[cur];
 
@@ -56,13 +58,13 @@ export default function Cadastro() {
       const [d, m, y] = f.birth.split('/');
       const { error } = await supabase.from('profiles').update({
         full_name: f.full_name.trim(), whatsapp: f.whatsapp, birth_date: `${y}-${m}-${d}`, bairro: f.bairro.trim(), team_id: finalTeam,
-        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : null, celula: null, in_cell: f.inCell, lider_celula_nome: f.inCell ? f.disc.trim() : null, discipulador: f.inCell ? f.disc.trim() : null, leads_cell: f.wantLeader ? f.leadsCell : null,
+        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : lid ? (cap ? 'capitao' : 'lider') : null, celula: null, in_cell: f.inCell, lider_celula_nome: f.inCell ? f.disc.trim() : null, discipulador: f.inCell ? f.disc.trim() : null, leads_cell: f.wantLeader ? f.leadsCell : null,
         did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.wantLeader && f.leadsCell ? f.cellBairro : null, cell_since: f.wantLeader && f.leadsCell ? f.cellSince : null, cell_day: f.wantLeader && f.leadsCell ? f.cellDay : null,
         guardian: isMinor ? f.guardian : null, selfie_path
       }).eq('id', user.id);
       if (error) throw error;
       localStorage.removeItem('jh_convite'); localStorage.removeItem('jh_vip');
-      supabase.functions?.invoke('boas-vindas').catch(() => {});
+      supabase.functions?.invoke(lid ? 'boas-vindas-lider' : 'boas-vindas').catch(() => {});
       await refresh();
     } catch (e) { setErr('Não conseguimos salvar. Confere a internet e tenta de novo.'); setSaving(false); }
   };
@@ -76,7 +78,7 @@ export default function Cadastro() {
         <div className="bar" style={{ flex: 1, height: 8 }}><div style={{ width: `${((step + 1) / steps.length) * 100}%`, background: 'linear-gradient(90deg,#F5F04E,#B8F03A)', transition: 'width .4s', animation: 'none' }} /></div>
       </div>
       <div className="stack fade" key={cur} style={{ flex: 1 }}>
-        {cur === 'nome' && <><span className="tag kick">{adm ? 'Acesso da administração' : vip ? 'Convite especial 👑' : 'Bora começar'}</span><h1 className="h1" style={{ fontSize: 26 }}>Como você se chama?</h1><label className="lbl" htmlFor="n">Nome completo</label><input id="n" className="field" value={f.full_name} onChange={set('full_name')} placeholder="Seu nome e sobrenome" /></>}
+        {cur === 'nome' && <><span className="tag kick">{adm ? 'Acesso da administração' : vip ? 'Convite especial 👑' : lid ? 'Convite especial 🔥' : 'Bora começar'}</span><h1 className="h1" style={{ fontSize: 26 }}>Como você se chama?</h1><label className="lbl" htmlFor="n">Nome completo</label><input id="n" className="field" value={f.full_name} onChange={set('full_name')} placeholder="Seu nome e sobrenome" /></>}
         {cur === 'whats' && <><span className="tag kick">Contato</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu WhatsApp?</h1><label className="lbl" htmlFor="w">É por ele que você recebe os avisos</label><input id="w" className="field" type="tel" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} placeholder="(92) 9 0000-0000" /></>}
         {cur === 'convite' && <><span className="tag kick">Convite</span><h1 className="h1" style={{ fontSize: 26 }}>Alguém te convidou?</h1><p className="muted">Se você chegou por convite, quem te chamou ganha pontos e você entra direto na equipe dela.</p>
           <div className="row"><button className={'chip' + (inv === true ? ' on' : '')} style={{ flex: 1, height: 54 }} onClick={() => setInv(true)}>Sim, fui convidado</button><button className={'chip' + (inv === false ? ' on' : '')} style={{ flex: 1, height: 54 }} onClick={() => setInv(false)}>Não</button></div>
@@ -127,12 +129,21 @@ export default function Cadastro() {
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 0, width: 240, animationDelay: '.6s' }} />
           </div>
           <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>A rede tá completa agora. <b style={{ color: '#F5F04E' }}>Equipe {T.name}</b> ganhou o reforço mais forte do Acamp Games.</p></div>}
+        {cur === 'bemlider' && T && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <Confetti /><span className="tag kick" style={{ alignSelf: 'center' }}>{cap ? `Liderança da Equipe ${T.name}` : 'Liderança da Jump House'}</span>
+          <h1 className="h1 pop" style={{ fontSize: 36, lineHeight: 1.05 }}>BORA, {f.full_name.trim().split(' ')[0]}!<br /><span style={{ color: '#F5F04E' }}>{cap ? 'ESSE TIME É SEU' : 'A REDE CONTA COM VOCÊ'}</span></h1>
+          <div style={{ position: 'relative', height: 330, width: '100%', display: 'flex', justifyContent: 'center' }}>
+            <div aria-hidden="true" style={{ position: 'absolute', top: 10, width: 320, height: 320, borderRadius: '50%', background: `repeating-conic-gradient(${T.color}77 0deg 10deg, transparent 10deg 22deg)`, WebkitMaskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', maskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', animation: 'jhSpin 14s linear infinite' }} />
+            <img className="pop float" src={cap ? cap.img : T.img} alt={cap ? cap.name : `Mascote ${T.name}`} style={{ height: 290, position: 'relative' }} />
+            <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 0, width: 230, animationDelay: '.6s' }} />
+          </div>
+          <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>Você chegou antes de todo mundo. Cada jovem que entrar pelo seu convite vai <b style={{ color: '#F5F04E' }}>começar a história dele com você</b>.</p></div>}
         {cur === 'termos' && <><span className="tag kick">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
           <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
           {!adm && isMinor && <><label className="lbl" htmlFor="g">Você tem menos de 18: nome e WhatsApp do responsável</label><input id="g" className="field" value={f.guardian} onChange={set('guardian')} placeholder="Nome e telefone do responsável" /></>}
           {err && <p className="muted" style={{ color: '#ffb0b0' }}>{err}</p>}</>}
       </div>
-      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? (adm ? 'PEDIR ACESSO' : 'FINALIZAR CADASTRO') : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : cur === 'boss' ? 'BORA, PASTOR!' : 'CONTINUAR'}</button>
+      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? (adm ? 'PEDIR ACESSO' : 'FINALIZAR CADASTRO') : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : cur === 'boss' ? 'BORA, PASTOR!' : cur === 'bemlider' ? 'TÔ DENTRO!' : 'CONTINUAR'}</button>
     </div>
   );
 }
