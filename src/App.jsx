@@ -1,6 +1,7 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
+import { TEAMS } from './lib/data.js';
 import { DEMO } from './lib/supabase.js';
 import Instalar from './pages/Instalar.jsx';
 import { deveInstalar } from './lib/instalar.js';
@@ -51,8 +52,12 @@ function EntradaAdm() {
   return <Navigate to="/" replace />;
 }
 
+function BarraPrevia() {
+  const { previa, setPrevia } = useAuth(); const nav = useNavigate();
+  return <><style>{':root{--demo:46px}'}</style><div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 44, paddingTop: 'env(safe-area-inset-top)', background: '#F5F04E', color: '#1A0B2E' }}><div style={{ maxWidth: 480, margin: '0 auto', height: 44, padding: '0 12px', display: 'flex', alignItems: 'center', gap: 8 }}><select aria-label="Equipe da prévia" value={previa} onChange={(e) => setPrevia(e.target.value)} style={{ flex: 1, minWidth: 0, height: 32, border: 0, background: 'transparent', fontWeight: 800, fontSize: 16, color: '#1A0B2E' }}>{Object.values(TEAMS).map((t) => <option key={t.id} value={t.id}>Vendo como jovem: {t.name}</option>)}</select><button onClick={() => { setPrevia(null); nav('/'); }} style={{ height: 32, padding: '0 14px', borderRadius: 999, border: 0, background: '#1A0B2E', color: '#F5F04E', fontWeight: 800, fontSize: 13 }}>Voltar ao painel</button></div></div></>;
+}
 function Gate() {
-  const { session, profile } = useAuth();
+  const { session, profile, previa } = useAuth();
   const loc = useLocation(); const [, pulou] = useState(0);
   if (session === undefined) return <div className="screen plain" />;
   if (!session) return deveInstalar() && localStorage.getItem('jh_vip') !== 'helcio' ? <Instalar onPular={() => pulou(1)} /> : <Entrada />;
@@ -71,7 +76,7 @@ function Gate() {
   if (!profile.team_id || !profile.whatsapp || !profile.full_name) return <Cadastro />;
   if (!profile.onboarding_done && loc.pathname !== '/admin') return <Onboarding />;
   return (
-    <Routes>
+    <>{previa && <BarraPrevia />}<Routes>
       <Route path="/" element={<Home />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/premios" element={<Premios />} />
@@ -82,7 +87,7 @@ function Gate() {
       <Route path="/devocional" element={<Devocional />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </Routes></>
   );
 }
 export default function App() {

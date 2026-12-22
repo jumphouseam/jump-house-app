@@ -18,7 +18,7 @@ const EXCL = { bone: ['gorro', 'faixa', 'coroa'], gorro: ['bone', 'faixa', 'coro
 const DEF = { skin: 3, hair: 'franja', hairColor: 1, eyes: 'brilho', eyeColor: 0, mouth: 'sorriso', barba: 'sem', blush: true, sardas: false, pants: 0, shoe: 0, sole: 0, acc: {} };
 
 export default function AvatarPage() {
-  const { user, profile, refresh } = useAuth(); const T = TEAMS[profile.team_id];
+  const { user, profile, refresh, previa } = useAuth(); const T = TEAMS[profile.team_id];
   const cv = useRef(null); const sc = useRef(null);
   const [st, setSt] = useState({ ...DEF, ...(profile.avatar || {}), nome: profile.full_name.split(' ')[0] });
   const [tab, setTab] = useState('cabelo'); const [unlocked, setUnlocked] = useState({}); const [saved, setSaved] = useState(false);
@@ -27,7 +27,7 @@ export default function AvatarPage() {
   useEffect(() => { supabase.from('profiles').select('avatar').eq('id', user.id).maybeSingle().then(({ data }) => setUnlocked(data?.avatar?.unlocked || {})); }, [user.id]);
   const up = (k, v) => setSt((o) => ({ ...o, [k]: v }));
   const toggle = (k) => setSt((o) => { const a = { ...o.acc, [k]: !o.acc[k] }; if (a[k]) (EXCL[k] || []).forEach((x) => { a[x] = false; }); return { ...o, acc: a }; });
-  const save = async () => { const { nome, ...rest } = st; await supabase.from('profiles').update({ avatar: { ...rest, unlocked } }).eq('id', user.id); setSaved(true); refresh(); };
+  const save = async () => { if (previa) { setSaved(true); return; } const { nome, ...rest } = st; await supabase.from('profiles').update({ avatar: { ...rest, unlocked } }).eq('id', user.id); setSaved(true); refresh(); };
   const Sw = ({ list, k }) => <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>{list.map((c, i) => <button key={c} aria-label={`Cor ${i + 1}`} aria-pressed={st[k] === i} onClick={() => up(k, i)} style={{ width: 34, height: 34, borderRadius: '50%', background: c, border: st[k] === i ? '3px solid #F5F04E' : '2px solid rgba(255,255,255,.2)', padding: 0 }} />)}</div>;
   const Ch = ({ list, k, cols = 4 }) => <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 6 }}>{list.map(([v, l]) => <button key={v} className={'chip' + (st[k] === v ? ' on' : '')} style={{ height: 34, padding: '0 4px', fontSize: 12 }} onClick={() => up(k, v)}>{l}</button>)}</div>;
   const drag = { onPointerDown: (e) => { sc.current.drag = { x: e.clientX, r: sc.current.rotY }; }, onPointerMove: (e) => { const d = sc.current.drag; if (d) sc.current.rotY = d.r + (e.clientX - d.x) * 0.012; }, onPointerUp: () => { sc.current.drag = null; }, onPointerLeave: () => { sc.current.drag = null; } };

@@ -12,7 +12,7 @@ import Confetti from '../components/Confetti.jsx';
 const MSG = { fora_do_local_evento: 'Você precisa estar no local do encontro pra fazer esse check-in.', sem_equipe: 'Termina o cadastro e escolhe sua equipe primeiro.', fora_do_horario: 'O check-in abre no sábado, das 19h às 22h30.', fora_do_local: 'Você precisa estar na igreja (MIR Sede) pra fazer o check-in.', local_nao_configurado: 'O local da igreja ainda não foi configurado pelos admins.', ja_fez_hoje: 'Você já fez o check-in de hoje! Bora pra cima!', sem_selfie: 'Falta a selfie.' };
 
 export default function Home() {
-  const { user, profile } = useAuth(); const T = TEAMS[profile.team_id];
+  const { user, profile, previa } = useAuth(); const T = TEAMS[profile.team_id];
   const { s: cfg, p: pt } = useConfig(20000);
   const [won, setWon] = useState(0);
   const [now, setNow] = useState(Date.now()); const [teams, setTeams] = useState([]); const [myPts, setMyPts] = useState(0);
@@ -43,6 +43,7 @@ export default function Home() {
   const link = `${window.location.origin}${import.meta.env.BASE_URL}c/${profile.invite_code}`;
 
   const doCheckin = (blob) => {
+    if (previa) { setCk(null); setWon(Number(vale)); setParty(true); return; }
     setCk('loc');
     navigator.geolocation.getCurrentPosition(async (pos) => {
       setCk('send');
@@ -62,6 +63,7 @@ export default function Home() {
     }, () => { setCk(null); setMsg('Libere a localização pra enviar a célula.'); });
   };
   const share = async () => {
+    if (previa) { setMsg('Na prévia o convite não é enviado. Cada jovem tem o próprio link.'); return; }
     const text = `Bora pra Jump House! Entra pelo meu convite: ${link}`;
     if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} } else { await navigator.clipboard.writeText(link); setCopied(true); }
   };

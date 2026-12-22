@@ -5,7 +5,7 @@ import { useConfig, fmt } from '../lib/pontos.js';
 import Nav from '../components/Nav.jsx';
 import Confetti from '../components/Confetti.jsx';
 export default function Devocional() {
-  const { user } = useAuth(); const { p } = useConfig(); const [d, setD] = useState(undefined); const [ans, setAns] = useState({}); const [done, setDone] = useState(null); const [err, setErr] = useState('');
+  const { user, previa } = useAuth(); const { p } = useConfig(); const [d, setD] = useState(undefined); const [ans, setAns] = useState({}); const [done, setDone] = useState(null); const [err, setErr] = useState('');
   useEffect(() => {
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' });
     supabase.from('devotionals').select('*').eq('dev_date', today).maybeSingle().then(async ({ data }) => {
@@ -15,6 +15,7 @@ export default function Devocional() {
   }, [user.id]);
   const send = async () => {
     const arr = d.questions.map((_, i) => ans[i] ?? -1);
+    if (previa) { setDone((p.devocional * arr.filter((x, i) => x === d.questions[i].correct).length) / (d.questions.length || 1)); return; }
     const { data, error } = await supabase.rpc('submit_devotional', { p_dev: d.id, p_answers: arr });
     if (error) setErr('Não deu pra enviar. Talvez você já tenha respondido hoje.'); else setDone(Number(data));
   };
