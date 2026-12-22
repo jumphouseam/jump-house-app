@@ -1,3 +1,4 @@
+import LinksTermos from '../components/Termos.jsx';
 import React, { useEffect, useState } from 'react';
 import { limpar, sugestao, valido } from '../lib/email.js';
 import { supabase, DEMO } from '../lib/supabase.js';
@@ -50,7 +51,7 @@ export default function Entrada() {
           <button className="btn ghost" disabled={espera > 0 || busy} onClick={() => mail(email)}>{espera > 0 ? `Reenviar código em ${espera}s` : 'REENVIAR CÓDIGO'}</button>
           <button className="btn ghost" onClick={() => { setSent(false); setCode(''); setErr(''); setInfo(''); }}>E-mail errado? Corrigir</button>
         </>}
-        <p className="muted" style={{ textAlign: 'center', fontSize: 11 }}>Ao continuar, você aceita os Termos de uso e a Política de privacidade da Jump House.</p>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 14, margin: 0, color: '#fff', background: 'rgba(18,8,42,.88)', borderRadius: 16, padding: '6px 12px' }}>Ao continuar, você aceita os <LinksTermos /> da Jump House.</p>
       </div>
     </div>
   );
