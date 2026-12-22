@@ -16,7 +16,7 @@ export default function Sobre() {
         <img src="img/logo.png" alt="Jump House" style={{ width: 54 }} />
         <span className="tag">Rede de jovens · MIR Sede</span>
         <h1 className="h1">Conheça a <span style={{ color: '#F5F04E' }}>Jump House</span></h1>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: '#E2D6FA' }}>Somos a Jump House, a rede de jovens do Ministério Internacional da Restauração, sede do Modelo dos 12 no Brasil. Aqui cada jovem encontra uma casa: um lugar pra conhecer Jesus de verdade, fazer amizades que duram e descobrir o propósito que Deus tem pra sua vida. Toda semana a gente se reúne pra adorar, crescer em célula e alcançar a nossa geração.</p>
+        <p style={{ margin: 0, fontSize: 16.5, lineHeight: 1.6, color: "#F6F1FF", fontWeight: 500 }}>Somos a Jump House, a rede de jovens do Ministério Internacional da Restauração, sede do Modelo dos 12 no Brasil. Aqui cada jovem encontra uma casa: um lugar pra conhecer Jesus de verdade, fazer amizades que duram e descobrir o propósito que Deus tem pra sua vida. Toda semana a gente se reúne pra adorar, crescer em célula e alcançar a nossa geração.</p>
         <div className="row" style={{ flexWrap: 'wrap' }}><span className="chip on" style={{ display: 'inline-flex', alignItems: 'center' }}>Todo sábado · 19h30</span><span className="chip" style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid rgba(245,240,78,.6)' }}>MIR Sede · Ponta Negra</span></div>
         <img className="float" src="img/grupo.webp" alt="Mascotes das equipes" style={{ width: '100%' }} />
       </div>

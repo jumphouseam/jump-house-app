@@ -10,7 +10,7 @@ export default function Entrada() {
     if (error) setErr('Não deu pra enviar agora. Tenta de novo em alguns minutos.'); else setSent(true);
   };
   return (
-    <div className="screen plain" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, #7A28D2 0%, rgba(122,40,210,0) 70%), #12082A url(img/bg.webp) center/cover' }}>
+    <div className="screen plain solo" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, #7A28D2 0%, rgba(122,40,210,0) 70%), #12082A url(img/bg.webp) center/cover' }}>
       <div className="stack" style={{ alignItems: 'center', marginTop: 40, textAlign: 'center' }}>
         <img className="pop" src="img/logo.png" alt="Jump House" style={{ width: 84 }} />
         <h1 className="h1 fade" style={{ fontSize: 44, animationDelay: '.3s' }}>JUMP<br />HOUSE</h1>

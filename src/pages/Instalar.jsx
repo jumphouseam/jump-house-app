@@ -14,7 +14,7 @@ export default function Instalar({ onPular }) {
   const seguir = () => { pular(); onPular(); };
   const direto = async () => { if (await instalar()) setS(2); };
   return (
-    <div className="screen plain" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, rgba(122,40,210,.75) 0%, rgba(122,40,210,0) 70%), linear-gradient(rgba(14,5,32,.55),rgba(14,5,32,.7)), #12082A url(img/bg.webp) center/cover' }}>
+    <div className="screen plain solo" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, rgba(122,40,210,.75) 0%, rgba(122,40,210,0) 70%), linear-gradient(rgba(14,5,32,.55),rgba(14,5,32,.7)), #12082A url(img/bg.webp) center/cover' }}>
       <div className="stack fade" key={s} style={{ flex: 1, justifyContent: s === 1 ? 'flex-start' : 'center' }}>
         {s === 0 && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <img className="pop" src="img/logo.png" alt="Jump House" style={{ width: 70 }} />

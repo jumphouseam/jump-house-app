@@ -4,7 +4,10 @@ html,body,#root{margin:0;min-height:100%;background:var(--fundo);color:var(--cre
 body{overscroll-behavior:none}
 a{color:var(--amarelo)}
 button{font-family:inherit}
-.screen{position:relative;min-height:100dvh;max-width:480px;margin:0 auto;background:linear-gradient(180deg,rgba(14,5,32,.78) 0%,rgba(14,5,32,.55) 45%,rgba(14,5,32,.72) 100%),#12082A url(/img/bg.webp) center top/cover no-repeat fixed;padding:calc(16px + env(safe-area-inset-top) + var(--demo,0px)) 16px calc(100px + env(safe-area-inset-bottom));overflow-x:hidden}
+.screen{position:relative;z-index:0;min-height:100dvh;max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top) + var(--demo,0px)) 16px calc(100px + env(safe-area-inset-bottom));overflow-x:hidden}
+/* fundo numa camada fixa própria: no iPhone, background fixed estica a arte e atrapalha a leitura */
+.screen::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(12,4,28,.8),rgba(12,4,28,.86)),#12082A url(/img/bg.webp) center/cover no-repeat}
+.screen.solo::before{display:none}
 .screen.plain{padding-bottom:24px}
 .h1{font-family:'Unbounded',sans-serif;font-weight:900;font-size:30px;line-height:1;margin:0;text-transform:uppercase}
 .h2{font-family:'Unbounded',sans-serif;font-weight:800;font-size:18px;margin:0;text-transform:uppercase}
@@ -12,8 +15,8 @@ button{font-family:inherit}
 .tag.kick{display:inline-block;align-self:flex-start;font-family:'Sora',sans-serif;font-size:12px;letter-spacing:.14em;color:#1A0B2E;background:var(--amarelo);border-radius:999px;padding:5px 12px;text-shadow:none}
 .h1{text-shadow:0 2px 14px rgba(10,3,24,.9)}
 .lbl{display:block;color:#F3ECFF;font-size:15px;font-weight:700;margin:14px 0 8px;text-shadow:0 1px 8px rgba(10,3,24,.95)}
-.muted{color:#E2D6FA;font-size:14px;line-height:1.5;text-shadow:0 1px 8px rgba(10,3,24,.9)}
-.card{border-radius:22px;background:rgba(18,8,42,.72);border:1px solid rgba(200,170,255,.22);padding:16px;backdrop-filter:blur(6px)}
+.muted{color:#F1EAFF;font-weight:500;font-size:14px;line-height:1.5;text-shadow:0 1px 8px rgba(10,3,24,.9)}
+.card{border-radius:22px;background:rgba(24,11,54,.92);border:1px solid rgba(200,170,255,.22);padding:16px;backdrop-filter:blur(6px)}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:18px;border:0;background:var(--amarelo);color:#1A0B2E;font-family:'Unbounded',sans-serif;font-weight:800;font-size:15px;cursor:pointer;width:100%;text-decoration:none}
 .btn:disabled{background:#3B2A63;color:#B9AEDB;border:1px solid rgba(200,170,255,.3);cursor:not-allowed}
 .btn.ghost{background:rgba(18,8,42,.75);color:var(--amarelo);border:1.5px solid rgba(245,240,78,.7);font-family:'Sora',sans-serif}
@@ -27,8 +30,8 @@ button{font-family:inherit}
 .row{display:flex;gap:10px;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(456px,calc(100% - 24px));height:66px;border-radius:24px;background:rgba(18,8,42,.95);border:1px solid rgba(180,130,255,.25);display:grid;grid-template-columns:repeat(6,1fr);align-items:center;z-index:20}
-.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#A99BC8;font-size:10px;font-weight:700;padding:8px 0;white-space:nowrap;letter-spacing:-.02em}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(456px,calc(100% - 24px));height:66px;border-radius:24px;background:#170A36;border:1px solid rgba(180,130,255,.4);display:grid;grid-template-columns:repeat(6,1fr);align-items:center;z-index:20}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#D5C9F0;font-size:10px;font-weight:700;padding:8px 0;white-space:nowrap;letter-spacing:-.02em}
 .nav a.on{color:var(--amarelo)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));width:min(440px,calc(100% - 32px));z-index:50;border-radius:18px;padding:12px 16px;background:#2A0B52;border:1px solid var(--amarelo);font-weight:700;font-size:14px;animation:jhIn .4s ease}
 @keyframes jhIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
