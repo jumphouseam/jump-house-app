@@ -1,7 +1,9 @@
-import React, { useEffect, lazy, Suspense } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { DEMO } from './lib/supabase.js';
+import Instalar from './pages/Instalar.jsx';
+import { deveInstalar } from './lib/instalar.js';
 import Entrada from './pages/Entrada.jsx';
 import Cadastro from './pages/Cadastro.jsx';
 import Onboarding from './pages/Onboarding.jsx';
@@ -12,6 +14,7 @@ const AvatarPage = lazy(() => import('./pages/AvatarPage.jsx'));
 import Sobre from './pages/Sobre.jsx';
 import Devocional from './pages/Devocional.jsx';
 import Acamp from './pages/Acamp.jsx';
+import Codigo from './pages/Codigo.jsx';
 import Pontos from './pages/Pontos.jsx';
 import Admin from './pages/Admin.jsx';
 
@@ -50,9 +53,9 @@ function EntradaAdm() {
 
 function Gate() {
   const { session, profile } = useAuth();
-  const loc = useLocation();
+  const loc = useLocation(); const [, pulou] = useState(0);
   if (session === undefined) return <div className="screen plain" />;
-  if (!session) return <Entrada />;
+  if (!session) return deveInstalar() && localStorage.getItem('jh_vip') !== 'helcio' ? <Instalar onPular={() => pulou(1)} /> : <Entrada />;
   if (!profile) return <div className="screen plain" />;
   const staff = ['admin', 'observador'].includes(profile.role) && profile.wants_admin && !profile.team_id;
   if (profile.wants_admin && !['admin', 'observador'].includes(profile.role)) return <Aguardando />;
@@ -90,6 +93,7 @@ export default function App() {
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
         <Route path="/adm" element={<EntradaAdm />} />
+        <Route path="/codigo" element={<Codigo />} />
         <Route path="/lideres" element={<EntradaLider />} />
         <Route path="/boss" element={<EntradaVip />} />
         <Route path="*" element={<Gate />} />

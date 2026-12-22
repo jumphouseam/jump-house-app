@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { supabase, DEMO } from '../lib/supabase.js';
 export default function Entrada() {
   const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [showMail, setShowMail] = useState(!DEMO); const [err, setErr] = useState(''); const [code, setCode] = useState(''); const [busy, setBusy] = useState(false);
-  const verify = async () => { setBusy(true); setErr(''); const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' }); setBusy(false); if (error) setErr('Código inválido ou expirado. Confere o e-mail ou pede um novo.'); };
+  const verify = async (c) => { const token = (typeof c === 'string' ? c : code).trim(); setBusy(true); setErr(''); const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'email' }); setBusy(false); if (error) setErr('Código inválido ou expirado. Confere o e-mail ou pede um novo.'); };
+  const colar = async () => { setErr(''); try { const t = ((await navigator.clipboard.readText()).match(/\b\d{6}\b/) || [])[0]; if (!t) { setErr('Ainda não tem código copiado. Copia no e-mail e volta aqui.'); return; } setCode(t); verify(t); } catch (e) { setErr('Segura o dedo no campo e toca em Colar.'); } };
   const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
   const mail = async () => {
     setErr(''); const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_vip') === 'lider' ? '?lider=1' : localStorage.getItem('jh_vip') ? '?boss=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
@@ -34,10 +35,10 @@ export default function Entrada() {
           {err && <p className="muted">{err}</p>}
         </>}
         {sent && <>
-          <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um código pra {email}. Digita ele aqui embaixo. Não achou? Olha no Spam e em Promoções.</p></div>
+          <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um código pra {email}. Copia, volta aqui e toca em COLAR. Não achou? Olha no Spam e em Promoções.</p></div>
           <label className="lbl" htmlFor="cd">Código do e-mail</label>
           <input id="cd" className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ fontSize: 26, letterSpacing: '.4em', textAlign: 'center' }} />
-          <button className="btn" disabled={code.length < 6 || busy} onClick={verify}>{busy ? 'ENTRANDO...' : 'ENTRAR'}</button>
+          {code.length < 6 && navigator.clipboard?.readText ? <button className="btn pulse" disabled={busy} onClick={colar}>COLAR CÓDIGO</button> : <button className="btn" disabled={code.length < 6 || busy} onClick={() => verify()}>{busy ? 'ENTRANDO...' : 'ENTRAR'}</button>}
           <button className="btn ghost" onClick={() => { setSent(false); setCode(''); setErr(''); }}>Usar outro e-mail</button>
           {err && <p className="muted">{err}</p>}
         </>}

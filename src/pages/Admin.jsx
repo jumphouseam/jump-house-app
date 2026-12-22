@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
+import LigarAvisos from '../components/LigarAvisos.jsx';
 import { MODALIDADES } from '../lib/acamp.js';
 import { PADRAO, eventoAberto, hora, useConfig } from '../lib/pontos.js';
 
@@ -84,6 +85,17 @@ function Especial() {
       : <><p className="muted" style={{ margin: 0 }}>Pra qualquer dia e lugar. Chegue no local e toque em abrir: vale a até 300 m de onde você estiver.</p><input className="field" aria-label="Nome do encontro" value={nome} maxLength={40} onChange={(e) => setNome(e.target.value)} /><div className="row">{[1, 2, 3, 5].map((x) => <button key={x} className={'chip' + (h === x ? ' on' : '')} style={{ flex: 1 }} onClick={() => setH(x)}>{x}h</button>)}</div><button className="btn" disabled={busy} onClick={abrir}>ABRIR CHECK-IN AQUI</button></>}
     {msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}</div>;
 }
+function Avisos() {
+  const [t, setT] = useState(''); const [b, setB] = useState(''); const [n, setN] = useState(null); const [ok, setOk] = useState(false); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [log, setLog] = useState([]);
+  const load = () => { supabase.rpc('total_push').then(({ data }) => setN(data ?? 0)); supabase.from('push_log').select('id,title,body,sent,created_at').order('id', { ascending: false }).limit(20).then(({ data }) => setLog(data || [])); };
+  useEffect(() => { load(); }, []);
+  const manda = async () => { if (!ok) { setOk(true); return; } setBusy(true); const { data, error } = await supabase.functions.invoke('avisos', { body: { acao: 'aviso', title: t, body: b } }); setBusy(false); setOk(false); if (error || data?.error) { setMsg('Não deu pra confirmar o envio. Olha o histórico antes de mandar de novo.'); load(); return; } setMsg(`Aviso enviado pra ${data.enviados} celular${data.enviados === 1 ? '' : 'es'}.`); setT(''); setB(''); load(); };
+  return <div className="stack"><LigarAvisos sempre /><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>{n ?? '...'}</b> {n === 1 ? 'pessoa ligou' : 'pessoas ligaram'} os avisos até agora.</p>
+    <input className="field" aria-label="Título do aviso" placeholder="Título" maxLength={60} value={t} onChange={(e) => { setOk(false); setT(e.target.value); }} />
+    <textarea className="field" aria-label="Texto do aviso" style={{ height: 110, paddingTop: 12 }} placeholder="Escreve o recado" maxLength={180} value={b} onChange={(e) => { setOk(false); setB(e.target.value); }} />
+    <button className="btn" disabled={!t.trim() || !b.trim() || busy} onClick={manda}>{busy ? 'ENVIANDO...' : ok ? `CONFIRMAR ENVIO PRA ${n ?? 0}` : 'MANDAR PRA TODO MUNDO'}</button>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
+    {log.map((x) => <div key={x.id} className="card"><b>{x.title}</b><br /><span className="muted">{x.body}</span><br /><span className="muted" style={{ fontSize: 12 }}>{hora(x.created_at)} · {x.sent} celulares</span></div>)}</div>;
+}
 function Config() {
   const [s, setS] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { supabase.from('settings').select('*').eq('id', 1).single().then(({ data }) => setS(data)); }, []);
@@ -127,7 +139,7 @@ function Adms() {
     <p className="muted">Link especial dos líderes: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}lideres</b></p><button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Check-in', Config], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms]];
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Check-in', Config], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms]];
 export default function Admin() {
   const { profile, signOut } = useAuth(); const [t, setT] = useState('config');
   const staff = !profile.team_id;

@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, CAMP, REASONS } from '../lib/data.js';
 import { useConfig, eventoAberto, fmt, hora } from '../lib/pontos.js';
+import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
 import Confetti from '../components/Confetti.jsx';
@@ -91,6 +92,7 @@ export default function Home() {
         <img className="float" src="img/pedras.webp" alt="" style={{ position: 'absolute', right: -34, bottom: -14, width: 220 }} />
       </div>
 
+      <LigarAvisos />
       <Link to="/acamp" className="btn purple" style={{ marginTop: 10, height: 50, fontSize: 13 }}>VER MODALIDADES E REGRAS</Link>
 
       <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => setCk('cam')} disabled={Boolean(ck)}>
