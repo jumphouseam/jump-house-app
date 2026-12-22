@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
-import { TEAMS, acharCapitao } from '../lib/data.js';
+import { TEAMS } from '../lib/data.js';
 import Camera from '../components/Camera.jsx';
 import Confetti from '../components/Confetti.jsx';
 
@@ -34,10 +34,9 @@ export default function Cadastro() {
   const adm = localStorage.getItem('jh_adm') === '1';
   const vip = !adm && localStorage.getItem('jh_vip') === 'helcio';
   const lid = !adm && !vip && localStorage.getItem('jh_vip') === 'lider';
-  const cap = lid ? acharCapitao(f.full_name) : null;
   const conv = !adm && !vip && !lid && inv === true && inviter;
-  const finalTeam = conv ? inviter.team_id : cap ? cap.team : team;
-  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : lid ? ['nome', 'whats', 'nasc', 'bairro', 'foto'].concat(cap ? [] : ['equipe'], ['bemlider', 'celula', 'caminhada'], f.wantLeader ? ['lider'] : [], ['termos']) : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
+  const finalTeam = conv ? inviter.team_id : team;
+  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : lid ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'bemlider', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
   const cur = steps[Math.min(step, steps.length - 1)];
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
@@ -58,7 +57,7 @@ export default function Cadastro() {
       const [d, m, y] = f.birth.split('/');
       const { error } = await supabase.from('profiles').update({
         full_name: f.full_name.trim(), whatsapp: f.whatsapp, birth_date: `${y}-${m}-${d}`, bairro: f.bairro.trim(), team_id: finalTeam,
-        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : lid ? (cap ? 'capitao' : 'lider') : null, celula: null, in_cell: f.inCell, lider_celula_nome: f.inCell ? f.disc.trim() : null, discipulador: f.inCell ? f.disc.trim() : null, leads_cell: f.wantLeader ? f.leadsCell : null,
+        invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : lid ? 'lider' : null, celula: null, in_cell: f.inCell, lider_celula_nome: f.inCell ? f.disc.trim() : null, discipulador: f.inCell ? f.disc.trim() : null, leads_cell: f.wantLeader ? f.leadsCell : null,
         did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.wantLeader && f.leadsCell ? f.cellBairro : null, cell_since: f.wantLeader && f.leadsCell ? f.cellSince : null, cell_day: f.wantLeader && f.leadsCell ? f.cellDay : null,
         guardian: isMinor ? f.guardian : null, selfie_path
       }).eq('id', user.id);
@@ -99,7 +98,7 @@ export default function Cadastro() {
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 20, width: 260, animationDelay: '.6s' }} />
           </div>
           <p className="card" style={{ margin: 0, padding: '10px 16px', borderRadius: 999 }}>Você chegou pelo convite de <b style={{ color: '#F5F04E' }}>{inviter.full_name}</b></p></div>
-          : <><span className="tag kick">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>{vip ? 'Pastor, escolha a sua equipe' : 'Escolha seu lado'}</h1>
+          : <><span className="tag kick">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>{vip ? 'Pastor, escolha a sua equipe' : lid ? 'Escolha a sua equipe' : 'Escolha seu lado'}</h1>
             <div className="grid2">{Object.values(TEAMS).map((t) => (
               <button key={t.id} onClick={() => setTeam(t.id)} aria-pressed={team === t.id} style={{ height: 160, borderRadius: 20, background: t.grad, border: team === t.id ? '3px solid #F5F04E' : '1px solid rgba(255,255,255,.18)', position: 'relative', overflow: 'hidden', padding: 0, textAlign: 'left' }}>
                 <img src={t.img} alt="" style={{ position: 'absolute', right: -8, bottom: -36, height: 170 }} />
@@ -130,14 +129,14 @@ export default function Cadastro() {
           </div>
           <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>A rede tá completa agora. <b style={{ color: '#F5F04E' }}>Equipe {T.name}</b> ganhou o reforço mais forte do Acamp Games.</p></div>}
         {cur === 'bemlider' && T && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
-          <Confetti /><span className="tag kick" style={{ alignSelf: 'center' }}>{cap ? `Liderança da Equipe ${T.name}` : 'Liderança da Jump House'}</span>
-          <h1 className="h1 pop" style={{ fontSize: 36, lineHeight: 1.05 }}>BORA, {f.full_name.trim().split(' ')[0]}!<br /><span style={{ color: '#F5F04E' }}>{cap ? 'ESSE TIME É SEU' : 'A REDE CONTA COM VOCÊ'}</span></h1>
+          <Confetti /><span className="tag kick" style={{ alignSelf: 'center' }}>Liderança da rede</span>
+          <h1 className="h1 pop" style={{ fontSize: 36, lineHeight: 1.05 }}>BORA, {f.full_name.trim().split(' ')[0]}!<br /><span style={{ color: '#F5F04E' }}>A REDE CONTA COM VOCÊ</span></h1>
           <div style={{ position: 'relative', height: 330, width: '100%', display: 'flex', justifyContent: 'center' }}>
             <div aria-hidden="true" style={{ position: 'absolute', top: 10, width: 320, height: 320, borderRadius: '50%', background: `repeating-conic-gradient(${T.color}77 0deg 10deg, transparent 10deg 22deg)`, WebkitMaskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', maskImage: 'radial-gradient(circle,#000 30%,transparent 70%)', animation: 'jhSpin 14s linear infinite' }} />
-            <img className="pop float" src={cap ? cap.img : T.img} alt={cap ? cap.name : `Mascote ${T.name}`} style={{ height: 290, position: 'relative' }} />
+            <img className="pop float" src={T.img} alt={`Mascote ${T.name}`} style={{ height: 290, position: 'relative' }} />
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 0, width: 230, animationDelay: '.6s' }} />
           </div>
-          <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>Você chegou antes de todo mundo. Cada jovem que entrar pelo seu convite vai <b style={{ color: '#F5F04E' }}>começar a história dele com você</b>.</p></div>}
+          <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>Você influencia essa geração, e por isso está entrando antes de todo mundo. Onde você vai, <b style={{ color: '#F5F04E' }}>a galera vai junto</b>.</p></div>}
         {cur === 'termos' && <><span className="tag kick">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
           <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
           {!adm && isMinor && <><label className="lbl" htmlFor="g">Você tem menos de 18: nome e WhatsApp do responsável</label><input id="g" className="field" value={f.guardian} onChange={set('guardian')} placeholder="Nome e telefone do responsável" /></>}

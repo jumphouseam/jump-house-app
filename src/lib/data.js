@@ -10,16 +10,6 @@ export const LEADERS = [
   { team: 'jacare', people: [['Raissa Carvalho', 'img/jacare1.webp'], ['Gabriel Magalhães', 'img/jacare2.webp']] },
   { team: 'camaleao', people: [['Débora Roskildes', 'img/camaleao1.webp'], ['Davih Terra Nova', 'img/camaleao2.webp']] }
 ];
-const norm = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/);
-// Reconhece os 8 líderes de equipe pelo primeiro nome + algum sobrenome
-export const acharCapitao = (nome) => {
-  const n = norm(nome); if (n.length < 2) return null;
-  for (const { team, people } of LEADERS) for (const [full, img] of people) {
-    const f = norm(full); const sobre = full === 'Ana Clara Lavareda' ? ['lavareda'] : full === 'Ana Melina' ? null : f.slice(1);
-    if (full === 'Ana Melina' ? n[0] === 'ana' && n[1] === 'melina' : n[0] === f[0] && n.slice(1).some((x) => sobre.includes(x))) return { team, name: full, img };
-  }
-  return null;
-};
 export const CAMP = new Date('2027-03-19T00:00:00-04:00');
 export const REASONS = {
   presenca_jump: 'marcou presença na Jump House',

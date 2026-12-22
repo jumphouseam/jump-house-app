@@ -15,7 +15,7 @@ export default function Entrada() {
         <h1 className="h1 fade" style={{ fontSize: 44, animationDelay: '.3s' }}>JUMP<br />HOUSE</h1>
         <span className="tag fade" style={{ animationDelay: '.45s' }}>Rede de jovens · MIR Sede</span>
         {localStorage.getItem('jh_vip') === 'helcio' && <span className="tag kick fade" style={{ animationDelay: '.6s', marginTop: 10 }}>👑 Convite especial · Pastor Helcio</span>}
-        {localStorage.getItem('jh_vip') === 'lider' && <span className="tag kick fade" style={{ animationDelay: '.6s', marginTop: 10, alignSelf: 'center' }}>🔥 Convite especial · Líderes</span>}
+        {localStorage.getItem('jh_vip') === 'lider' && <span className="tag kick fade" style={{ animationDelay: '.6s', marginTop: 10, alignSelf: 'center' }}>🔥 Convite especial · Liderança da rede</span>}
       </div>
       <img className="float fade" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', marginTop: 20, animationDelay: '.7s', filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.6))' }} />
       <div className="stack fade" style={{ marginTop: 'auto', animationDelay: '1s' }}>
