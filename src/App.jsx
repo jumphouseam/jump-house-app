@@ -16,6 +16,7 @@ import Sobre from './pages/Sobre.jsx';
 import Devocional from './pages/Devocional.jsx';
 import Acamp from './pages/Acamp.jsx';
 import Codigo from './pages/Codigo.jsx';
+import Eventos from './pages/Eventos.jsx';
 import Pontos from './pages/Pontos.jsx';
 import Admin from './pages/Admin.jsx';
 
@@ -69,6 +70,7 @@ function Gate() {
       <Route path="/" element={<Admin />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/jump" element={<Sobre />} />
+      <Route path="/eventos" element={<Eventos />} />
       <Route path="/acamp" element={<Acamp />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -82,6 +84,7 @@ function Gate() {
       <Route path="/premios" element={<Premios />} />
       <Route path="/avatar" element={<Suspense fallback={<div className="screen" />}><AvatarPage /></Suspense>} />
       <Route path="/jump" element={<Sobre />} />
+      <Route path="/eventos" element={<Eventos />} />
       <Route path="/pontos" element={<Pontos />} />
       <Route path="/acamp" element={<Acamp />} />
       <Route path="/devocional" element={<Devocional />} />

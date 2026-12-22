@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, CAMP, REASONS } from '../lib/data.js';
 import { useConfig, eventoAberto, eventoMaisTarde, fmt, hora } from '../lib/pontos.js';
+import ProximoEvento from '../components/ProximoEvento.jsx';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
@@ -114,12 +115,14 @@ export default function Home() {
         {teams.map((t, i) => <div key={t.id} className="row"><b style={{ width: 16, fontFamily: 'Big Shoulders Display', fontSize: 18, color: '#C9B8F0' }}>{i + 1}</b><b style={{ width: 88, fontSize: 14, color: TEAMS[t.id]?.texto }}>{t.name.toUpperCase()}</b><div className="bar" style={{ flex: 1 }}><div style={{ width: `${(Number(t.total) / maxT) * 100}%`, background: TEAMS[t.id]?.texto || t.color }} /></div><b style={{ width: 52, textAlign: 'right', fontFamily: 'Big Shoulders Display', fontSize: 18 }}>{Number(t.total).toLocaleString('pt-BR')}</b></div>)}
       </div>
 
+      <ProximoEvento />
       <Link to="/pontos" className="card row" style={{ marginTop: 12, textDecoration: 'none', color: '#FFFDF6', borderColor: 'rgba(245,240,78,.5)' }}><span style={{ fontSize: 26 }} aria-hidden="true">★</span><span style={{ flex: 1 }}><b>Como pontuar</b><br /><span className="muted" style={{ fontSize: 13 }}>Veja quanto vale cada coisa</span></span><span className="tag">VER ›</span></Link>
       <div className="grid2" style={{ marginTop: 12 }}>
         <Link to="/devocional" style={{ textDecoration: 'none', color: '#FFFDF6', borderRadius: 22, padding: 14, background: 'linear-gradient(150deg,#7A28D2,#4A1290)', minHeight: 100, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><span className="tag" style={{ color: '#E7D9FF', fontSize: 14 }}>Devocional do dia</span><b style={{ fontSize: 14 }}>{dev?.title || 'Em breve'}</b><span style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 11, color: '#F5F04E' }}>LER · +{fmt(pt.devocional)} PT ›</span></Link>
         {profile.vip === 'lider' ? <Link to="/avatar" style={{ textDecoration: 'none', color: '#FFFDF6', borderRadius: 22, padding: 14, background: 'rgba(20,67,28,.8)', border: '1px solid rgba(245,240,78,.4)', minHeight: 100, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><span className="tag" style={{ fontSize: 14 }}>Seu avatar</span><b style={{ fontSize: 14 }}>Monte o seu estilo</b><span style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 11, color: '#F5F04E' }}>CRIAR ›</span></Link> : <button onClick={share} style={{ textAlign: 'left', color: '#FFFDF6', borderRadius: 22, padding: 14, background: 'rgba(20,67,28,.8)', border: '1px solid rgba(245,240,78,.4)', minHeight: 100, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><span className="tag" style={{ fontSize: 14 }}>Seu convite</span><b style={{ fontSize: 14 }}>{copied ? 'Link copiado!' : 'Chame sua galera'}</b><span style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 11, color: '#F5F04E' }}>COMPARTILHAR ›</span></button>}
       </div>
       {profile.role === 'admin' && <Link to="/admin" className="btn ghost" style={{ marginTop: 12 }}>Painel de admin</Link>}
+      <Link to="/jump" className="btn ghost" style={{ marginTop: 12 }}>CONHEÇA A JUMP HOUSE</Link>
       <Nav />
     </div>
   );

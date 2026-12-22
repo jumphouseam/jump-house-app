@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import Extrato from '../components/Extrato.jsx';
 import LigarAvisos from '../components/LigarAvisos.jsx';
+import { useEventos, quando } from '../lib/eventos.js';
 import { MODALIDADES } from '../lib/acamp.js';
 import { PADRAO, eventoAberto, eventoFuturo, hora, useConfig } from '../lib/pontos.js';
 
@@ -156,14 +157,38 @@ function Adms() {
     <p className="muted">Link especial dos líderes: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}lideres</b></p><button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Check-in', Config], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms]];
+const VAZIO = { titulo: '', selo: '', data: '', data_fim: '', hora: '', local: '', descricao: '', whatsapp: '' };
+function Eventos() {
+  const { list, reload } = useEventos(); const [f, setF] = useState(null); const [msg, setMsg] = useState(''); const [del, setDel] = useState(null); const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const abre = (e) => { setMsg(''); setF(e ? Object.fromEntries(['id', ...Object.keys(VAZIO)].map((k) => [k, (k === 'hora' ? e.hora?.slice(0, 5) : k === 'whatsapp' ? e.whatsapp?.replace(/^55/, '') : e[k]) ?? ''])) : { ...VAZIO }); };
+  const zap = f ? f.whatsapp.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '') : ''; const zapOk = !zap || zap.length === 10 || zap.length === 11;
+  const ok = f && f.titulo.trim() && f.data && zapOk && (!f.data_fim || f.data_fim >= f.data);
+  const salva = async () => { setBusy(true); const row = { titulo: f.titulo.trim(), selo: f.selo.trim() || null, data: f.data, data_fim: f.data_fim || null, hora: f.hora || null, local: f.local.trim() || null, descricao: f.descricao.trim() || null, whatsapp: zap ? '55' + zap : null };
+    const r = f.id ? await supabase.from('eventos').update(row).eq('id', f.id).select() : await supabase.from('eventos').insert(row).select(); setBusy(false);
+    if (r.error || r.data?.length === 0) { setMsg('Não deu pra salvar.'); return; } setF(null); setMsg('Evento salvo!'); reload(); };
+  const apaga = async (id) => { if (del !== id) { setDel(id); return; } const { error } = await supabase.from('eventos').delete().eq('id', id); setDel(null); setMsg(error ? 'Não deu pra apagar.' : 'Evento apagado.'); reload(); };
+  if (f) return <div className="stack"><b>{f.id ? 'Editar evento' : 'Novo evento'}</b>
+    <label className="lbl">Nome do evento<input className="field" maxLength={80} value={f.titulo} onChange={set('titulo')} /></label>
+    <label className="lbl">Selo (opcional)<input className="field" maxLength={40} placeholder="Ex.: Jump nas Ruas" value={f.selo} onChange={set('selo')} /></label>
+    <label className="lbl">Data<input className="field" type="date" value={f.data} onChange={set('data')} /></label>
+    <label className="lbl">Último dia (se durar mais de um)<input className="field" type="date" min={f.data} value={f.data_fim} onChange={set('data_fim')} /></label>
+    <label className="lbl">Horário (opcional)<input className="field" type="time" value={f.hora} onChange={set('hora')} /></label>
+    <label className="lbl">Local<input className="field" maxLength={120} value={f.local} onChange={set('local')} /></label>
+    <label className="lbl">Informações<textarea className="field" style={{ height: 130, paddingTop: 12 }} maxLength={1000} value={f.descricao} onChange={set('descricao')} /></label>
+    <label className="lbl">WhatsApp com DDD<input className="field" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} /></label>
+    <button className="btn" disabled={!ok || busy} onClick={salva}>{busy ? 'SALVANDO...' : 'SALVAR EVENTO'}</button><button className="btn ghost" onClick={() => setF(null)}>Cancelar</button>{msg && <p className="muted">{msg}</p>}</div>;
+  return <div className="stack"><p className="muted" style={{ margin: 0 }}>Aparecem na aba Eventos pra todo mundo, do mais perto pro mais longe. Depois da data, somem sozinhos.</p><button className="btn" onClick={() => abre(null)}>NOVO EVENTO</button>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
+    {(list || []).map((e) => <div key={e.id} className="card stack" style={{ gap: 8 }}><b>{e.titulo}</b><span className="muted">{quando(e)}</span><div className="row"><button className="chip" onClick={() => abre(e)}>Editar</button><button className="chip" onClick={() => apaga(e.id)}>{del === e.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div></div>)}{list?.length === 0 && <p className="muted">Nenhum evento marcado.</p>}</div>;
+}
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms]];
 export default function Admin() {
   const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config');
   const staff = !profile.team_id;
   const ro = profile.role === 'observador';
   if (!['admin', 'observador'].includes(profile.role)) return <div className="screen plain"><p className="muted">Área só pra admins.</p><Link to="/">Voltar</Link></div>;
   const C = TABS.find((x) => x[0] === t)[2];
-  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
+  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/eventos" className="chip" style={{ textDecoration: 'none' }}>Eventos</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
     {staff && <p className="muted" style={{ marginTop: 6 }}>Olá, {profile.full_name?.split(' ')[0]}! Painel da administração da Jump House.</p>}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}
     <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && k === 'adms')).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os admins totais.</p>}<fieldset disabled={ro && t !== 'jovens'} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
