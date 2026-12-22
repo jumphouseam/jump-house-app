@@ -9,5 +9,5 @@ export const MODALIDADES = [
   { id: 'grito', i: '📣', nome: 'Grito de guerra', cats: [], time: 'A equipe toda', regras: ['Os juízes dão nota de 10 a 50', 'As notas definem a colocação'] },
   { id: 'mascote', i: '🐆', nome: 'Entrada do mascote', cats: [], time: 'Apresentação da equipe', regras: ['Até 2 minutos de apresentação', 'Os juízes dão nota de 10 a 50', 'As notas definem a colocação'] }
 ];
-export const GERAIS = ['Usar a pulseira do evento', 'Usar a camisa do time', 'Os capitães não podem ser substituídos', 'Respeitar as decisões da organização e dos árbitros', 'Entregar a lista de jogadores uma semana antes do evento', 'Proibido xingamento ou palavra ofensiva', 'Proibido usar roupa curta', 'Chegar na hora marcada do jogo'];
+export const GERAIS = ['Usar a pulseira do evento', 'Usar a camisa do time', 'Não xingar: quem xingar sai do jogo', 'Proibido usar roupa curta', 'Os capitães não podem ser substituídos', 'Respeitar as decisões da organização e dos árbitros', 'Entregar a lista de jogadores até uma semana antes do evento', 'Quem joga vôlei não joga futebol', 'Quem joga futebol não joga vôlei nem videogame', 'Chegar no horário marcado', 'Quem não está jogando fica do lado de fora do campo', 'Ficar atento às chamadas'];
 export const PENALIDADE = 'Substituição do jogador ou W.O. a favor do time adversário.';
