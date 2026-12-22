@@ -98,7 +98,7 @@ export default function Cadastro() {
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 20, width: 260, animationDelay: '.6s' }} />
           </div>
           <p className="card" style={{ margin: 0, padding: '10px 16px', borderRadius: 999 }}>Você chegou pelo convite de <b style={{ color: '#F5F04E' }}>{inviter.full_name}</b></p></div>
-          : <><span className="tag kick">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>{vip ? 'Pastor, escolha a sua equipe' : lid ? 'Escolha a sua equipe' : 'Escolha seu lado'}</h1>
+          : <><span className="tag kick">Sua equipe</span><h1 className="h1" style={{ fontSize: 26 }}>{vip ? 'Pastor, escolha a sua equipe' : lid ? 'Escolha a sua equipe' : 'Escolha seu lado'}</h1>{lid && <p className="muted" style={{ margin: 0, fontSize: 15 }}>É pra você viver o que cada jovem vai viver. Depois dessa experiência, as equipes e os pontos da liderança voltam a zero.</p>}
             <div className="grid2">{Object.values(TEAMS).map((t) => (
               <button key={t.id} onClick={() => setTeam(t.id)} aria-pressed={team === t.id} style={{ height: 160, borderRadius: 20, background: t.grad, border: team === t.id ? '3px solid #F5F04E' : '1px solid rgba(255,255,255,.18)', position: 'relative', overflow: 'hidden', padding: 0, textAlign: 'left' }}>
                 <img src={t.img} alt="" style={{ position: 'absolute', right: -8, bottom: -36, height: 170 }} />
@@ -136,7 +136,7 @@ export default function Cadastro() {
             <img className="pop float" src={T.img} alt={`Mascote ${T.name}`} style={{ height: 290, position: 'relative' }} />
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 0, width: 230, animationDelay: '.6s' }} />
           </div>
-          <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>Você influencia essa geração, e por isso está entrando antes de todo mundo. Onde você vai, <b style={{ color: '#F5F04E' }}>a galera vai junto</b>.</p></div>}
+          <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>Você influencia essa geração, e por isso está vendo tudo antes de todo mundo. Hoje você sente <b style={{ color: '#F5F04E' }}>o que cada jovem vai viver</b>.</p></div>}
         {cur === 'termos' && <><span className="tag kick">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
           <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
           {!adm && isMinor && <><label className="lbl" htmlFor="g">Você tem menos de 18: nome e WhatsApp do responsável</label><input id="g" className="field" value={f.guardian} onChange={set('guardian')} placeholder="Nome e telefone do responsável" /></>}

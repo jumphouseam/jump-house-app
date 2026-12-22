@@ -117,6 +117,19 @@ function Jovens() {
   return <div className="stack"><b>Mapa da rede</b><div className="grid2">{M.map(([l, v]) => <div key={l} className="card" style={{ padding: '12px 14px' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 30, color: '#F5F04E', lineHeight: 1 }}>{v}</div><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{l}</div></div>)}</div>
   <p className="muted">A planilha traz cada jovem com célula, líder, caminhada e liderança, pra igreja acompanhar de perto.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button>{list.slice(0, 50).map((p) => <div key={p.id} className="card"><b>{p.full_name || '(sem nome)'}</b><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
 }
+function Experiencia() {
+  const [list, setList] = useState([]); const [fora, setFora] = useState([]); const [ok, setOk] = useState(false); const [msg, setMsg] = useState(''); const [ex, setEx] = useState(false); const [okEx, setOkEx] = useState(false);
+  const load = () => { supabase.from('profiles').select('id,full_name,team_id').eq('vip', 'lider').eq('role', 'jovem').then(({ data }) => setList((data || []).filter((p) => p.team_id))); supabase.rpc('tem_exemplos').then(({ data }) => setEx(data === true)); };
+  useEffect(() => { load(); }, []);
+  const ids = list.filter((p) => !fora.includes(p.id)).map((p) => p.id);
+  const fim = async () => { if (!ok) { setOk(true); return; } const { data, error } = await supabase.rpc('encerrar_experiencia', { p_ids: ids }); setOk(false); setMsg(error ? 'Não deu pra encerrar.' : `Pronto! ${data} líder${data === 1 ? '' : 'es'} agora na administração, sem equipe e sem pontos.`); load(); };
+  const zera = async () => { if (!okEx) { setOkEx(true); return; } const { error } = await supabase.rpc('zerar_exemplos'); setOkEx(false); setMsg(error ? 'Não deu pra zerar.' : 'Placar zerado! Os dados de exemplo foram apagados.'); load(); };
+  return <>{ex && <div className="card stack" style={{ borderColor: '#F39A1E' }}><b>Placar com dados de exemplo</b><span className="muted">Apaga as contas e os pontos de demonstração. Os cadastros reais ficam. Não dá pra desfazer.</span><button className="btn" onClick={zera}>{okEx ? 'TOQUE DE NOVO PRA CONFIRMAR' : 'ZERAR O PLACAR'}</button></div>}
+    <div className="card stack"><b>Experiência da liderança</b><span className="muted">Quem entrou pelo link dos líderes. Ao encerrar, eles perdem a equipe e os pontos e passam pra administração como visualizadores, que veem os dados de todos os jovens. Desmarque quem não for da liderança.</span>
+      {!list.length && <span className="muted">Ninguém vivendo a experiência agora.</span>}
+      {list.map((p) => <label key={p.id} className="row" style={{ fontSize: 15 }}><input type="checkbox" checked={!fora.includes(p.id)} onChange={() => { setOk(false); setFora(fora.includes(p.id) ? fora.filter((x) => x !== p.id) : [...fora, p.id]); }} style={{ width: 22, height: 22, accentColor: '#F5F04E' }} /><span><b>{p.full_name}</b> <span className="muted">· {TEAMS[p.team_id]?.name}</span></span></label>)}
+      {list.length > 0 && <button className="btn" disabled={!ids.length} onClick={fim}>{ok ? 'TOQUE DE NOVO PRA CONFIRMAR' : `ENCERRAR PRA ${ids.length}`}</button>}</div>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}</>;
+}
 function Adms() {
   const [list, setList] = useState([]); const [team, setTeam] = useState([]);
   const load = () => {
@@ -129,6 +142,7 @@ function Adms() {
   const [msg, setMsg] = useState('');
   const teste = async (vip) => { setMsg('Enviando...'); const { data, error } = await supabase.functions.invoke(vip === 'lider' ? 'boas-vindas-lider' : 'boas-vindas', { body: { teste: true } }); setMsg(error || data?.error ? 'Não deu pra enviar agora.' : 'Enviado! Confere seu e-mail.'); };
   return <div className="stack">
+    <Experiencia />
     <div className="card stack"><b>Dois níveis de acesso</b><span className="muted"><b style={{ color: '#F5F04E' }}>Admin total</b>: aprova líderes e células, lança provas, escreve devocionais, muda o local e libera admins.<br /><b style={{ color: '#F5F04E' }}>Visualizador</b>: entra no painel e vê tudo, mas não aprova nem altera nada.</span></div>
     <p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}adm</b></p>
     <b style={{ marginTop: 6 }}>Pedidos esperando</b>

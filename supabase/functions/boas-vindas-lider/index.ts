@@ -1,4 +1,4 @@
-// E-mail de boas-vindas dos líderes (link /lideres). Uma vez por pessoa.
+// E-mail de boas-vindas da liderança da rede (link /lideres). Uma vez por pessoa.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const APP = "https://jumphouseam.github.io/jump-house-app";
@@ -15,9 +15,8 @@ const W = (x: string) => `<div class="gs"><div class="gd">${x}</div></div>`;
 const solid = (c: string) => `bgcolor="${c}" style="background-color:${c};background-image:linear-gradient(${c},${c});`;
 const step = (n: string, t: string, d: string) => `<tr><td width="44" valign="top" style="padding:0 12px 16px 0;"><div style="width:36px;height:36px;line-height:36px;border-radius:12px;background-color:#F5F04E;color:#1A0B2E;font-size:18px;font-weight:900;text-align:center;">${n}</div></td><td style="padding:0 0 16px;">${W(`<div style="font-size:16px;line-height:22px;font-weight:800;color:#FFFFFF;">${t}</div><div style="font-size:14px;line-height:21px;color:#E2D6FA;">${d}</div>`)}</td></tr>`;
 
-function html(nome: string, teamId: string, code: string) {
-  const t = TEAMS[teamId], first = esc(nome.trim().split(" ")[0]), full = esc(nome), invite = `${APP}/c/${code}`;
-  const zap = "https://wa.me/?text=" + encodeURIComponent(`Bora pra Jump House! Entra pelo meu convite: ${invite}`);
+function html(nome: string, teamId: string) {
+  const t = TEAMS[teamId], first = esc(nome.trim().split(" ")[0]), full = esc(nome);
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>Bora, ${first}!</title><style>u + .body .gs{background:#000;mix-blend-mode:screen;display:block}u + .body .gd{background:#000;mix-blend-mode:difference;display:block}</style></head>
 <body class="body" bgcolor="#EFE7FF" style="margin:0;padding:0;background-color:#EFE7FF;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#EFE7FF" style="background-color:#EFE7FF;"><tr><td align="center" style="padding:24px 12px;">
@@ -25,17 +24,17 @@ function html(nome: string, teamId: string, code: string) {
 <tr><td align="center" ${solid("#3A0F6E")}padding:30px 24px 24px;"><img src="${APP}/email/logo.png" width="60" alt="Jump House" style="display:block;border:0;">
 ${W(`<div style="margin-top:12px;font-size:13px;font-weight:700;color:#F5F04E;letter-spacing:4px;">LIDERANÇA DA REDE</div><div style="margin-top:10px;font-size:34px;line-height:38px;font-weight:900;color:#FFFFFF;">BORA, ${first.toUpperCase()}!<br><span style="color:#F5F04E;">A REDE CONTA COM VOCÊ</span> 🔥</div>`)}</td></tr>
 <tr><td style="padding:22px 22px 6px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ${solid(t.color)}border-radius:22px;border:3px solid #E8C766;">
-<tr><td style="padding:18px 18px 0;color:${t.text};"><div style="font-size:11px;font-weight:700;letter-spacing:2px;color:${t.text};">CREDENCIAL · ACAMP GAMES 2027</div><div style="margin-top:6px;font-size:24px;line-height:28px;font-weight:900;color:${t.text};">${full}</div><div style="margin-top:4px;font-size:15px;font-weight:800;color:${t.text};">Liderança da Rede Jump House · Equipe ${t.name}</div></td></tr>
+<tr><td style="padding:18px 18px 0;color:${t.text};"><div style="font-size:11px;font-weight:700;letter-spacing:2px;color:${t.text};">CREDENCIAL · LIDERANÇA DA REDE</div><div style="margin-top:6px;font-size:24px;line-height:28px;font-weight:900;color:${t.text};">${full}</div><div style="margin-top:4px;font-size:15px;font-weight:800;color:${t.text};">Vivendo a experiência com a Equipe ${t.name}</div></td></tr>
 <tr><td align="center" style="padding:4px 10px 0;"><img src="${APP}/email/${teamId}.png" width="230" alt="Mascote da equipe ${t.name}" style="display:block;width:230px;max-width:80%;height:auto;border:0;"></td></tr>
 <tr><td align="center" style="padding:0 18px 18px;"><img src="${APP}/email/t_${teamId}.png" width="250" alt="${t.name}" style="display:block;width:250px;max-width:85%;height:auto;border:0;"></td></tr></table></td></tr>
-<tr><td style="padding:18px 28px 0;">${W(`<p style="margin:0;font-size:16px;line-height:25px;color:#E2D6FA;">Você é referência pra muito jovem dessa rede, e por isso está entrando <b style="color:#FFFFFF;">antes de todo mundo</b>. Quando você se envolve, a galera vem junto. Bora fazer a rede crescer até o <b style="color:#F5F04E;">Acamp Games, 19 a 21 de março</b>.</p>`)}</td></tr>
+<tr><td style="padding:18px 28px 0;">${W(`<p style="margin:0;font-size:16px;line-height:25px;color:#E2D6FA;">Você é referência pra muito jovem dessa rede, e por isso está vendo tudo <b style="color:#FFFFFF;">antes de todo mundo</b>. Escolher equipe, fazer check-in, somar ponto: hoje você sente o que cada jovem vai viver até o <b style="color:#F5F04E;">Acamp Games, 19 a 21 de março</b>.</p>`)}</td></tr>
 <tr><td style="padding:22px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-${step("1", "Coloca o app na tela inicial", "No iPhone: Compartilhar e Adicionar à Tela de Início. No Android: menu do navegador e Adicionar à tela inicial.")}
-${step("2", "Manda o seu convite", "Quem entra pelo seu link cai na sua equipe e soma pra você.")}
-${step("3", "Faz o devocional de hoje", "Leva poucos minutos, e o seu exemplo puxa a galera.")}
+${step("1", "Faz o check-in", "Selfie na hora e ponto pra equipe. O placar muda ao vivo.")}
+${step("2", "Faz o devocional de hoje", "Leva poucos minutos e também vale ponto.")}
+${step("3", "Passeia pelo app", "Olha o ranking, as modalidades do Acamp e monta o seu avatar.")}
 </table></td></tr>
-<tr><td align="center" style="padding:8px 28px 10px;"><a href="${APP}/" style="display:inline-block;background-color:#F5F04E;color:#1A0B2E;font-size:17px;font-weight:900;letter-spacing:1px;text-decoration:none;padding:16px 36px;border-radius:16px;">ABRIR O APP</a></td></tr>
-<tr><td align="center" style="padding:4px 28px 26px;"><a href="${zap}" style="color:#F5F04E;font-size:15px;font-weight:800;">Mandar meu convite no WhatsApp</a></td></tr>
+<tr><td align="center" style="padding:8px 28px 14px;"><a href="${APP}/" style="display:inline-block;background-color:#F5F04E;color:#1A0B2E;font-size:17px;font-weight:900;letter-spacing:1px;text-decoration:none;padding:16px 36px;border-radius:16px;">ABRIR O APP</a></td></tr>
+<tr><td style="padding:4px 28px 26px;">${W(`<p style="margin:0;font-size:13px;line-height:20px;color:#A99BC9;text-align:center;">Depois dessa experiência, as equipes e os pontos da liderança voltam a zero.</p>`)}</td></tr>
 <tr><td align="center" ${solid("#12082A")}padding:16px;font-size:11px;color:#8F84AE;letter-spacing:2px;">${W("JOVENS EM UNIDADE MULTIPLICANDO O PODER")}</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -48,7 +47,7 @@ Deno.serve(async (req) => {
     const { data: { user: me } } = await user.auth.getUser();
     if (!me?.email) return J({ error: "sem_usuario" }, 401);
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: p } = await admin.from("profiles").select("full_name, team_id, invite_code, welcome_sent_at, role, vip").eq("id", me.id).single();
+    const { data: p } = await admin.from("profiles").select("full_name, team_id, welcome_sent_at, role, vip").eq("id", me.id).single();
     const body = await req.json().catch(() => ({}));
     const teste = body?.teste === true && p?.role === "admin";
     const team = teste ? (body.equipe in TEAMS ? body.equipe : "aguia") : p?.team_id;
@@ -64,7 +63,7 @@ Deno.serve(async (req) => {
         sender: { name: "Jump House", email: Deno.env.get("SENDER_EMAIL") ?? "jumphouseam@gmail.com" },
         to: [{ email: me.email, name: nome }],
         subject: `Bora, ${nome.trim().split(" ")[0]}! A Jump House conta com você 🔥`,
-        htmlContent: html(nome, team, p!.invite_code),
+        htmlContent: html(nome, team),
       }),
     });
     if (!r.ok) return J({ error: "brevo", status: r.status }, 502);
