@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import Camera from '../components/Camera.jsx';
+import LinksTermos from '../components/Termos.jsx';
 import Confetti from '../components/Confetti.jsx';
 
 const YN = ({ v, set }) => (
@@ -138,7 +139,8 @@ export default function Cadastro() {
           </div>
           <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>Você influencia essa geração, e por isso está vendo tudo antes de todo mundo. Hoje você sente <b style={{ color: '#F5F04E' }}>o que cada jovem vai viver</b>.</p></div>}
         {cur === 'termos' && <><span className="tag kick">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
-          <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
+          <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e a Política de privacidade e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
+          {!adm && <p style={{ margin: 0, fontSize: 15 }}>Toque pra ler: <LinksTermos meio=" · " /></p>}
           {!adm && isMinor && <><label className="lbl" htmlFor="g">Você tem menos de 18: nome e WhatsApp do responsável</label><input id="g" className="field" value={f.guardian} onChange={set('guardian')} placeholder="Nome e telefone do responsável" /></>}
           {err && <p className="muted" style={{ color: '#ffb0b0' }}>{err}</p>}</>}
       </div>
