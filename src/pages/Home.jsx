@@ -91,6 +91,8 @@ export default function Home() {
         <img className="float" src="img/pedras.webp" alt="" style={{ position: 'absolute', right: -34, bottom: -14, width: 220 }} />
       </div>
 
+      <Link to="/acamp" className="btn purple" style={{ marginTop: 10, height: 50, fontSize: 13 }}>VER MODALIDADES E REGRAS</Link>
+
       <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => setCk('cam')} disabled={Boolean(ck)}>
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#5B16A0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F04E" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3.5" /></svg></span>
         <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : 'Selfie + localização · Sábado, 19h30'}</span></span><span>+{fmt(vale)}</span>

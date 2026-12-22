@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
+import { MODALIDADES } from '../lib/acamp.js';
 import { PADRAO, eventoAberto, hora, useConfig } from '../lib/pontos.js';
 
 function Leaders() {
@@ -26,14 +27,25 @@ function Celulas() {
   return <div className="stack">{!list.length && <p className="muted">Nenhuma célula esperando aprovação.</p>}{list.map((c) => <div key={c.id} className="card stack">{c.url && <img src={c.url} alt="Selfie da célula" style={{ width: '100%', borderRadius: 14 }} />}<b>{c.p?.full_name}</b><span className="muted">{c.p?.celula} · semana de {c.event_date}</span><div className="row"><button className="btn" onClick={() => act(c.id, true)}>APROVAR</button><button className="btn ghost" onClick={() => act(c.id, false)}>Recusar</button></div></div>)}</div>;
 }
 function Provas() {
-  const [title, setTitle] = useState(''); const [pts, setPts] = useState({}); const [msg, setMsg] = useState('');
-  const save = async () => {
-    const { data, error } = await supabase.from('provas').insert({ title, prova_date: new Date().toISOString().slice(0, 10) }).select().single();
-    if (error) { setMsg('Erro ao salvar.'); return; }
-    for (const [t, v] of Object.entries(pts)) if (Number(v)) await supabase.rpc('score_prova', { p_prova: data.id, p_team: t, p_amount: Number(v) });
-    setMsg('Pontos lançados!'); setTitle(''); setPts({});
-  };
-  return <div className="stack"><label className="lbl" htmlFor="pt">Nome da prova</label><input id="pt" className="field" value={title} onChange={(e) => setTitle(e.target.value)} />{Object.values(TEAMS).map((t) => <div key={t.id} className="row"><b style={{ width: 100, color: t.color }}>{t.name}</b><input className="field" inputMode="numeric" placeholder="Pontos" value={pts[t.id] || ''} onChange={(e) => setPts({ ...pts, [t.id]: e.target.value })} /></div>)}<button className="btn" disabled={!title} onClick={save}>LANÇAR PONTOS</button>{msg && <p className="muted">{msg}</p>}</div>;
+  const { p: v } = useConfig(); const OUTRA = 'Outra prova';
+  const opts = MODALIDADES.flatMap((m) => (m.cats.length ? m.cats.map((c) => `${m.nome} ${c.toLowerCase()}`) : [m.nome])).concat(OUTRA);
+  const [sel, setSel] = useState(''); const [nome, setNome] = useState(''); const [ord, setOrd] = useState([]); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [list, setList] = useState([]); const [del, setDel] = useState(null);
+  const load = () => supabase.from('provas').select('id,title,prova_date,resultado').order('id', { ascending: false }).limit(60).then(({ data }) => setList(data || []));
+  useEffect(() => { load(); }, []);
+  const titulo = sel === OUTRA ? nome.trim() : sel;
+  const tap = (id) => { setMsg(''); setOrd(ord.includes(id) ? ord.filter((x) => x !== id) : [...ord, id]); };
+  const save = async () => { setBusy(true); const { error } = await supabase.rpc('lancar_colocacao', { p_titulo: titulo, p_ordem: ord }); setBusy(false); if (error) { setMsg('Não deu pra lançar.'); return; } setMsg(`Resultado de ${titulo} lançado! O placar já mudou.`); setOrd([]); setSel(''); setNome(''); load(); };
+  const apagar = async (id) => { if (del !== id) { setDel(id); return; } const { error } = await supabase.rpc('apagar_resultado', { p_prova: id }); setDel(null); setMsg(error ? 'Não deu pra apagar.' : 'Resultado apagado e pontos retirados.'); load(); };
+  return <div className="stack"><label className="lbl" htmlFor="pt" style={{ margin: 0 }}>Modalidade</label>
+    <select id="pt" className="field" value={sel} onChange={(e) => { setMsg(''); setSel(e.target.value); }}><option value="">Escolha a modalidade</option>{opts.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+    {sel === OUTRA && <input className="field" placeholder="Nome da prova" maxLength={60} value={nome} onChange={(e) => setNome(e.target.value)} />}
+    <b>Toque nas equipes na ordem de chegada</b>
+    <div className="grid2">{Object.values(TEAMS).map((t) => { const n = ord.indexOf(t.id) + 1; return <button key={t.id} onClick={() => tap(t.id)} aria-pressed={n > 0} className="card" style={{ color: '#F4EEDC', textAlign: 'left', borderColor: n ? '#F5F04E' : t.color, borderWidth: 2 }}><b>{t.name}</b><br /><span style={{ fontWeight: 800, color: n ? '#F5F04E' : '#C9B8F0' }}>{n ? `${n}º lugar · +${v['podio_' + n]}` : 'Tocar'}</span></button>; })}</div>
+    <button className="btn" disabled={!titulo || ord.length !== 4 || busy} onClick={save}>LANÇAR RESULTADO</button>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
+    <p className="muted" style={{ margin: 0 }}>Errou? Lança a mesma modalidade de novo no mesmo dia que ela corrige, sem somar dobrado.</p>
+    {list.length > 0 && <b style={{ marginTop: 8 }}>Resultados lançados</b>}
+    {list.map((x) => <div key={x.id} className="card stack" style={{ gap: 6 }}><b>{x.title}</b><span className="muted">{x.prova_date?.split('-').reverse().slice(0, 2).join('/')}{x.resultado ? ' · ' + x.resultado.map((t, i) => `${i + 1}º ${TEAMS[t]?.name}`).join(', ') : ''}</span><button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => apagar(x.id)}>{del === x.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div>)}
+  </div>;
 }
 function Devos() {
   const blank = { dev_date: '', title: '', verse_ref: '', verse_text: '', body: '', challenge: '', questions: [0, 1, 2, 3].map(() => ({ q: '', options: ['', '', ''], correct: 0 })) };
@@ -51,7 +63,7 @@ function Devos() {
     <button className="btn" disabled={!d.dev_date || !d.title} onClick={save}>SALVAR DEVOCIONAL</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
-const CAMPOS = [['presenca_jump', 'Presença no sábado'], ['presenca_evento', 'Encontro especial'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração']];
+const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_evento', 'Encontro especial'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração']];
 function Valores() {
   const { s, reload } = useConfig(); const [v, setV] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { if (s && !v) setV({ ...PADRAO, ...(s.pontos || {}) }); }, [s, v]);
@@ -61,7 +73,7 @@ function Valores() {
   const save = async () => { const { data, error } = await supabase.from('settings').update({ pontos: nums }).eq('id', 1).select(); setMsg(error || !data?.length ? 'Não deu pra salvar.' : 'Pontuação salva! Já vale pra todo mundo.'); reload(); };
   return <div className="stack"><p className="muted">O que você mudar aqui aparece na hora pros jovens. Vale dos próximos pontos em diante: o que já foi ganho não muda.</p>
     {CAMPOS.map(([k, l]) => <label key={k} className="row" style={{ justifyContent: 'space-between' }}><b style={{ flex: 1, fontSize: 14 }}>{l}</b><input className="field" style={{ width: 96, textAlign: 'center', padding: 0 }} inputMode="decimal" value={v[k]} onChange={(e) => { setMsg(''); setV({ ...v, [k]: e.target.value }); }} /></label>)}
-    <button className="btn" disabled={!ok} onClick={save}>SALVAR PONTUAÇÃO</button>{msg && <p className="muted">{msg}</p>}<p className="muted">Os pontos das provas são lançados na aba Provas.</p></div>;
+    <button className="btn" disabled={!ok} onClick={save}>SALVAR PONTUAÇÃO</button>{msg && <p className="muted">{msg}</p>}<p className="muted">Os resultados do Acamp são lançados na aba Provas.</p></div>;
 }
 function Especial() {
   const { s, reload } = useConfig(15000); const ev = eventoAberto(s); const [nome, setNome] = useState('Encontro de Líderes'); const [h, setH] = useState(3); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);

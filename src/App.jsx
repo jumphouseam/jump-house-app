@@ -11,6 +11,7 @@ import Premios from './pages/Premios.jsx';
 const AvatarPage = lazy(() => import('./pages/AvatarPage.jsx'));
 import Sobre from './pages/Sobre.jsx';
 import Devocional from './pages/Devocional.jsx';
+import Acamp from './pages/Acamp.jsx';
 import Pontos from './pages/Pontos.jsx';
 import Admin from './pages/Admin.jsx';
 
@@ -60,6 +61,7 @@ function Gate() {
       <Route path="/" element={<Admin />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/jump" element={<Sobre />} />
+      <Route path="/acamp" element={<Acamp />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
@@ -73,6 +75,7 @@ function Gate() {
       <Route path="/avatar" element={<Suspense fallback={<div className="screen" />}><AvatarPage /></Suspense>} />
       <Route path="/jump" element={<Sobre />} />
       <Route path="/pontos" element={<Pontos />} />
+      <Route path="/acamp" element={<Acamp />} />
       <Route path="/devocional" element={<Devocional />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<Navigate to="/" replace />} />
