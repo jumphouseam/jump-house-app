@@ -10,4 +10,7 @@ export function useConfig(ms = 0) {
   return { s, p: { ...PADRAO, ...(s?.pontos || {}) }, reload: load };
 }
 export const eventoAberto = (s, now = Date.now()) => (s?.evento && now >= Date.parse(s.evento.inicio) && now <= Date.parse(s.evento.fim) ? s.evento : null);
+const dia = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Manaus' });
+export const eventoMaisTarde = (s, now = Date.now()) => (s?.evento && now < Date.parse(s.evento.inicio) && dia(now) === dia(s.evento.inicio) ? s.evento : null);
+export const eventoFuturo = (s, now = Date.now()) => (s?.evento && now < Date.parse(s.evento.inicio) ? s.evento : null);
 export const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Manaus' }).replace(':', 'h');

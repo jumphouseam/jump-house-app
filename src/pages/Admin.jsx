@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import { MODALIDADES } from '../lib/acamp.js';
-import { PADRAO, eventoAberto, hora, useConfig } from '../lib/pontos.js';
+import { PADRAO, eventoAberto, eventoFuturo, hora, useConfig } from '../lib/pontos.js';
 
 function Leaders() {
   const [list, setList] = useState([]);
@@ -77,11 +77,12 @@ function Valores() {
     <button className="btn" disabled={!ok} onClick={save}>SALVAR PONTUAÇÃO</button>{msg && <p className="muted">{msg}</p>}<p className="muted">Os resultados do Acamp são lançados na aba Provas.</p></div>;
 }
 function Especial() {
-  const { s, reload } = useConfig(15000); const ev = eventoAberto(s); const [nome, setNome] = useState('Encontro de Líderes'); const [h, setH] = useState(3); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const { s, reload } = useConfig(15000); const ev = eventoAberto(s); const fut = eventoFuturo(s); const [nome, setNome] = useState('Encontro de Líderes'); const [h, setH] = useState(3); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
   const abrir = () => { setBusy(true); setMsg('Pegando sua localização...'); navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.rpc('abrir_evento', { p_nome: nome, p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_horas: h }); setMsg(error ? 'Não deu pra abrir.' : 'Check-in aberto! O botão da galera muda sozinho em até 20 segundos.'); setBusy(false); reload(); }, () => { setBusy(false); setMsg('Libere a localização pra abrir o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 }); };
   const fechar = async () => { const { error } = await supabase.rpc('fechar_evento'); setMsg(error ? 'Não deu pra fechar.' : 'Check-in especial fechado.'); reload(); };
   return <div className="card stack" style={{ borderColor: '#F5F04E' }}><b>Check-in especial</b>
-    {ev ? <><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>ABERTO</b>: {ev.nome}, até {hora(ev.fim)}. Vale a até {ev.raio} m de onde você abriu.</p><button className="btn ghost" onClick={fechar}>FECHAR CHECK-IN</button></>
+    {ev ? <><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>ABERTO</b>: {ev.nome}, até {hora(ev.fim)}. Vale a até {ev.raio} m do local.</p><button className="btn ghost" onClick={fechar}>FECHAR CHECK-IN</button></>
+      : fut ? <><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>AGENDADO</b>: {fut.nome}, dia {new Date(fut.inicio).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Manaus' })}, das {hora(fut.inicio)} às {hora(fut.fim)}{fut.local ? `, no ${fut.local}` : ''}. Abre e fecha sozinho.</p><button className="btn ghost" onClick={fechar}>CANCELAR AGENDAMENTO</button></>
       : <><p className="muted" style={{ margin: 0 }}>Pra qualquer dia e lugar. Chegue no local e toque em abrir: vale a até 300 m de onde você estiver.</p><input className="field" aria-label="Nome do encontro" value={nome} maxLength={40} onChange={(e) => setNome(e.target.value)} /><div className="row">{[1, 2, 3, 5].map((x) => <button key={x} className={'chip' + (h === x ? ' on' : '')} style={{ flex: 1 }} onClick={() => setH(x)}>{x}h</button>)}</div><button className="btn" disabled={busy} onClick={abrir}>ABRIR CHECK-IN AQUI</button></>}
     {msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}</div>;
 }

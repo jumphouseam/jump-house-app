@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, CAMP, REASONS } from '../lib/data.js';
-import { useConfig, eventoAberto, fmt, hora } from '../lib/pontos.js';
+import { useConfig, eventoAberto, eventoMaisTarde, fmt, hora } from '../lib/pontos.js';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
@@ -36,7 +36,7 @@ export default function Home() {
       setFeed((data || []).map((p) => ({ who: (m[p.user_id]?.full_name || 'Alguém').split(' ')[0], team: m[p.user_id]?.team_id, what: REASONS[p.reason] || 'ganhou pontos', pts: '+' + Number(p.amount) })));
     });
   }, [user.id]);
-  const ev2 = eventoAberto(cfg, now); const vale = ev2 ? pt.presenca_evento : pt.presenca_jump;
+  const ev2 = eventoAberto(cfg, now); const ev3 = ev2 ? null : eventoMaisTarde(cfg, now); const vale = ev2 || ev3 ? pt.presenca_evento : pt.presenca_jump;
   const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
   const maxT = Math.max(1, ...teams.map((t) => Number(t.total)));
   const ev = feed.length ? feed[k % feed.length] : null;
@@ -50,7 +50,7 @@ export default function Home() {
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
       const { data, error } = await supabase.rpc('checkin_jump', { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_selfie: up.error ? null : path });
       setCk(null);
-      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else setMsg(MSG[data] || data);
+      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else setMsg(data === 'fora_do_horario' && ev3 ? `O check-in abre hoje, às ${hora(ev3.inicio)}.` : MSG[data] || data);
     }, () => { setCk(null); setMsg('Libere a localização pra fazer o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 });
   };
   const doCelula = (blob) => {
@@ -97,7 +97,7 @@ export default function Home() {
 
       <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => setCk('cam')} disabled={Boolean(ck)}>
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#5B16A0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F04E" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3.5" /></svg></span>
-        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : 'Selfie + localização · Sábado, 19h30'}</span></span><span>+{fmt(vale)}</span>
+        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : ev3 ? `${ev3.nome} · abre hoje, ${hora(ev3.inicio)}` : 'Selfie + localização · Sábado, 19h30'}</span></span><span>+{fmt(vale)}</span>
       </button>
 
       {profile.is_cell_leader && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setCk('cel')} disabled={Boolean(ck)}>CÉLULA DA SEMANA REALIZADA · +{fmt(pt.celula)}</button>}
