@@ -17,7 +17,7 @@ export default function Acamp() {
         <h2 className="h2" style={{ marginTop: 10 }}>Modalidades</h2>
         {MODALIDADES.map((m) => { const on = open === m.id; return (
           <div key={m.id} className="card" style={{ padding: 0, borderColor: on ? '#F5F04E' : undefined }}>
-            <button onClick={() => setOpen(on ? null : m.id)} aria-expanded={on} className="row" style={{ width: '100%', padding: 16, background: 'none', border: 0, color: '#F4EEDC', textAlign: 'left', gap: 14 }}>
+            <button onClick={() => setOpen(on ? null : m.id)} aria-expanded={on} className="row" style={{ width: '100%', padding: 16, background: 'none', border: 0, color: '#FFFDF6', textAlign: 'left', gap: 14 }}>
               <span style={{ fontSize: 30 }} aria-hidden="true">{m.i}</span>
               <span style={{ flex: 1 }}><b style={{ fontSize: 17 }}>{m.nome}</b><br /><span className="muted" style={{ fontSize: 13 }}>{m.cats.length ? m.cats.join(' · ') : m.time}</span></span>
               <span className="tag" style={{ fontSize: 14 }}>{on ? 'FECHAR' : 'REGRAS'}</span>

@@ -27,10 +27,10 @@ export default function Ranking() {
       <p className="muted" style={{ margin: '10px 4px 0', fontSize: 13 }}>Toca no nome pra ver de onde vêm os pontos.</p>
       <div className="stack" style={{ marginTop: 10, gap: 8 }}>
         {rows.map((r, i) => { const mine = r.id === user.id; return (
-          <button key={r.id} onClick={() => setVer(r)} className="fade row" style={{ width: '100%', textAlign: 'left', color: '#F4EEDC', cursor: 'pointer', animationDelay: `${Math.min(i, 10) * 50}ms`, height: 54, borderRadius: 16, padding: '0 14px', background: mine ? 'rgba(245,240,78,.14)' : 'rgba(18,8,42,.72)', border: mine ? '1px solid #F5F04E' : '1px solid rgba(200,170,255,.15)' }}>
+          <button key={r.id} onClick={() => setVer(r)} className="fade row" style={{ width: '100%', textAlign: 'left', color: '#FFFDF6', cursor: 'pointer', animationDelay: `${Math.min(i, 10) * 50}ms`, height: 54, borderRadius: 16, padding: '0 14px', background: mine ? '#3A3416' : '#1E0E42', border: mine ? '1px solid #F5F04E' : '1px solid rgba(200,170,255,.15)' }}>
             <b style={{ width: 26, fontFamily: 'Unbounded', color: i < 3 ? medal[i] : '#A9A38E' }}>{i + 1}</b>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', background: TEAMS[r.team_id]?.color }} />
-            <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14, display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.full_name || 'Sem nome'}</b><span className="muted" style={{ fontSize: 11 }}>{tab === 2 ? r.bairro : `${TEAMS[r.team_id]?.name || ''} · ${r.bairro || ''}`}</span></span>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: TEAMS[r.team_id]?.texto }} />
+            <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 15, color: tab === 2 ? TEAMS[r.team_id]?.texto : '#FFFFFF', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.full_name || 'Sem nome'}</b><span className="muted" style={{ fontSize: 12.5 }}>{tab === 2 ? r.bairro : <><b style={{ color: TEAMS[r.team_id]?.texto }}>{TEAMS[r.team_id]?.name || ''}</b> · {r.bairro || ''}</>}</span></span>
             <b style={{ fontFamily: 'Unbounded', color: '#F5F04E' }}>{Number(r.total).toLocaleString('pt-BR')}</b>
           </button>); })}
         {!rows.length && <p className="muted">O ranking começa no primeiro check-in. Bora!</p>}
