@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { limpar, sugestao, valido } from '../lib/email.js';
 import { supabase, DEMO } from '../lib/supabase.js';
 export default function Entrada() {
   const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [showMail, setShowMail] = useState(!DEMO); const [err, setErr] = useState(''); const [code, setCode] = useState(''); const [busy, setBusy] = useState(false);
-  const verify = async (c) => { const token = (typeof c === 'string' ? c : code).trim(); setBusy(true); setErr(''); const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'email' }); setBusy(false); if (error) setErr('Código inválido ou expirado. Confere o e-mail ou pede um novo.'); };
+  const [dica, setDica] = useState(null); const [espera, setEspera] = useState(0); const [info, setInfo] = useState('');
+  useEffect(() => { if (espera <= 0) return undefined; const t = setTimeout(() => setEspera(espera - 1), 1000); return () => clearTimeout(t); }, [espera]);
+  const verify = async (c) => { const token = (typeof c === 'string' ? c : code).trim(); setBusy(true); setErr(''); const { error } = await supabase.auth.verifyOtp({ email: limpar(email), token, type: 'email' }); setBusy(false); if (error) setErr('Esse código não funcionou. Use o do e-mail mais recente ou toque em Reenviar código.'); };
   const colar = async () => { setErr(''); try { const t = ((await navigator.clipboard.readText()).match(/\b\d{6,8}\b/) || [])[0]; if (!t) { setErr('Ainda não tem código copiado. Copia no e-mail e volta aqui.'); return; } setCode(t); verify(t); } catch (e) { setErr('Segura o dedo no campo e toca em Colar.'); } };
   const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
-  const mail = async () => {
-    setErr(''); const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_vip') === 'lider' ? '?lider=1' : localStorage.getItem('jh_vip') ? '?boss=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
-    if (error) setErr('Não deu pra enviar agora. Tenta de novo em alguns minutos.'); else setSent(true);
+  const mail = async (forcar) => {
+    const e = limpar(typeof forcar === 'string' ? forcar : email); setEmail(e);
+    const s = sugestao(e); if (s && forcar === undefined) { setDica(s); return; }
+    setDica(null); setErr(''); setInfo(''); setBusy(true); const { error } = await supabase.auth.signInWithOtp({ email: e, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_vip') === 'lider' ? '?lider=1' : localStorage.getItem('jh_vip') ? '?boss=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
+    setBusy(false); if (error) { setErr(error.status === 429 ? 'Espera um minutinho e pede o código de novo.' : 'Não deu pra enviar agora. Tenta de novo em alguns minutos.'); if (error.status === 429) setEspera(60); return; }
+    if (sent) setInfo('Código novo enviado! O anterior não vale mais.'); setCode(''); setSent(true); setEspera(60);
   };
   return (
     <div className="screen plain solo" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, #7A28D2 0%, rgba(122,40,210,0) 70%), #12082A url(img/bg.webp) center/cover' }}>
@@ -29,18 +35,20 @@ export default function Entrada() {
         </>}
         {showMail && !sent && <>
           <label className="lbl" htmlFor="em">Seu e-mail</label>
-          <input id="em" className="field" type="email" inputMode="email" placeholder="voce@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="btn" disabled={!email.includes('@')} onClick={mail}>RECEBER CÓDIGO DE ACESSO</button>
+          <input id="em" className="field" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="voce@email.com" value={email} onChange={(e) => { setDica(null); setEmail(e.target.value); }} />
+          {dica ? <div className="card stack" style={{ borderColor: '#F39A1E' }}><span>Você quis dizer<br /><b style={{ color: '#F5F04E', fontSize: 17, wordBreak: 'break-all' }}>{dica}</b>?</span><button className="btn" disabled={busy} onClick={() => mail(dica)}>SIM, CORRIGIR E ENVIAR</button><button className="btn ghost" disabled={busy} onClick={() => mail(email)}>Não, está certo assim</button></div>
+            : <button className="btn" disabled={!valido(email) || busy} onClick={() => mail()}>{busy ? 'ENVIANDO...' : 'RECEBER CÓDIGO DE ACESSO'}</button>}
           {DEMO && <button className="btn ghost" onClick={() => setShowMail(false)}>Voltar</button>}
           {err && <p className="muted">{err}</p>}
         </>}
         {sent && <>
-          <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um código pra {email}. Copia, volta aqui e toca em COLAR. Não achou? Olha no Spam e em Promoções.</p></div>
+          <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um código pra <b style={{ color: '#F5F04E', wordBreak: 'break-all' }}>{email}</b>. Copia, volta aqui e toca em COLAR. Não achou? Olha no Spam e em Promoções.</p></div>
           <label className="lbl" htmlFor="cd">Código do e-mail</label>
           <input id="cd" className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ fontSize: 26, letterSpacing: '.4em', textAlign: 'center' }} />
           {code.length < 6 && navigator.clipboard?.readText ? <button className="btn pulse" disabled={busy} onClick={colar}>COLAR CÓDIGO</button> : <button className="btn" disabled={code.length < 6 || busy} onClick={() => verify()}>{busy ? 'ENTRANDO...' : 'ENTRAR'}</button>}
-          <button className="btn ghost" onClick={() => { setSent(false); setCode(''); setErr(''); }}>Usar outro e-mail</button>
-          {err && <p className="muted">{err}</p>}
+          {(err || info) && <p role="status" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: err ? '#FFC2A8' : '#C4F25A' }}>{err || info}</p>}
+          <button className="btn ghost" disabled={espera > 0 || busy} onClick={() => mail(email)}>{espera > 0 ? `Reenviar código em ${espera}s` : 'REENVIAR CÓDIGO'}</button>
+          <button className="btn ghost" onClick={() => { setSent(false); setCode(''); setErr(''); setInfo(''); }}>E-mail errado? Corrigir</button>
         </>}
         <p className="muted" style={{ textAlign: 'center', fontSize: 11 }}>Ao continuar, você aceita os Termos de uso e a Política de privacidade da Jump House.</p>
       </div>
