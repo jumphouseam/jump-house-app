@@ -75,9 +75,9 @@ export default function Home() {
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <Link to="/avatar" className="row" style={{ textDecoration: 'none', color: '#F4EEDC' }}>
           <span style={{ width: 48, height: 48, borderRadius: '50%', background: T.grad, border: '2px solid #F5F04E', overflow: 'hidden' }}><img src={T.img} alt="" style={{ width: 80, marginLeft: -16 }} /></span>
-          <span><span className="tag" style={{ color: T.color, fontSize: 14 }}>Equipe {T.name}</span><br /><b>Fala, {profile.full_name.split(' ')[0]}!</b></span>
+          <span><span className="tag" style={{ color: T.texto, fontSize: 16 }}>Equipe {T.name}</span><br /><b>Fala, {profile.full_name.split(' ')[0]}!</b></span>
         </Link>
-        <span style={{ padding: '8px 12px', borderRadius: 999, background: 'rgba(245,240,78,.14)', border: '1px solid rgba(245,240,78,.6)', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 14, color: '#F5F04E' }}>★ {myPts.toLocaleString('pt-BR')}</span>
+        <span style={{ padding: '8px 12px', borderRadius: 999, background: '#1A0B2E', border: '1.5px solid #F5F04E', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 14, color: '#F5F04E' }}>★ {myPts.toLocaleString('pt-BR')}</span>
       </div>
 
       <div style={{ height: 38, marginTop: 12 }} aria-live="polite">{ev && <div key={k} className="fade row" style={{ height: 38, borderRadius: 999, background: 'rgba(20,8,40,.72)', border: '1px solid rgba(245,240,78,.35)', padding: '0 6px', gap: 10 }}><span style={{ width: 26, height: 26, borderRadius: '50%', background: TEAMS[ev.team]?.color || '#F5F04E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 12, color: '#12082A' }}>{ev.who[0]}</span><span style={{ flex: 1, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><b>{ev.who}</b> {ev.what}</span><span style={{ padding: '5px 9px', borderRadius: 999, background: '#F5F04E', color: '#12082A', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 10 }}>{ev.pts}</span></div>}</div>

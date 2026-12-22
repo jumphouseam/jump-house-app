@@ -1,8 +1,8 @@
 export const TEAMS = {
-  aguia: { id: 'aguia', name: 'Águia', color: '#2E62F0', grad: 'linear-gradient(160deg,#2E62F0,#0C2470)', img: 'img/aguia.webp', title: 'img/t_aguia.webp', light: false },
-  onca: { id: 'onca', name: 'Onça', color: '#F39A1E', grad: 'linear-gradient(160deg,#F39A1E,#8A4A06)', img: 'img/onca.webp', title: 'img/t_onca.webp', light: false },
-  jacare: { id: 'jacare', name: 'Jacaré', color: '#5E8F30', grad: 'linear-gradient(160deg,#5E8F30,#1C3510)', img: 'img/jacare.webp', title: 'img/t_jacare.webp', light: false },
-  camaleao: { id: 'camaleao', name: 'Camaleão', color: '#A6E02E', grad: 'linear-gradient(160deg,#B8F03A,#2E7D8C)', img: 'img/camaleao.webp', title: 'img/t_camaleao.webp', light: true }
+  aguia: { id: 'aguia', texto: '#8FB1FF', name: 'Águia', color: '#2E62F0', grad: 'linear-gradient(160deg,#2E62F0,#0C2470)', img: 'img/aguia.webp', title: 'img/t_aguia.webp', light: false },
+  onca: { id: 'onca', texto: '#FFB547', name: 'Onça', color: '#F39A1E', grad: 'linear-gradient(160deg,#F39A1E,#8A4A06)', img: 'img/onca.webp', title: 'img/t_onca.webp', light: false },
+  jacare: { id: 'jacare', texto: '#A5DC6B', name: 'Jacaré', color: '#5E8F30', grad: 'linear-gradient(160deg,#5E8F30,#1C3510)', img: 'img/jacare.webp', title: 'img/t_jacare.webp', light: false },
+  camaleao: { id: 'camaleao', texto: '#C4F25A', name: 'Camaleão', color: '#A6E02E', grad: 'linear-gradient(160deg,#B8F03A,#2E7D8C)', img: 'img/camaleao.webp', title: 'img/t_camaleao.webp', light: true }
 };
 export const LEADERS = [
   { team: 'aguia', people: [['Ana Clara Lavareda', 'img/aguia1.webp'], ['Davi Habner', 'img/aguia2.webp']] },
