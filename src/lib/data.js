@@ -4,11 +4,12 @@ export const TEAMS = {
   jacare: { id: 'jacare', texto: '#A5DC6B', name: 'Jacaré', color: '#5E8F30', grad: 'linear-gradient(160deg,#5E8F30,#1C3510)', img: 'img/jacare.webp', title: 'img/t_jacare.webp', light: false },
   camaleao: { id: 'camaleao', texto: '#C4F25A', name: 'Camaleão', color: '#A6E02E', grad: 'linear-gradient(160deg,#B8F03A,#2E7D8C)', img: 'img/camaleao.webp', title: 'img/t_camaleao.webp', light: true }
 };
+// Equipes e líderes em ordem alfabética
 export const LEADERS = [
   { team: 'aguia', people: [['Ana Clara Lavareda', 'img/aguia1.webp'], ['Davi Habner', 'img/aguia2.webp']] },
-  { team: 'onca', people: [['Ana Melina', 'img/onca1.webp'], ['Felipe Tobias', 'img/onca2.webp']] },
-  { team: 'jacare', people: [['Raissa Carvalho', 'img/jacare1.webp'], ['Gabriel Magalhães', 'img/jacare2.webp']] },
-  { team: 'camaleao', people: [['Débora Roskildes', 'img/camaleao1.webp'], ['Davih Terra Nova', 'img/camaleao2.webp']] }
+  { team: 'camaleao', people: [['Davih Terra Nova', 'img/camaleao2.webp'], ['Débora Roskildes', 'img/camaleao1.webp']] },
+  { team: 'jacare', people: [['Gabriel Magalhães', 'img/jacare2.webp'], ['Raissa Carvalho', 'img/jacare1.webp']] },
+  { team: 'onca', people: [['Ana Melina', 'img/onca1.webp'], ['Felipe Tobias', 'img/onca2.webp']] }
 ];
 export const CAMP = new Date('2027-03-19T00:00:00-04:00');
 export const REASONS = {
