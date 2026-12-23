@@ -88,7 +88,10 @@ export const mockSupabase = {
     if (name === 'score_prova') { db.points.push({ id: Date.now(), user_id: null, team_id: a.p_team, amount: a.p_amount, reason: 'prova', created_at: new Date().toISOString() }); save(); return { data: null }; }
     return { data: null };
   },
-  functions: { invoke: async () => ({ data: { demo: true } }) },
+  functions: { invoke: async (n) => {
+    if (n !== 'excluir-conta') return { data: { demo: true } };
+    const me = db.session?.user?.id; db.profiles = db.profiles.filter((p) => p.id !== me); ['points', 'checkins', 'devotional_answers'].forEach((t) => { db[t] = db[t].filter((x) => x.user_id !== me); }); save(); return { data: { ok: true } };
+  } },
   storage: { from: () => ({ upload: async (p) => ({ data: { path: p }, error: null }), createSignedUrl: async () => ({ data: { signedUrl: null } }) }) }
 };
 function login() {

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-const CONTATO = 'jumphouseam@gmail.com';
-const TEXTOS = {
+export const CONTATO = 'jumphouseam@gmail.com';
+export const TEXTOS = {
   termos: {
     titulo: 'Termos de uso',
     blocos: [
@@ -23,12 +23,20 @@ const TEXTOS = {
       ['Localização e selfie no check-in', 'Na hora do check-in, o app pega a sua localização e uma selfie pra confirmar que você está no lugar. Ele não acompanha a sua localização fora desse momento.'],
       ['Quem vê o quê', 'Quem tem conta no app pode ver seu nome, bairro, equipe, avatar, pontos e de onde eles vieram, e se você é líder de célula. No seu aniversário, aparece que é o seu dia. As selfies, o WhatsApp, a localização e as respostas do devocional ficam só pra você e pra administração da Jump House.'],
       ['Pra que a gente usa', 'Pra criar a sua conta, contar presença e pontos, mandar avisos da rede e cuidar de quem participa.'],
-      ['Onde os dados ficam', 'O app usa serviços de outras empresas: o Supabase guarda os dados em servidores nos Estados Unidos, o Brevo envia os e-mails e o GitHub hospeda as páginas.'],
+      ['Onde os dados ficam', 'O app usa serviços de outras empresas: o Supabase guarda os dados em servidores nos Estados Unidos, o Brevo envia os e-mails, o GitHub hospeda as páginas e o Google fornece as letras usadas nas telas.'],
+      ['Por quanto tempo', 'Os dados ficam guardados enquanto você tiver conta. Quando você apaga a conta, o cadastro, as fotos, os check-ins, os pontos e as respostas saem do app na hora.'],
+      ['Como apagar a conta', `No app, abra a página da Jump House, vá até o fim e toque em Apagar minha conta. Se não conseguir entrar, escreva pra ${CONTATO}.`],
       ['Seus direitos', `Você pode pedir pra ver, corrigir ou apagar os seus dados, tirar sua autorização ou perguntar como eles são usados. É só escrever pra ${CONTATO}. Se você tem menos de 18 anos, o seu responsável também pode pedir.`],
-      ['Mudanças', 'Esta é a primeira versão da política. Quando ela for atualizada, o texto novo fica disponível aqui.'],
+      ['Mudanças', 'Quando a política for atualizada, o texto novo fica disponível aqui.'],
     ],
   },
 };
+
+export const Texto = ({ t, semData }) => <>
+  <h1 className="h1" style={{ fontSize: 24, margin: '6px 0 4px' }}>{t.titulo}</h1>
+  <p className="muted" style={{ margin: '0 0 16px', fontSize: 14 }}>{semData ? 'App da Jump House' : 'Versão de 23/12/2026'}</p>
+  {t.blocos.map(([h, p]) => <section key={h} style={{ marginBottom: 18 }}><h2 style={{ fontSize: 17, margin: '0 0 6px', color: '#F5F04E' }}>{h}</h2><p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, color: '#F1E9FF', overflowWrap: 'anywhere' }}>{p}</p></section>)}
+</>;
 
 function Folha({ inicial, fechar }) {
   const [aba, setAba] = useState(inicial); const t = TEXTOS[aba];
@@ -45,9 +53,7 @@ function Folha({ inicial, fechar }) {
           <button className={'chip' + (aba === 'privacidade' ? ' on' : '')} style={{ flex: 1 }} onClick={() => setAba('privacidade')}>Privacidade</button>
         </div>
         <div key={aba} style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
-          <h1 className="h1" style={{ fontSize: 24, margin: '6px 0 4px' }}>{t.titulo}</h1>
-          <p className="muted" style={{ margin: '0 0 16px', fontSize: 14 }}>Versão de 22/12/2026</p>
-          {t.blocos.map(([h, p]) => <section key={h} style={{ marginBottom: 18 }}><h2 style={{ fontSize: 17, margin: '0 0 6px', color: '#F5F04E' }}>{h}</h2><p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, color: '#F1E9FF', overflowWrap: 'anywhere' }}>{p}</p></section>)}
+          <Texto t={t} />
         </div>
         <button className="btn" onClick={fechar}>VOLTAR</button>
       </div>

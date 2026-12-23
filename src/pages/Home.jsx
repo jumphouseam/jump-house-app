@@ -1,3 +1,4 @@
+import { SITE, compartilhar, posicao } from '../lib/nativo.js';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
@@ -41,12 +42,12 @@ export default function Home() {
   const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
   const maxT = Math.max(1, ...teams.map((t) => Number(t.total)));
   const ev = feed.length ? feed[k % feed.length] : null;
-  const link = `${window.location.origin}${import.meta.env.BASE_URL}c/${profile.invite_code}`;
+  const link = `${SITE}c/${profile.invite_code}`;
 
   const doCheckin = (blob) => {
     if (previa) { setCk(null); setWon(Number(vale)); setParty(true); return; }
     setCk('loc');
-    navigator.geolocation.getCurrentPosition(async (pos) => {
+    posicao(async (pos) => {
       setCk('send');
       const path = `${user.id}/checkin-${Date.now()}.jpg`;
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
@@ -56,7 +57,7 @@ export default function Home() {
     }, () => { setCk(null); setMsg('Libere a localização pra fazer o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 });
   };
   const doCelula = (blob) => {
-    navigator.geolocation.getCurrentPosition(async (pos) => {
+    posicao(async (pos) => {
       const path = `${user.id}/celula-${Date.now()}.jpg`;
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
       const { data } = await supabase.rpc('checkin_celula', { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_selfie: up.error ? null : path });
@@ -66,7 +67,7 @@ export default function Home() {
   const share = async () => {
     if (previa) { setMsg('Na prévia o convite não é enviado. Cada jovem tem o próprio link.'); return; }
     const text = `Bora pra Jump House! Entra pelo meu convite: ${link}`;
-    if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} } else { await navigator.clipboard.writeText(link); setCopied(true); }
+    if (!(await compartilhar(text))) { await navigator.clipboard.writeText(link); setCopied(true); }
   };
 
   return (

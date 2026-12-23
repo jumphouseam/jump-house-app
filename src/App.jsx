@@ -1,6 +1,7 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
+import Publica from './pages/Publica.jsx';
 import { TEAMS } from './lib/data.js';
 import { DEMO } from './lib/supabase.js';
 import Instalar from './pages/Instalar.jsx';
@@ -101,6 +102,9 @@ export default function App() {
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
         <Route path="/adm" element={<EntradaAdm />} />
+        <Route path="/privacidade" element={<Publica qual="privacidade" />} />
+        <Route path="/termos" element={<Publica qual="termos" />} />
+        <Route path="/suporte" element={<Publica qual="suporte" />} />
         <Route path="/codigo" element={<Codigo />} />
         <Route path="/lideres" element={<EntradaLider />} />
         <Route path="/boss" element={<EntradaVip />} />

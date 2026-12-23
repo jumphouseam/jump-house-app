@@ -1,0 +1,1 @@
+{ "appId": "com.jumphouseam.app", "appName": "Jump House", "webDir": "dist-ios", "backgroundColor": "#12082A", "ios": { "contentInset": "never" } }

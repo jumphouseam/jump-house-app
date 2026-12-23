@@ -1,0 +1,35 @@
+# Confere se a versão de iPhone compila e abre. Não assina nem envia nada pra Apple.
+name: iPhone
+on:
+  push:
+    branches: [appstore]
+permissions:
+  contents: read
+jobs:
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: sh build-ios.sh
+      - name: Compilar
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error|warning: .*App/|BUILD|note: .*fail" | tail -40
+      - name: Abrir no simulador
+        run: |
+          mkdir -p telas
+          ID=$(xcrun simctl list devices available | grep -E "iPhone .*Pro Max" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" /tmp/dd/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$ID" com.jumphouseam.app
+          sleep 25
+          xcrun simctl io "$ID" screenshot telas/entrada.png
+          xcrun simctl spawn "$ID" launchctl list | grep -c com.jumphouseam.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: telas, path: telas }

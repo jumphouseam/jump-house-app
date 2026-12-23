@@ -1,4 +1,5 @@
 import LinksTermos from '../components/Termos.jsx';
+import { SITE } from '../lib/nativo.js';
 import React, { useEffect, useState } from 'react';
 import { limpar, sugestao, valido } from '../lib/email.js';
 import { supabase, DEMO } from '../lib/supabase.js';
@@ -8,11 +9,11 @@ export default function Entrada() {
   useEffect(() => { if (espera <= 0) return undefined; const t = setTimeout(() => setEspera(espera - 1), 1000); return () => clearTimeout(t); }, [espera]);
   const verify = async (c) => { const token = (typeof c === 'string' ? c : code).trim(); setBusy(true); setErr(''); const { error } = await supabase.auth.verifyOtp({ email: limpar(email), token, type: 'email' }); setBusy(false); if (error) setErr('Esse código não funcionou. Use o do e-mail mais recente ou toque em Reenviar código.'); };
   const colar = async () => { setErr(''); try { const t = ((await navigator.clipboard.readText()).match(/\b\d{6,8}\b/) || [])[0]; if (!t) { setErr('Ainda não tem código copiado. Copia no e-mail e volta aqui.'); return; } setCode(t); verify(t); } catch (e) { setErr('Segura o dedo no campo e toca em Colar.'); } };
-  const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
+  const google = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: SITE } });
   const mail = async (forcar) => {
     const e = limpar(typeof forcar === 'string' ? forcar : email); setEmail(e);
     const s = sugestao(e); if (s && forcar === undefined) { setDica(s); return; }
-    setDica(null); setErr(''); setInfo(''); setBusy(true); const { error } = await supabase.auth.signInWithOtp({ email: e, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_vip') === 'lider' ? '?lider=1' : localStorage.getItem('jh_vip') ? '?boss=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
+    setDica(null); setErr(''); setInfo(''); setBusy(true); const { error } = await supabase.auth.signInWithOtp({ email: e, options: { emailRedirectTo: SITE + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_vip') === 'lider' ? '?lider=1' : localStorage.getItem('jh_vip') ? '?boss=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
     setBusy(false); if (error) { setErr(error.status === 429 ? 'Espera um minutinho e pede o código de novo.' : 'Não deu pra enviar agora. Tenta de novo em alguns minutos.'); if (error.status === 429) setEspera(60); return; }
     if (sent) setInfo('Código novo enviado! O anterior não vale mais.'); setCode(''); setSent(true); setEspera(60);
   };

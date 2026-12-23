@@ -1,3 +1,5 @@
+import ApagarConta from '../components/ApagarConta.jsx';
+import LinksTermos from '../components/Termos.jsx';
 import React from 'react';
 import { TEAMS, LEADERS } from '../lib/data.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -37,6 +39,8 @@ export default function Sobre() {
           </section>); })}
       </div>
       <button className="btn ghost" style={{ marginTop: 24 }} onClick={signOut}>Sair da conta</button>
+      <p style={{ textAlign: 'center', margin: '14px 0 0', fontSize: 15 }}><LinksTermos meio=" · " /></p>
+      <ApagarConta />
       <Nav />
     </div>
   );

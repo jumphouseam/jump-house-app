@@ -1,3 +1,4 @@
+import { SITE, posicao } from '../lib/nativo.js';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
@@ -80,7 +81,7 @@ function Valores() {
 }
 function Especial() {
   const { s, reload } = useConfig(15000); const ev = eventoAberto(s); const fut = eventoFuturo(s); const [nome, setNome] = useState('Encontro de Líderes'); const [h, setH] = useState(3); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
-  const abrir = () => { setBusy(true); setMsg('Pegando sua localização...'); navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.rpc('abrir_evento', { p_nome: nome, p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_horas: h }); setMsg(error ? 'Não deu pra abrir.' : 'Check-in aberto! O botão da galera muda sozinho em até 20 segundos.'); setBusy(false); reload(); }, () => { setBusy(false); setMsg('Libere a localização pra abrir o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 }); };
+  const abrir = () => { setBusy(true); setMsg('Pegando sua localização...'); posicao(async (p) => { const { error } = await supabase.rpc('abrir_evento', { p_nome: nome, p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_horas: h }); setMsg(error ? 'Não deu pra abrir.' : 'Check-in aberto! O botão da galera muda sozinho em até 20 segundos.'); setBusy(false); reload(); }, () => { setBusy(false); setMsg('Libere a localização pra abrir o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 }); };
   const fechar = async () => { const { error } = await supabase.rpc('fechar_evento'); setMsg(error ? 'Não deu pra fechar.' : 'Check-in especial fechado.'); reload(); };
   return <div className="card stack" style={{ borderColor: '#F5F04E' }}><b>Check-in especial</b>
     {ev ? <><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>ABERTO</b>: {ev.nome}, até {hora(ev.fim)}. Vale a até {ev.raio} m do local.</p><button className="btn ghost" onClick={fechar}>FECHAR CHECK-IN</button></>
@@ -102,7 +103,7 @@ function Avisos() {
 function Config() {
   const [s, setS] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { supabase.from('settings').select('*').eq('id', 1).single().then(({ data }) => setS(data)); }, []);
-  const here = () => navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.from('settings').update({ church_lat: p.coords.latitude, church_lng: p.coords.longitude }).eq('id', 1); setMsg(error ? 'Erro ao salvar.' : 'Local da igreja salvo!'); setS({ ...s, church_lat: p.coords.latitude, church_lng: p.coords.longitude }); }, () => setMsg('Libere a localização.'), { enableHighAccuracy: true });
+  const here = () => posicao(async (p) => { const { error } = await supabase.from('settings').update({ church_lat: p.coords.latitude, church_lng: p.coords.longitude }).eq('id', 1); setMsg(error ? 'Erro ao salvar.' : 'Local da igreja salvo!'); setS({ ...s, church_lat: p.coords.latitude, church_lng: p.coords.longitude }); }, () => setMsg('Libere a localização.'), { enableHighAccuracy: true });
   return <div className="stack"><Especial /><b style={{ marginTop: 10 }}>Check-in de sábado</b><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
 }
 function Jovens() {
@@ -148,13 +149,13 @@ function Adms() {
   return <div className="stack">
     <Experiencia />
     <div className="card stack"><b>Dois níveis de acesso</b><span className="muted"><b style={{ color: '#F5F04E' }}>Admin total</b>: aprova líderes e células, lança provas, escreve devocionais, muda o local e libera admins.<br /><b style={{ color: '#F5F04E' }}>Visualizador</b>: entra no painel e vê tudo, mas não aprova nem altera nada.</span></div>
-    <p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}adm</b></p>
+    <p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{SITE}adm</b></p>
     <b style={{ marginTop: 6 }}>Pedidos esperando</b>
     {!list.length && <p className="muted">Nenhum pedido de admin esperando.</p>}
     {list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => setRole(p.id, 'admin')}>LIBERAR ADMIN TOTAL</button><button className="btn ghost" onClick={() => setRole(p.id, 'observador')}>Liberar só pra visualizar</button><button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div>)}
     <b style={{ marginTop: 6 }}>Equipe da administração</b>
     {team.map((p) => <div key={p.id} className="card row" style={{ justifyContent: 'space-between', gap: 8 }}><div><b>{p.full_name || 'Sem nome'}</b><div className="muted" style={{ fontSize: 13 }}>{p.role === 'admin' ? 'Admin total' : 'Visualizador'}</div></div><button className="chip" onClick={() => setRole(p.id, p.role === 'admin' ? 'observador' : 'admin')}>{p.role === 'admin' ? 'Tornar visualizador' : 'Tornar admin total'}</button></div>)}
-    <p className="muted">Link especial dos líderes: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}lideres</b></p><button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
+    <p className="muted">Link especial dos líderes: <b style={{ color: '#F5F04E' }}>{SITE}lideres</b></p><button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
 const VAZIO = { titulo: '', selo: '', data: '', data_fim: '', hora: '', local: '', descricao: '', whatsapp: '' };
