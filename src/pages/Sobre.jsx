@@ -22,7 +22,7 @@ export default function Sobre() {
       </div>
       <div className="stack" style={{ marginTop: 20 }}>
         <h2 className="h2" style={{ fontSize: 22 }}>O que é <span style={{ color: '#F5F04E' }}>JUMP</span></h2>
-        {[['J', 'Jovens'], ['U', 'em Unidade'], ['M', 'Multiplicando'], ['P', 'o Poder']].map(([l, w]) => <div key={l} className="row" style={{ gap: 14 }}><span style={{ width: 54, height: 54, borderRadius: 16, background: '#F5F04E', color: '#2A0B52', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Unbounded', fontWeight: 900, fontSize: 28 }}>{l}</span><b style={{ fontFamily: 'Unbounded', fontSize: 19, textTransform: 'uppercase' }}>{w}</b></div>)}
+        {[['J', 'Jovens'], ['U', 'em Unidade'], ['M', 'Multiplicando'], ['P', 'Poder']].map(([l, w]) => <div key={l} className="row" style={{ gap: 14 }}><span style={{ width: 54, height: 54, borderRadius: 16, background: '#F5F04E', color: '#2A0B52', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Unbounded', fontWeight: 900, fontSize: 28 }}>{l}</span><b style={{ fontFamily: 'Unbounded', fontSize: 19, textTransform: 'uppercase' }}>{w}</b></div>)}
       </div>
       <div className="card stack" style={{ marginTop: 24, background: 'radial-gradient(90% 70% at 50% 40%, rgba(122,40,210,.7), transparent 75%), rgba(28,10,58,.7)', borderColor: 'rgba(245,240,78,.35)' }}>
         <h2 className="h2">Nossos pastores</h2>

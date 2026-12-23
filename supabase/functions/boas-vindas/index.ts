@@ -47,7 +47,7 @@ function html(nome: string, teamId: string, code: string) {
 <tr><td style="padding:14px 28px 26px;">
 <div class="gs"><div class="gd"><p style="margin:0;font-size:13px;line-height:20px;color:#A99BC9;">Seu link de convite: <a href="${invite}" style="color:#F5F04E;">${invite}</a><br>Quem entrar por ele cai direto na sua equipe e te dá pontos.</p></div></div>
 </td></tr>
-<tr><td align="center" bgcolor="#1A0B2E" style="padding:16px;background-color:#1A0B2E;background-image:linear-gradient(#1A0B2E,#1A0B2E);font-size:11px;color:#8F84AE;letter-spacing:2px;"><div class="gs"><div class="gd">JOVENS EM UNIDADE MULTIPLICANDO O PODER</div></div></td></tr>
+<tr><td align="center" bgcolor="#1A0B2E" style="padding:16px;background-color:#1A0B2E;background-image:linear-gradient(#1A0B2E,#1A0B2E);font-size:11px;color:#8F84AE;letter-spacing:2px;"><div class="gs"><div class="gd">JOVENS EM UNIDADE MULTIPLICANDO PODER</div></div></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -80,7 +80,7 @@ function vipHtml(nome: string, teamId: string) {
 <p style="margin:12px 0 0;font-size:15px;line-height:24px;color:#FFFFFF;">🏆 Ranking ao vivo das equipes<br>🔥 Novas vidas chegando pelos convites<br>📖 Devocional diário da rede</p></div></div>
 </td></tr>
 <tr><td align="center" style="padding:22px 28px 26px;"><a href="${APP}/" style="display:inline-block;background-color:#F5F04E;color:#1A0B2E;font-size:17px;font-weight:900;letter-spacing:1px;text-decoration:none;padding:16px 36px;border-radius:16px;">ABRIR O APP</a></td></tr>
-<tr><td align="center" bgcolor="#12082A" style="padding:16px;background-color:#12082A;background-image:linear-gradient(#12082A,#12082A);font-size:11px;color:#8F84AE;letter-spacing:2px;"><div class="gs"><div class="gd">JOVENS EM UNIDADE MULTIPLICANDO O PODER</div></div></td></tr>
+<tr><td align="center" bgcolor="#12082A" style="padding:16px;background-color:#12082A;background-image:linear-gradient(#12082A,#12082A);font-size:11px;color:#8F84AE;letter-spacing:2px;"><div class="gs"><div class="gd">JOVENS EM UNIDADE MULTIPLICANDO PODER</div></div></td></tr>
 </table></td></tr></table></body></html>`;
 }
 

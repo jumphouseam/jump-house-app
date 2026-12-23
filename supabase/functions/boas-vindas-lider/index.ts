@@ -35,7 +35,7 @@ ${step("3", "Passeia pelo app", "Olha o ranking, as modalidades do Acamp e monta
 </table></td></tr>
 <tr><td align="center" style="padding:8px 28px 14px;"><a href="${APP}/" style="display:inline-block;background-color:#F5F04E;color:#1A0B2E;font-size:17px;font-weight:900;letter-spacing:1px;text-decoration:none;padding:16px 36px;border-radius:16px;">ABRIR O APP</a></td></tr>
 <tr><td style="padding:4px 28px 26px;">${W(`<p style="margin:0;font-size:13px;line-height:20px;color:#A99BC9;text-align:center;">Depois dessa experiência, as equipes e os pontos da liderança voltam a zero.</p>`)}</td></tr>
-<tr><td align="center" ${solid("#12082A")}padding:16px;font-size:11px;color:#8F84AE;letter-spacing:2px;">${W("JOVENS EM UNIDADE MULTIPLICANDO O PODER")}</td></tr>
+<tr><td align="center" ${solid("#12082A")}padding:16px;font-size:11px;color:#8F84AE;letter-spacing:2px;">${W("JOVENS EM UNIDADE MULTIPLICANDO PODER")}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
