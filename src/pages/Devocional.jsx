@@ -5,13 +5,14 @@ import { useConfig, fmt } from '../lib/pontos.js';
 import Nav from '../components/Nav.jsx';
 import Confetti from '../components/Confetti.jsx';
 export default function Devocional() {
-  const { user, previa } = useAuth(); const { p } = useConfig(); const [d, setD] = useState(undefined); const [ans, setAns] = useState({}); const [done, setDone] = useState(null); const [err, setErr] = useState('');
+  const { user, previa } = useAuth(); const { p } = useConfig(); const [d, setD] = useState(undefined); const [ans, setAns] = useState({}); const [done, setDone] = useState(null); const [err, setErr] = useState(''); const [preso, setPreso] = useState(false);
   useEffect(() => {
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' });
+    supabase.rpc('devocional_liberado').then(({ data: lib }) => { if (lib === false) { setPreso(true); return; }
     supabase.from('devotionals').select('*').eq('dev_date', today).maybeSingle().then(async ({ data }) => {
       setD(data || null);
       if (data) { const { data: a } = await supabase.from('devotional_answers').select('score,answers').eq('user_id', user.id).eq('devotional_id', data.id).maybeSingle(); if (a) { setAns(Object.assign({}, a.answers)); setDone(Number(a.score)); } }
-    });
+    }); });
   }, [user.id]);
   const send = async () => {
     const arr = d.questions.map((_, i) => ans[i] ?? -1);
@@ -23,6 +24,7 @@ export default function Devocional() {
   const Bloco = ({ t, children }) => <div className="card"><span className="tag" style={{ fontSize: 14 }}>{t}</span><div style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.65, whiteSpace: 'pre-line' }}>{children}</div></div>;
   return (
     <div className="screen">
+      {preso && <div className="stack" style={{ marginTop: 40, textAlign: 'center', alignItems: 'center' }}><span style={{ fontSize: 60 }} aria-hidden="true">🔒</span><h1 className="h1" style={{ fontSize: 26 }}>O devocional abre no culto</h1><p style={{ margin: 0, fontSize: 17, lineHeight: 1.55 }}>Vem pra Jump House e faz o seu primeiro check-in. Depois disso, tem devocional novo todo dia aqui, valendo ponto pra sua equipe.</p><div className="card" style={{ width: '100%', textAlign: 'left', lineHeight: 1.7 }}><b>Sábado:</b> check-in das 19h15 às 20h30<br /><b>Domingo:</b> check-in das 17h às 19h</div></div>}
       {d === null && <div className="stack" style={{ marginTop: 40, textAlign: 'center' }}><h1 className="h1">Devocional</h1><p className="muted">O devocional de hoje ainda não foi publicado. Volta mais tarde!</p></div>}
       {d && <div className="stack">
         <span className="tag">Devocional do dia</span><h1 className="h1" style={{ fontSize: 26 }}>{d.title}</h1>

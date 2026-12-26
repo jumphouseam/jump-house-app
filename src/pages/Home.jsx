@@ -21,7 +21,7 @@ export default function Home() {
   const { s: cfg, p: pt } = useConfig(20000);
   const [won, setWon] = useState(0); const [feitos, setFeitos] = useState(null);
   const [now, setNow] = useState(Date.now()); const [teams, setTeams] = useState([]); const [myPts, setMyPts] = useState(0);
-  const [feed, setFeed] = useState([]); const [k, setK] = useState(0); const [bdays, setBdays] = useState([]); const [dev, setDev] = useState(null);
+  const [feed, setFeed] = useState([]); const [k, setK] = useState(0); const [bdays, setBdays] = useState([]); const [dev, setDev] = useState(null); const [lib, setLib] = useState(null);
   const [ck, setCk] = useState(null); const [msg, setMsg] = useState(''); const [party, setParty] = useState(false); const [copied, setCopied] = useState(false);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); const f = setInterval(() => setK((x) => x + 1), 3400); return () => { clearInterval(t); clearInterval(f); }; }, []);
   // Check-in feito hoje: trava o botão, e a câmera nem abre de novo. O dia é o de Manaus.
@@ -30,6 +30,8 @@ export default function Home() {
     if (previa) { setFeitos([]); return; }
     supabase.from('checkins').select('kind').eq('user_id', user.id).eq('event_date', hoje).in('kind', ['jump', 'evento', 'domingo']).then(({ data }) => setFeitos((data || []).map((c) => c.kind)));
   }, [user.id, hoje, previa]);
+  // O devocional abre depois do primeiro check-in num culto.
+  useEffect(() => { supabase.rpc('devocional_liberado').then(({ data, error }) => { setLib(error ? null : Boolean(data)); if (data) supabase.from('devotionals').select('id,title').eq('dev_date', hoje).maybeSingle().then(({ data: d }) => setDev(d)); }); }, [user.id, hoje, party]);
   // placar ao vivo: atualiza sozinho a cada 20 segundos
   useEffect(() => {
     const load = () => supabase.from('ranking_equipes').select('*').order('total', { ascending: false }).then(({ data }) => data && setTeams(data));
@@ -39,7 +41,6 @@ export default function Home() {
     supabase.from('ranking_individual').select('total').eq('id', user.id).maybeSingle().then(({ data }) => setMyPts(Number(data?.total || 0)));
     supabase.from('aniversariantes_hoje').select('*').then(({ data }) => setBdays(data || []));
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' });
-    supabase.from('devotionals').select('id,title').eq('dev_date', today).maybeSingle().then(({ data }) => setDev(data));
     supabase.from('points').select('user_id,amount,reason,created_at').not('user_id', 'is', null).order('created_at', { ascending: false }).limit(15).then(async ({ data }) => {
       const ids = [...new Set((data || []).map((p) => p.user_id))]; if (!ids.length) return;
       const { data: ps } = await supabase.from('profiles_public').select('id,full_name,team_id').in('id', ids);
@@ -138,7 +139,7 @@ export default function Home() {
       <ProximoEvento />
       <Link to="/pontos" className="card row" style={{ marginTop: 12, textDecoration: 'none', color: '#FFFDF6', borderColor: 'rgba(245,240,78,.5)' }}><span style={{ fontSize: 26 }} aria-hidden="true">★</span><span style={{ flex: 1 }}><b>Como pontuar</b><br /><span className="muted" style={{ fontSize: 13 }}>Veja quanto vale cada coisa</span></span><span className="tag">VER ›</span></Link>
       <div className="grid2" style={{ marginTop: 12 }}>
-        <Link to="/devocional" style={{ textDecoration: 'none', color: '#FFFDF6', borderRadius: 22, padding: 14, background: 'linear-gradient(150deg,#7A28D2,#4A1290)', minHeight: 100, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><span className="tag" style={{ color: '#E7D9FF', fontSize: 14 }}>Devocional do dia</span><b style={{ fontSize: 14 }}>{dev?.title || 'Em breve'}</b><span style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 11, color: '#F5F04E' }}>LER · +{fmt(pt.devocional)} PT ›</span></Link>
+        <Link to="/devocional" style={{ textDecoration: 'none', color: '#FFFDF6', borderRadius: 22, padding: 14, background: 'linear-gradient(150deg,#7A28D2,#4A1290)', minHeight: 100, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><span className="tag" style={{ color: '#E7D9FF', fontSize: 14 }}>Devocional do dia</span><b style={{ fontSize: 14 }}>{lib === false ? '🔒 Abre depois do seu primeiro check-in' : dev?.title || 'Em breve'}</b><span style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 11, color: '#F5F04E' }}>{lib === false ? 'VEM PRO CULTO ›' : <>LER · +{fmt(pt.devocional)} PT ›</>}</span></Link>
         {profile.vip === 'lider' ? <Link to="/avatar" style={{ textDecoration: 'none', color: '#FFFDF6', borderRadius: 22, padding: 14, background: 'rgba(20,67,28,.8)', border: '1px solid rgba(245,240,78,.4)', minHeight: 100, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><span className="tag" style={{ fontSize: 14 }}>Seu avatar</span><b style={{ fontSize: 14 }}>Monte o seu estilo</b><span style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 11, color: '#F5F04E' }}>CRIAR ›</span></Link> : <button onClick={share} style={{ textAlign: 'left', color: '#FFFDF6', borderRadius: 22, padding: 14, background: 'rgba(20,67,28,.8)', border: '1px solid rgba(245,240,78,.4)', minHeight: 100, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}><span className="tag" style={{ fontSize: 14 }}>Seu convite</span><b style={{ fontSize: 14 }}>{copied ? 'Link copiado!' : 'Chame sua galera'}</b><span style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 11, color: '#F5F04E' }}>COMPARTILHAR ›</span></button>}
       </div>
       {profile.role === 'admin' && <Link to="/admin" className="btn ghost" style={{ marginTop: 12 }}>Painel de admin</Link>}
