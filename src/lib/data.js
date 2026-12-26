@@ -8,7 +8,7 @@ export const TEAMS = {
 export const LEADERS = [
   { team: 'aguia', people: [['Ana Clara Lavareda', 'img/aguia1.webp'], ['Davi Habner', 'img/aguia2.webp']] },
   { team: 'camaleao', people: [['Davih Terra Nova', 'img/camaleao2.webp'], ['Débora Roskildes', 'img/camaleao1.webp']] },
-  { team: 'jacare', people: [['Gabriel Magalhães', 'img/jacare2.webp'], ['Raissa Carvalho', 'img/jacare1.webp']] },
+  { team: 'jacare', people: [['Enzo Litaiff', 'img/jacare.webp']  /* mascote até chegar a foto */, ['Raissa Carvalho', 'img/jacare1.webp']] },
   { team: 'onca', people: [['Ana Melina', 'img/onca1.webp'], ['Felipe Tobias', 'img/onca2.webp']] }
 ];
 export const CAMP = new Date('2027-03-19T00:00:00-04:00');
