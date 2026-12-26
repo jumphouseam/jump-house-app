@@ -23,6 +23,7 @@ function view(name) {
   if (name === 'ranking_individual') return db.profiles.filter((p) => p.team_id).map((p) => ({ id: p.id, full_name: p.full_name, bairro: p.bairro, team_id: p.team_id, avatar: p.avatar, total: sum((x) => x.user_id === p.id) }));
   if (name === 'ranking_equipes') return [['aguia', 'Águia', '#2E62F0'], ['onca', 'Onça', '#F39A1E'], ['jacare', 'Jacaré', '#5E8F30'], ['camaleao', 'Camaleão', '#A6E02E']].map(([id, n, c]) => ({ id, name: n, color: c, total: sum((x) => x.team_id === id) }));
   if (name === 'aniversariantes_hoje') return db.profiles.filter((p) => p.birth_date && p.birth_date.slice(5) === today().slice(5)).map((p) => ({ id: p.id, full_name: p.full_name, team_id: p.team_id }));
+  if (name === 'avisos_auto' && !db.avisos_auto) db.avisos_auto = [['devocional', 'Devocional do dia', 'Todo dia, 7h'], ['aniversario', 'Aniversariantes', 'Todo dia, 8h'], ['culto_sabado', 'Hoje tem Jump House', 'Sábado, 16h'], ['checkin_sabado', 'Check-in aberto (sábado)', 'Sábado, 19h'], ['culto_domingo', 'Hoje tem culto de domingo', 'Domingo, 14h'], ['checkin_domingo', 'Check-in aberto (domingo)', 'Domingo, 17h']].map(([chave, nome, quando], ordem) => ({ chave, nome, quando, ordem, ligado: true }));
   return db[name] || (db[name] = []);
 }
 function Q(table) {

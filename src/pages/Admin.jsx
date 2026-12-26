@@ -95,12 +95,20 @@ function Especial() {
       : <><p className="muted" style={{ margin: 0 }}>Pra qualquer dia e lugar. Chegue no local e toque em abrir: vale a até 300 m de onde você estiver.</p><input className="field" aria-label="Nome do encontro" value={nome} maxLength={40} onChange={(e) => setNome(e.target.value)} /><div className="row">{[1, 2, 3, 5].map((x) => <button key={x} className={'chip' + (h === x ? ' on' : '')} style={{ flex: 1 }} onClick={() => setH(x)}>{x}h</button>)}</div><button className="btn" disabled={busy} onClick={abrir}>ABRIR CHECK-IN AQUI</button></>}
     {msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}</div>;
 }
+// Avisos que saem sozinhos. Desligar serve pra semana sem culto, por exemplo.
+function Automaticos() {
+  const { profile } = useAuth(); const [l, setL] = useState([]); const [msg, setMsg] = useState(''); const load = () => supabase.from('avisos_auto').select('*').order('ordem').then(({ data }) => setL(data || []));
+  useEffect(() => { load(); }, []);
+  const muda = async (x) => { const { data, error } = await supabase.from('avisos_auto').update({ ligado: !x.ligado }).eq('chave', x.chave).select(); setMsg(error || data?.length === 0 ? 'Não deu pra mudar.' : ''); load(); };
+  if (!l.length) return null;
+  return <div className="card stack"><b>Avisos automáticos</b><span className="muted">Saem sozinhos pra quem ligou as notificações. Numa semana sem culto, desliga aqui.</span>{l.map((x) => <label key={x.chave} className="row" style={{ minHeight: 44 }}><input type="checkbox" checked={x.ligado} disabled={profile?.role !== 'admin'} onChange={() => muda(x)} style={{ width: 24, height: 24, accentColor: '#F5F04E' }} /><span><b style={{ fontSize: 15 }}>{x.nome}</b><br /><span className="muted" style={{ fontSize: 14 }}>{x.quando}</span></span></label>)}{msg && <span role="status">{msg}</span>}</div>;
+}
 function Avisos() {
   const [t, setT] = useState(''); const [b, setB] = useState(''); const [n, setN] = useState(null); const [ok, setOk] = useState(false); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const [log, setLog] = useState([]);
   const load = () => { supabase.rpc('total_push').then(({ data }) => setN(data ?? 0)); supabase.from('push_log').select('id,title,body,sent,created_at').order('id', { ascending: false }).limit(20).then(({ data }) => setLog(data || [])); };
   useEffect(() => { load(); }, []);
   const manda = async () => { if (!ok) { setOk(true); return; } setBusy(true); const { data, error } = await supabase.functions.invoke('avisos', { body: { acao: 'aviso', title: t, body: b } }); setBusy(false); setOk(false); if (error || data?.error) { setMsg('Não deu pra confirmar o envio. Olha o histórico antes de mandar de novo.'); load(); return; } setMsg(`Aviso enviado pra ${data.enviados} celular${data.enviados === 1 ? '' : 'es'}.`); setT(''); setB(''); load(); };
-  return <div className="stack"><LigarAvisos sempre /><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>{n ?? '...'}</b> {n === 1 ? 'pessoa ligou' : 'pessoas ligaram'} os avisos até agora.</p>
+  return <div className="stack"><LigarAvisos sempre /><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>{n ?? '...'}</b> {n === 1 ? 'pessoa ligou' : 'pessoas ligaram'} os avisos até agora.</p><Automaticos /><b style={{ marginTop: 6 }}>Mandar um aviso agora</b>
     <input className="field" aria-label="Título do aviso" placeholder="Título" maxLength={60} value={t} onChange={(e) => { setOk(false); setT(e.target.value); }} />
     <textarea className="field" aria-label="Texto do aviso" style={{ height: 110, paddingTop: 12 }} placeholder="Escreve o recado" maxLength={180} value={b} onChange={(e) => { setOk(false); setB(e.target.value); }} />
     <button className="btn" disabled={!t.trim() || !b.trim() || busy} onClick={manda}>{busy ? 'ENVIANDO...' : ok ? `CONFIRMAR ENVIO PRA ${n ?? 0}` : 'MANDAR PRA TODO MUNDO'}</button>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
