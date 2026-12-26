@@ -24,7 +24,7 @@ export default function Codigo() {
       : code ? <><h1 className="h1" style={{ fontSize: 26 }}>Seu código</h1>
         <div className="card" style={{ width: '100%', fontFamily: 'Unbounded', fontWeight: 900, fontSize: 40, letterSpacing: '.12em', color: '#F5F04E', userSelect: 'all', WebkitUserSelect: 'all' }}>{code}</div>
         <button className="btn pulse" style={{ height: 66 }} onClick={copiar}>{ok ? 'COPIADO!' : 'COPIAR CÓDIGO'}</button>
-        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{ok ? <>Agora abre a <b>Jump House</b> pelo ícone na tela de início e toca em <b style={{ color: '#F5F04E' }}>COLAR CÓDIGO</b>.</> : err ? 'Não deu pra copiar. Segura o dedo no número e toca em Copiar.' : 'Toca no botão e volta pro app.'}</p></>
+        <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{ok ? <>Agora abre a <b>Jump House</b> pelo ícone na tela de início e toca em <b style={{ color: '#F5F04E' }}>COLAR CÓDIGO</b>.</> : err ? 'Não deu pra copiar. Segura o dedo no número e toca em Copiar.' : <>Toca no botão. Depois <b>volta pra Jump House</b> pelo ícone na tela de início e toca em <b style={{ color: '#F5F04E' }}>COLAR CÓDIGO</b>.</>}</p></>
       : <p className="muted">Não achamos o código. Volta no e-mail e toca no botão de novo.</p>}
   </div>;
 }
