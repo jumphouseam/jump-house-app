@@ -1,4 +1,4 @@
--- Perfis, medalhas, líderes de squad e perfil da administração. NÃO aplicado ainda (próxima atualização).
+-- Perfis, medalhas, líderes de squad e perfil da administração. Aplicado em 26/12/2026.
 begin;
 alter table public.squad_membros add column lider boolean not null default false;
 -- Quem é da administração monta o squad, mas só o administrador geral escolhe o líder (pela função).

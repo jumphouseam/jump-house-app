@@ -1,9 +1,13 @@
 import LinksTermos from '../components/Termos.jsx';
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { limpar, sugestao, valido } from '../lib/email.js';
 import { esperando, esquecer, guardar } from '../lib/pendente.js';
+import { levar } from '../lib/instalar.js';
+import { PESSOAS } from '../lib/convite.js';
 import { supabase, DEMO } from '../lib/supabase.js';
-export default function Entrada() {
+const Saudacao = lazy(() => import('./Vip.jsx').then((m) => ({ default: m.Saudacao })));
+export default function Entrada({ quem }) {
+  const P = PESSOAS[quem]; const adm = localStorage.getItem('jh_adm') === '1';
   const [email, setEmail] = useState(() => esperando() || ''); const [sent, setSent] = useState(() => Boolean(esperando())); const [showMail, setShowMail] = useState(!DEMO || Boolean(esperando())); const [err, setErr] = useState(''); const [code, setCode] = useState(''); const [busy, setBusy] = useState(false);
   const [dica, setDica] = useState(null); const [espera, setEspera] = useState(0); const [info, setInfo] = useState('');
   useEffect(() => { if (espera <= 0) return undefined; const t = setTimeout(() => setEspera(espera - 1), 1000); return () => clearTimeout(t); }, [espera]);
@@ -13,20 +17,21 @@ export default function Entrada() {
   const mail = async (forcar) => {
     const e = limpar(typeof forcar === 'string' ? forcar : email); setEmail(e);
     const s = sugestao(e); if (s && forcar === undefined) { setDica(s); return; }
-    setDica(null); setErr(''); setInfo(''); setBusy(true); const { error } = await supabase.auth.signInWithOtp({ email: e, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (localStorage.getItem('jh_adm') === '1' ? '?adm=1' : localStorage.getItem('jh_vip') === 'lider' ? '?lider=1' : localStorage.getItem('jh_vip') ? '?boss=1' : localStorage.getItem('jh_convite') ? '?c=' + localStorage.getItem('jh_convite') : '') } });
+    setDica(null); setErr(''); setInfo(''); setBusy(true); const { error } = await supabase.auth.signInWithOtp({ email: e, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + levar() } });
     setBusy(false); if (error) { setErr(error.status === 429 ? 'Espera um minutinho e pede o código de novo.' : 'Não deu pra enviar agora. Tenta de novo em alguns minutos.'); if (error.status === 429) setEspera(60); return; }
     if (sent) setInfo('Código novo enviado! O anterior não vale mais.'); setCode(''); guardar(e); setSent(true); setEspera(60);
   };
   return (
     <div className="screen plain solo" style={{ display: 'flex', flexDirection: 'column', background: 'radial-gradient(90% 50% at 50% 18%, #7A28D2 0%, rgba(122,40,210,0) 70%), #12082A url(img/bg.webp) center/cover' }}>
-      <div className="stack" style={{ alignItems: 'center', marginTop: 40, textAlign: 'center' }}>
+      {P && !sent ? <div style={{ margin: '16px 0 22px' }}><Suspense fallback={<div style={{ height: 420 }} />}><Saudacao P={P} alto={270} /></Suspense></div> : <div className="stack" style={{ alignItems: 'center', marginTop: 40, textAlign: 'center' }}>
         <img className="pop" src="img/logo.png" alt="Jump House" style={{ width: 84 }} />
         <h1 className="h1 fade" style={{ fontSize: 44, animationDelay: '.3s' }}>JUMP<br />HOUSE</h1>
         <span className="tag fade" style={{ animationDelay: '.45s' }}>Rede de jovens · MIR Sede</span>
         {localStorage.getItem('jh_vip') === 'helcio' && <span className="tag kick fade" style={{ animationDelay: '.6s', marginTop: 10 }}>👑 Convite especial · Pastor Helcio</span>}
         {localStorage.getItem('jh_vip') === 'lider' && <span className="tag kick fade" style={{ animationDelay: '.6s', marginTop: 10, alignSelf: 'center' }}>🔥 Convite especial · Liderança da rede</span>}
-      </div>
-      {!sent && <img className="float fade" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', marginTop: 20, animationDelay: '.7s', filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.6))' }} />}
+        {adm && <span className="tag kick fade" style={{ animationDelay: '.6s', marginTop: 10, alignSelf: 'center' }}>🔑 Bem-vindo à equipe da administração</span>}
+      </div>}
+      {!sent && !P && <img className="float fade" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', marginTop: 20, animationDelay: '.7s', filter: 'drop-shadow(0 20px 24px rgba(0,0,0,.6))' }} />}
       <div className="stack fade" style={{ marginTop: sent ? 24 : 'auto', animationDelay: sent ? '0s' : '1s' }}>
         {!showMail && <>
           <button className="btn" style={{ background: '#fff', fontFamily: 'Sora', fontWeight: 700 }} onClick={google}>

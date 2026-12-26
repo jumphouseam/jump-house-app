@@ -6,6 +6,7 @@ if (new URLSearchParams(location.search).get('adm') === '1') localStorage.setIte
 if (new URLSearchParams(location.search).get('boss') === '1') localStorage.setItem('jh_vip', 'helcio');
 if (new URLSearchParams(location.search).get('lider') === '1') localStorage.setItem('jh_vip', 'lider');
 const qc = new URLSearchParams(location.search).get('c'); if (qc && /^[a-z0-9]{4,16}$/i.test(qc)) localStorage.setItem('jh_convite', qc.toLowerCase());
+const qv = new URLSearchParams(location.search).get('v'); if (qv && /^[a-f0-9]{32}$/i.test(qv)) { ['jh_convite', 'jh_vip', 'jh_adm'].forEach((k) => localStorage.removeItem(k)); localStorage.setItem('jh_cv', qv.toLowerCase()); }
 const redir = sessionStorage.getItem('jh_redir'); if (redir) { sessionStorage.removeItem('jh_redir'); history.replaceState(null, '', redir); }
 import './lib/instalar.js';
 import App from './App.jsx';

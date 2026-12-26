@@ -108,6 +108,8 @@ export const mockSupabase = {
     const Px = (id) => db.profiles.find((x) => x.id === id), sm = db.squad_membros || (db.squad_membros = []), md = db.medalhas || (db.medalhas = []), mp = db.medalha_pessoas || (db.medalha_pessoas = []), pe = db.perfil_extra || (db.perfil_extra = {}), sqs = db.squads || (db.squads = []);
     if (name === 'definir_lider') { const x = sm.find((y) => y.squad_id === a.p_squad && y.user_id === a.p_user); if (x) x.lider = a.p_on; save(); return { data: null, error: null }; }
     if (name === 'dar_medalha') { if (a.p_on) mp.push({ medalha_id: a.p_medalha, user_id: a.p_user, dado_por: me, em: new Date().toISOString() }); else db.medalha_pessoas = mp.filter((x) => !(x.medalha_id === a.p_medalha && x.user_id === a.p_user)); save(); return { data: null, error: null }; }
+    if (name === 'ver_convite') return { data: { ['a'.repeat(32)]: 'rene', ['b'.repeat(32)]: 'larissa', ['c'.repeat(32)]: 'helcio' }[a.p_codigo] || null, error: null };
+    if (name === 'aceitar_convite') { const p = Px(me), q = { a: 'rene', b: 'larissa', c: 'helcio' }[a.p_codigo[0]]; if (['admin', 'observador'].includes(p.role) && p.full_name) return { data: 'so_olhando', error: null }; Object.assign(p, { full_name: a.p_nome, whatsapp: a.p_whats, role: 'observador', wants_admin: true, onboarding_done: true }); pe[me] = { cargo: q, camisa: q === 'rene' ? 'apostolo' : 'pastores' }; save(); return { data: 'ok', error: null }; }
     if (name === 'minhas_camisas') { const p = Px(me); return { data: [pe[me]?.camisa, ...(p?.did_new_life || p?.did_full ? ['newlife', 'atualizei'] : []), p?.did_full && 'bonefull'].filter(Boolean), error: null }; }
     if (name === 'camisa_de') return { data: pe[a.p_user]?.camisa || null, error: null };
     if (name === 'definir_camisa') { pe[a.p_user] = { ...pe[a.p_user], camisa: a.p_camisa }; save(); return { data: null, error: null }; }
@@ -133,7 +135,7 @@ export const mockSupabase = {
 function login() {
   const id = 'me-' + uid();
   const adm = localStorage.getItem('jh_adm') === '1';
-  db.profiles.push({ id, full_name: adm ? 'Admin Jump House' : '', whatsapp: adm ? '92900000000' : undefined, wants_admin: adm, role: 'admin', invite_code: Math.random().toString(36).slice(2, 10), avatar: {}, onboarding_done: false, is_cell_leader: false });
+  db.profiles.push({ id, full_name: adm ? 'Admin Jump House' : '', whatsapp: adm ? '92900000000' : undefined, wants_admin: adm, role: localStorage.getItem('jh_cv') ? 'jovem' : 'admin', invite_code: Math.random().toString(36).slice(2, 10), avatar: {}, onboarding_done: false, is_cell_leader: false });
   db.session = { user: { id, email: 'demo@jumphouse.app' } }; save(); setTimeout(fire, 0);
   return { data: {}, error: null };
 }

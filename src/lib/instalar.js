@@ -10,7 +10,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); even
 export const podeInstalar = () => Boolean(evento);
 export const ouvir = (f) => { ouvintes.add(f); return () => ouvintes.delete(f); };
 export async function instalar() { if (!evento) return false; const e = evento; evento = null; e.prompt(); const r = await e.userChoice; avisa(); return r?.outcome === 'accepted'; }
-const levar = () => { const v = localStorage.getItem('jh_vip'), c = localStorage.getItem('jh_convite'); return localStorage.getItem('jh_adm') === '1' ? '?adm=1' : v === 'lider' ? '?lider=1' : v ? '?boss=1' : c ? '?c=' + c : ''; };
+export const levar = () => { const cv = localStorage.getItem('jh_cv'); if (cv) return '?v=' + cv; const v = localStorage.getItem('jh_vip'), c = localStorage.getItem('jh_convite'); return localStorage.getItem('jh_adm') === '1' ? '?adm=1' : v === 'lider' ? '?lider=1' : v ? '?boss=1' : c ? '?c=' + c : ''; };
 // No iPhone, o app da tela de início não enxerga o que o Safari guardou. Então o convite vai junto no próprio endereço salvo.
 export function prepararIOS() {
   if (!IOS || instalado()) return;

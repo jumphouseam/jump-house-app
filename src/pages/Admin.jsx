@@ -169,6 +169,23 @@ function Cargos({ equipe }) {
   const salva = async (id) => { const { error } = await supabase.rpc('definir_cargo', { p_user: id, p_cargo: v[id] || '' }); setMsg(error ? 'Não deu pra salvar.' : 'Função salva! Já aparece no perfil.'); };
   return <div className="card stack"><b>Função no perfil</b><span className="muted">Diz pra galera quem é cada um da administração. Ex.: Líder da mídia.</span>{equipe.map((p) => <div key={p.id} className="stack" style={{ gap: 6 }}><label htmlFor={'cg' + p.id}><b style={{ fontSize: 15 }}>{p.full_name || 'Sem nome'}</b></label><div className="row"><input id={'cg' + p.id} className="field" style={{ flex: 1, minWidth: 0 }} maxLength={40} value={v[p.id] ?? ''} onChange={(e) => { setMsg(''); setV({ ...v, [p.id]: e.target.value }); }} /><button className="chip on" onClick={() => salva(p.id)}>Salvar</button></div><Extras3 p={p} /></div>)}{msg && <span role="status">{msg}</span>}</div>;
 }
+// Todos os links de entrada num lugar só
+const DONO = { rene: 'Ap. Renê', helcio: 'Pr. Helcio', larissa: 'Pra. Larissa' };
+function Links({ geral }) {
+  const base = window.location.origin + import.meta.env.BASE_URL; const [cv, setCv] = useState([]); const [ok, setOk] = useState(''); const [conf, setConf] = useState('');
+  const load = () => supabase.from('convites_vip').select('*').then(({ data }) => setCv(data || [])); useEffect(() => { if (geral) load(); }, [geral]);
+  const copia = async (k, u) => { try { await navigator.clipboard.writeText(u); setOk(k); } catch (e) { window.prompt('Copia o link:', u); } };
+  const novo = async (q) => { if (conf !== q) { setConf(q); return; } setConf(''); await supabase.rpc('novo_convite', { p_quem: q }); load(); };
+  const [mail, setMail] = useState(''); const email = async (q) => { const { data, error } = await supabase.functions.invoke('boas-vindas-vip', { body: { teste: q } }); if (error || data?.error) window.alert('Não deu pra enviar agora.'); else setMail(q); };
+  const L = ({ k, t, d, u, children }) => <div style={{ borderTop: '1px solid rgba(201,184,240,.25)', paddingTop: 12 }}><b style={{ fontSize: 16 }}>{t}</b><br /><span className="muted" style={{ fontSize: 14 }}>{d}</span><div className="row" style={{ marginTop: 8, flexWrap: 'wrap' }}>{u && <button className="chip on" aria-label={`Copiar link: ${t}`} onClick={() => copia(k, u)}>{ok === k ? 'Copiado!' : 'Copiar link'}</button>}{children}</div></div>;
+  return <div className="card stack"><b style={{ fontSize: 18 }}>Links de entrada</b>
+    <L k="jovem" t="Jovens (geral)" d="Pra usar na igreja. Cada um escolhe a equipe." u={base} />
+    <L k="convite" t="Convite de cada jovem" d="Cada um tem o seu, na tela inicial do app. Quem entra por ele cai na mesma equipe. Quem convidou só pontua quando o convidado faz check-in." />
+    <L k="adm" t="Administradores" d="Você aprova cada pedido aqui embaixo." u={base + '?adm=1'} />
+    <L k="lider" t="Líderes" d="Vivem a experiência do jovem antes de todo mundo." u={base + '?lider=1'} />
+    {['rene', 'helcio', 'larissa'].map((q) => cv.find((c) => c.quem === q)).filter(Boolean).map((c) => { const passou = new Date(c.vence_em) < new Date(); return <L key={c.quem} k={c.quem} t={DONO[c.quem]} d={c.usado_em ? 'Já entrou. ✓' : passou ? 'Venceu. Gera um novo.' : 'Só pra essa pessoa. Vale uma vez e já libera o acesso, então manda só pra ela.'} u={!c.usado_em && !passou && `${base}?v=${c.codigo}`}><button className="chip" onClick={() => novo(c.quem)}>{conf === c.quem ? 'Toque de novo: o antigo para de valer' : 'Gerar outro'}</button><button className="chip" onClick={() => email(c.quem)}>{mail === c.quem ? 'Enviado pro teu e-mail' : 'Ver o e-mail dele'.replace('dele', c.quem === 'larissa' ? 'dela' : 'dele')}</button></L>; })}
+  </div>;
+}
 function Adms() {
   const [list, setList] = useState([]); const [team, setTeam] = useState([]);
   const load = () => {
@@ -184,7 +201,7 @@ function Adms() {
   return <div className="stack">
     <Experiencia />
     <div className="card stack"><b>Três níveis de acesso</b><span className="muted"><b style={{ color: '#F5F04E' }}>Administrador geral ({gerais} de 3)</b>: lança e muda pontos, aprova células e líderes e libera acessos.<br /><b style={{ color: '#F5F04E' }}>Administrador</b>: entra no painel e vê tudo, mas não mexe em pontos nem altera nada.<br /><b style={{ color: '#F5F04E' }}>Jovem</b>: participa de uma equipe e pontua. Quem é da administração não entra em equipe.</span></div>
-    <p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}adm</b></p>
+    <Links geral={eu?.role === 'admin'} />
     <b style={{ marginTop: 6 }}>Pedidos esperando</b>
     {!list.length && <p className="muted">Nenhum pedido de admin esperando.</p>}
     {list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => setRole(p.id, 'observador')}>LIBERAR COMO ADMINISTRADOR</button>{!cheio && <button className="btn ghost" onClick={() => setRole(p.id, 'admin')}>{conf === p.id ? 'Toque de novo: vai poder mexer nos pontos' : 'Liberar como administrador geral'}</button>}<button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div>)}
@@ -192,7 +209,7 @@ function Adms() {
     {team.map((p) => <div key={p.id} className="card row" style={{ justifyContent: 'space-between', gap: 8 }}><div><b>{p.full_name || 'Sem nome'}</b><div className="muted" style={{ fontSize: 13 }}>{p.role === 'admin' ? 'Administrador geral · mexe nos pontos' : 'Administrador · só visualiza'}</div></div>{p.id === eu.id ? <span className="muted">Você</span> : p.role === 'admin' ? <button className="chip" onClick={() => setRole(p.id, 'observador')}>Tirar dos pontos</button> : !cheio && <button className="chip" onClick={() => setRole(p.id, 'admin')}>{conf === p.id ? 'Confirmar' : 'Deixar pontuar'}</button>}</div>)}
     <Cargos equipe={team} />
     <QuemResponde equipe={team} />
-    <p className="muted">Link especial dos líderes: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}lideres</b></p><button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
+    <button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
 const VAZIO = { titulo: '', selo: '', data: '', data_fim: '', hora: '', local: '', descricao: '', whatsapp: '' };
@@ -216,7 +233,7 @@ function Eventos() {
     <label className="lbl">Informações<textarea className="field" style={{ height: 130, paddingTop: 12 }} maxLength={1000} value={f.descricao} onChange={set('descricao')} /></label>
     <label className="lbl">WhatsApp com DDD<input className="field" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} /></label>
     <button className="btn" disabled={!ok || busy} onClick={salva}>{busy ? 'SALVANDO...' : 'SALVAR EVENTO'}</button><button className="btn ghost" onClick={() => setF(null)}>Cancelar</button>{msg && <p className="muted">{msg}</p>}</div>;
-  return <div className="stack"><p className="muted" style={{ margin: 0 }}>Aparecem na aba Eventos pra todo mundo, do mais perto pro mais longe. Depois da data, somem sozinhos.</p><button className="btn" onClick={() => abre(null)}>NOVO EVENTO</button>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
+  return <div className="stack"><p className="muted" style={{ margin: 0 }}>Aparecem na aba Eventos pra todo mundo, do mais perto pro mais longe. O pôster sai sozinho 24 horas depois do evento.</p><button className="btn" onClick={() => abre(null)}>NOVO EVENTO</button>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
     {(list || []).map((e) => <div key={e.id} className="card stack" style={{ gap: 8 }}><b>{e.titulo}</b><span className="muted">{quando(e)}</span><div className="row"><button className="chip" onClick={() => abre(e)}>Editar</button><button className="chip" onClick={() => apaga(e.id)}>{del === e.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div></div>)}{list?.length === 0 && <p className="muted">Nenhum evento marcado.</p>}</div>;
 }
 function AbaHistorico() { return <Historico campos={CAMPOS} />; }

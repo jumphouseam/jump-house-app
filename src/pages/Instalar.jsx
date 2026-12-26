@@ -11,7 +11,7 @@ const Passo = ({ i, t, d }) => <div className="card row" style={{ gap: 14 }}><sp
 export default function Instalar({ onPular }) {
   const [s, setS] = useState(0); const [auto, setAuto] = useState(podeInstalar());
   useEffect(() => { if (window.location.pathname + '/' === import.meta.env.BASE_URL) window.history.replaceState(window.history.state, '', import.meta.env.BASE_URL + window.location.search); prepararIOS(); const off = ouvir(() => setAuto(podeInstalar())); const ok = () => setS(2); window.addEventListener('appinstalled', ok); return () => { off(); window.removeEventListener('appinstalled', ok); }; }, []);
-  const convidado = Boolean(localStorage.getItem('jh_convite')); const [saida, setSaida] = useState(false);
+  const convidado = Boolean(localStorage.getItem('jh_convite')); const especial = Boolean(localStorage.getItem('jh_cv')); const [saida, setSaida] = useState(false);
   // A saída só aparece depois de um tempo, pra pessoa tentar instalar primeiro.
   useEffect(() => { if (s === 0) return undefined; const t = setTimeout(() => setSaida(true), 40000); return () => clearTimeout(t); }, [s]);
   const seguir = () => { pular(); onPular(); };
@@ -22,9 +22,9 @@ export default function Instalar({ onPular }) {
         {s === 0 && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <img className="pop" src="img/logo.png" alt="Jump House" style={{ width: 70 }} />
           <h1 className="h1 pop" style={{ fontSize: 52 }}>OPA!</h1>
-          <h2 className="h1" style={{ fontSize: 27, lineHeight: 1.1 }}>{convidado ? <>Você foi <Am>convidado</Am>!</> : <>Você gosta de <Am>novidade</Am>, né?</>}</h2>
+          <h2 className="h1" style={{ fontSize: 27, lineHeight: 1.1 }}>{especial ? <>Tem um convite feito <Am>só pra você</Am></> : convidado ? <>Você foi <Am>convidado</Am>!</> : <>Você gosta de <Am>novidade</Am>, né?</>}</h2>
           <img className="float" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', margin: '6px 0' }} />
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{convidado ? <>Instala o app da <b>Jump House</b> pra entrar na mesma equipe de quem te chamou e já começar a pontuar.</> : <>A <b>Jump House</b> agora tem aplicativo. O primeiro passo é instalar. Leva 10 segundos.</>}</p>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{especial ? <>Instala o app da <b>Jump House</b> pra abrir o que a gente preparou. Leva 10 segundos.</> : convidado ? <>Instala o app da <b>Jump House</b> pra entrar na mesma equipe de quem te chamou e já começar a pontuar.</> : <>A <b>Jump House</b> agora tem aplicativo. O primeiro passo é instalar. Leva 10 segundos.</>}</p>
         </div>}
         {s === 1 && <>
           <span className="tag kick">Leva 10 segundos</span>

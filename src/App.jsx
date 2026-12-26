@@ -2,7 +2,6 @@ import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { TEAMS } from './lib/data.js';
-import { DEMO } from './lib/supabase.js';
 import Instalar from './pages/Instalar.jsx';
 import { deveInstalar } from './lib/instalar.js';
 import Entrada from './pages/Entrada.jsx';
@@ -14,7 +13,10 @@ import Premios from './pages/Premios.jsx';
 const AvatarPage = lazy(() => import('./pages/AvatarPage.jsx'));
 import Sobre from './pages/Sobre.jsx';
 import Devocional from './pages/Devocional.jsx';
-import Perfil from './pages/Perfil.jsx';
+const Perfil = lazy(() => import('./pages/Perfil.jsx'));
+import { convite, largarConvite, PESSOAS } from './lib/convite.js';
+import { DEMO, supabase } from './lib/supabase.js';
+const Vip = lazy(() => import('./pages/Vip.jsx'));
 import Sac from './pages/Sac.jsx';
 import Acamp from './pages/Acamp.jsx';
 import Codigo from './pages/Codigo.jsx';
@@ -64,18 +66,23 @@ function BarraPrevia() {
 function Gate() {
   const { session, profile, previa, refresh, signOut } = useAuth();
   const loc = useLocation(); const [, pulou] = useState(0);
+  // Convite especial: pergunta ao banco de quem é. undefined = perguntando, null = não tem ou não vale.
+  const [quem, setQuem] = useState(() => (convite() ? undefined : null)); const uid = session?.user?.id;
+  useEffect(() => { if (!convite() || session === undefined) return undefined; let vivo = true; const t = setTimeout(() => vivo && setQuem((q) => (q === undefined ? null : q)), 8000);
+    supabase.rpc('ver_convite', { p_codigo: convite() }).then(({ data, error }) => { if (!vivo) return; if (!error && !data) largarConvite(); setQuem(PESSOAS[data] ? data : null); }); return () => { vivo = false; clearTimeout(t); }; }, [uid, session === undefined]);
   // Instalar é o primeiro passo pra todo mundo que abre o link no celular, com ou sem conta.
   if (deveInstalar()) return <Instalar onPular={() => pulou((x) => x + 1)} />;
-  if (session === undefined) return <div className="screen plain" />;
-  if (!session) return <Entrada />;
+  if (session === undefined || quem === undefined) return <div className="screen plain" />;
+  if (!session) return <Entrada quem={quem} />;
   if (!profile) return <div className="screen plain" />;
+  if (quem && convite()) return <Suspense fallback={<div className="screen plain" />}><Vip quem={quem} onFim={() => setQuem(null)} /></Suspense>;
   const staff = ['admin', 'observador'].includes(profile.role) && !profile.team_id;
   if (profile.wants_admin && !['admin', 'observador'].includes(profile.role)) return <Aguardando />;
   if (staff) return (
     <><PedirAvisos /><Routes>
       <Route path="/" element={<Admin />} />
-      <Route path="/perfil" element={<Perfil />} />
-      <Route path="/perfil/:id" element={<Perfil />} />
+      <Route path="/perfil" element={<Suspense fallback={<div className="screen" />}><Perfil /></Suspense>} />
+      <Route path="/perfil/:id" element={<Suspense fallback={<div className="screen" />}><Perfil /></Suspense>} />
       <Route path="/avatar" element={<Suspense fallback={<div className="screen" />}><AvatarPage /></Suspense>} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/jump" element={<Sobre />} />
@@ -91,8 +98,8 @@ function Gate() {
   return (
     <>{previa ? <BarraPrevia /> : <PedirAvisos />}<Routes>
       <Route path="/sac" element={<Sac />} />
-      <Route path="/perfil" element={<Perfil />} />
-      <Route path="/perfil/:id" element={<Perfil />} />
+      <Route path="/perfil" element={<Suspense fallback={<div className="screen" />}><Perfil /></Suspense>} />
+      <Route path="/perfil/:id" element={<Suspense fallback={<div className="screen" />}><Perfil /></Suspense>} />
       <Route path="/" element={<Home />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/premios" element={<Premios />} />
