@@ -252,7 +252,7 @@ export default class AvatarScene {
       const borda = (a) => 0.15 + 0.112 * Math.cos(a), R0 = 0.765;
       const P = (a, t, f = 0) => { const tm = Math.acos(borda(a) / R0), th = t * tm, gomo = 0.012 * Math.sin(th) * abs(Math.cos((a * 6) / 2)), r = R0 + f + gomo + 0.035 * Math.sin(PI * Math.min(1, t * 1.02)) * (0.5 + 0.5 * Math.max(0, Math.cos(a))); return [Math.sin(a) * Math.sin(th) * r, Math.cos(th) * r * 1.03, Math.cos(a) * Math.sin(th) * r * 0.98 - 0.005]; };
       const malha = (U, V, fn, mt, uv) => { const ps = [], ix = [], tx = []; for (let u = 0; u <= U; u++) for (let v = 0; v <= V; v++) { ps.push(...fn(u / U, v / V)); tx.push(u / U, 1 - v / V); } for (let u = 0; u < U; u++) for (let v = 0; v < V; v++) { const p = u * (V + 1) + v, q = p + V + 1; ix.push(p, p + 1, q, q, p + 1, q + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(tx, 2)); g.setIndex(ix); g.computeVertexNormals(); return B(g, mt, 0, 0, 0); };
-      const full = Boolean(ac.bonefull), pano = this.fab(full ? 0x050506 : this.tc), esc = this.fab(full ? 0x08080a : new T.Color(this.tc).multiplyScalar(0.62).getHex()); if (full) [pano, esc].forEach((m) => { m.sheen = 0; m.specularIntensity = 0.35; }); pano.side = esc.side = T.DoubleSide;
+      const full = Boolean(ac.bonefull), jump = !full && this.linha === 'JUMP HOUSE', pastor = jump && st.camisa === 'pastores', corB = pastor ? new T.Color(CAMISAS.pastores.cor).getHex() : this.tc, pano = this.fab(full ? 0x050506 : corB), esc = this.fab(full ? 0x08080a : new T.Color(corB).multiplyScalar(0.62).getHex()); if (full) [pano, esc].forEach((m) => { m.sheen = 0; m.specularIntensity = 0.35; }); pano.side = esc.side = T.DoubleSide;
       malha(120, 32, (u, v) => P(u * PI * 2 - PI, v), pano);
       const linhaM = this.m(full ? 0xb07d1e : this.tcd, { roughness: full ? 0.5 : 0.9 }), tubo = (pts, r0, mt, fecha) => B(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q)), !!fecha), 64, r0, 8, !!fecha), mt, 0, 0, 0);
       for (let k = 0; k < 6; k++) { const a = (k + 0.5) * PI / 3, pts = []; for (let n = 0; n <= 12; n++) pts.push(P(a, 0.04 + n * 0.08, 0.001)); tubo(pts, 0.007, linhaM); }
@@ -260,7 +260,7 @@ export default class AvatarScene {
       const aba = (d) => (u, v) => { const w = u * 2 - 1, a = w * 1.0, b = P(a, 1, -0.004), f = Math.pow(Math.max(0, 1 - Math.pow(abs(w), 2.4)), 0.62), len = 0.45 * f * v; return [b[0] * (1 + 0.05 * v * (1 - w * w)), b[1] + 0.012 - (0.2 * w * w * v + 0.045 * v * v) * f - d * Math.min(1, 0.25 + f), b[2] + len]; };
       malha(48, 14, aba(0), esc); malha(48, 14, aba(0.034), esc); malha(48, 2, (u, v) => { const p = aba(0)(u, 1), q = aba(0.034)(u, 1); return p.map((c, i) => c + (q[i] - c) * v); }, esc);
       B(new T.SphereGeometry(0.045, 16, 12), linhaM, ...P(0, 0, 0.004)).scale.y = 0.55;
-      const lg = malha(32, 16, (u, v) => (full ? P((u - 0.5) * 1.06, 0.47 + v * 0.45, 0.012) : P((u - 0.5) * 0.44, 0.5 + v * 0.36, 0.008)), new T.MeshStandardMaterial({ map: full ? this.logoFull() : this.badgeTex, transparent: true, roughness: 0.7 }), true); lg.castShadow = false;
+      const lg = malha(32, 16, (u, v) => (full ? P((u - 0.5) * 1.06, 0.47 + v * 0.45, 0.012) : jump ? P((u - 0.5) * 0.5, 0.47 + v * 0.45, 0.012) : P((u - 0.5) * 0.44, 0.5 + v * 0.36, 0.008)), new T.MeshStandardMaterial({ map: full ? this.logoFull() : jump ? this.logoJump(pastor ? null : MOLETOM_ADM.tinge) : this.badgeTex, transparent: true, roughness: 0.7 }), true); lg.castShadow = false;
     }
     if (ac.gorro) { const g = B(new T.SphereGeometry(0.77, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.48), tm, 0, 0.05, -0.04); g.rotation.x = -0.2; const fb = B(new T.TorusGeometry(0.72, 0.1, 12, 48), this.fab(this.tcd), 0, 0.1, 0.02); fb.rotation.x = Math.PI / 2 - 0.2; B(new T.SphereGeometry(0.16, 16, 16), this.fab(0xf4eedc), 0, 0.85, -0.18); }
     if (ac.faixa) { const f = B(new T.TorusGeometry(0.7, 0.07, 10, 48), tm, 0, 0.3, -0.02); f.rotation.x = Math.PI / 2 - 0.35; f.scale.set(1, 1, 0.6); }
@@ -319,6 +319,11 @@ export default class AvatarScene {
   logoFull() {
     if (this.fullTex) return this.fullTex; const T = this.T, cv = document.createElement('canvas'); cv.width = 800; cv.height = 440; const c = cv.getContext('2d'), t = this.fullTex = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = 8;
     const i = new Image(); i.onload = () => { const h = 780 * i.height / i.width; c.drawImage(i, 10, 235 - h / 2, 780, h); t.needsUpdate = true; }; i.src = 'img/camisa_atualizei.webp'; return t;
+  }
+  // Frente do boné da administração: a casa da Jump solta, igual à do moletom
+  logoJump(cor) {
+    const K = 'jump' + cor; this.jt = this.jt || {}; if (this.jt[K]) return this.jt[K]; const T = this.T, cv = document.createElement('canvas'); cv.width = 420; cv.height = 440; const c = cv.getContext('2d'), t = this.jt[K] = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = 8;
+    const i = new Image(); i.onload = () => { const h = 400, w = h * i.width / i.height; c.drawImage(i, 210 - w / 2, 20, w, h); if (cor) { c.globalCompositeOperation = 'source-in'; c.fillStyle = cor; c.fillRect(0, 0, 420, 440); } t.needsUpdate = true; }; i.src = 'img/logo.png'; return t;
   }
   makeBadge() {
     const T = this.T, cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const ctx = cv.getContext('2d');
