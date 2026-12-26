@@ -279,11 +279,10 @@ export default class AvatarScene {
     }
     const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return (this.olhos[K] = t);
   }
-  // Frente do boné de quem fez o Atualizei Full
+  // Frente do boné de quem fez o Atualizei Full: só a logo do Atualizei
   logoFull() {
     if (this.fullTex) return this.fullTex; const T = this.T, cv = document.createElement('canvas'); cv.width = 800; cv.height = 440; const c = cv.getContext('2d'), t = this.fullTex = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = 8;
-    const pinta = (img) => { c.clearRect(0, 0, 800, 440); if (img) c.drawImage(img, 20, 20, 760, 760 * img.height / img.width); const g = c.createLinearGradient(0, 305, 0, 425); g.addColorStop(0, '#FFE28A'); g.addColorStop(1, '#C98A1B'); c.fillStyle = g; c.font = '900 118px Unbounded, Arial Black, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FULL', 400, 366); t.needsUpdate = true; };
-    const i = new Image(); i.onload = () => { pinta(i); document.fonts?.load?.('900 60px Unbounded').then(() => pinta(i)).catch(() => {}); }; i.onerror = () => pinta(null); i.src = 'img/camisa_atualizei.webp'; return t;
+    const i = new Image(); i.onload = () => { const h = 780 * i.height / i.width; c.drawImage(i, 10, 235 - h / 2, 780, h); t.needsUpdate = true; }; i.src = 'img/camisa_atualizei.webp'; return t;
   }
   makeBadge() {
     const T = this.T, cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const ctx = cv.getContext('2d');
