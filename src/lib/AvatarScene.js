@@ -15,16 +15,16 @@ export default class AvatarScene {
     if (T.ColorManagement) T.ColorManagement.legacyMode = false;
     const r = this.r = new T.WebGLRenderer({ canvas: this.cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); r.setSize(this.w, this.h, false);
-    r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.2;
+    r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.NoToneMapping;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
     const sc = this.sc = new T.Scene();
     const cam = this.cam = new T.PerspectiveCamera(26, this.w / this.h, 0.1, 100);
     cam.position.set(0, 1.6, 9.2); cam.lookAt(0, 1.42, 0);
-    sc.add(new T.HemisphereLight(0xfff6ec, 0x3a1a6a, 0.85));
-    const key = new T.DirectionalLight(0xfff0e0, 1.7); key.position.set(2.5, 6, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; sc.add(key);
-    const fill = new T.DirectionalLight(0xffe7c4, 0.5); fill.position.set(-4, 2, 5); sc.add(fill);
-    const rim = new T.DirectionalLight(0xb48cff, 2.0); rim.position.set(-4, 4, -5); sc.add(rim);
-    const rim2 = new T.DirectionalLight(0xf5f04e, 0.9); rim2.position.set(4, 3, -4); sc.add(rim2);
+    sc.add(new T.HemisphereLight(0xfff6ec, 0x5a3a8a, 0.62));
+    const key = new T.DirectionalLight(0xfff4e8, 0.62); key.position.set(2.5, 6, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.normalBias = 0.03; sc.add(key);
+    const fill = new T.DirectionalLight(0xffe7c4, 0.16); fill.position.set(-4, 2, 5); sc.add(fill);
+    const rim = new T.DirectionalLight(0xb48cff, 0.7); rim.position.set(-4, 4, -5); sc.add(rim);
+    const rim2 = new T.DirectionalLight(0xf5f04e, 0.3); rim2.position.set(4, 3, -4); sc.add(rim2);
     const disc = new T.Mesh(new T.CylinderGeometry(1.1, 1.2, 0.14, 64), new T.MeshStandardMaterial({ color: 0x2a0b52, roughness: 0.35, metalness: 0.3 }));
     disc.position.y = -0.07; disc.receiveShadow = true; sc.add(disc);
     const ring = new T.Mesh(new T.TorusGeometry(1.15, 0.03, 12, 80), new T.MeshBasicMaterial({ color: this.tc }));
@@ -46,7 +46,7 @@ export default class AvatarScene {
     this.raf = requestAnimationFrame(loop);
   }
   m(c, o) { return new this.T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0, sheen: 0 }, o || {})); }
-  fab(c) { const col = new this.T.Color(c); return this.m(c, { roughness: 0.82, sheen: 0.5, sheenRoughness: 0.5, sheenColor: col.clone().lerp(new this.T.Color(0xffffff), 0.35) }); }
+  fab(c) { const col = new this.T.Color(c); return this.m(c, { roughness: 0.82, sheen: 0.25, sheenRoughness: 0.6, sheenColor: col.clone().lerp(new this.T.Color(0xffffff), 0.2) }); }
   add(geo, mat, x, y, z, g) { const o = new this.T.Mesh(geo, mat); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; }
   buildBody() {
     const T = this.T, B = this.body, A = (g, m, x, y, z) => this.add(g, m, x, y, z, B);
@@ -57,16 +57,16 @@ export default class AvatarScene {
       const up = A(new T.CapsuleGeometry(0.15, 0.2, 8, 20), white, 0.21 * s, 0.17, 0.05); up.rotation.x = Math.PI / 2; up.scale.set(1, 1, 0.85);
       A(new T.TorusGeometry(0.15, 0.025, 8, 24), acc, 0.21 * s, 0.13, 0.02).rotation.y = Math.PI / 2;
       A(new T.SphereGeometry(0.11, 16, 16), white, 0.21 * s, 0.25, -0.02).scale.set(1, 0.7, 1);
-      A(new T.CapsuleGeometry(0.14, 0.4, 8, 18), pants, 0.2 * s, 0.56, 0).scale.set(1.05, 1, 1);
-      A(new T.TorusGeometry(0.12, 0.035, 8, 20), pants, 0.2 * s, 0.32, 0).rotation.x = Math.PI / 2;
-      A(new T.SphereGeometry(0.17, 20, 20), team, 0.42 * s, 1.5, 0);
-      const sl = A(new T.CapsuleGeometry(0.12, 0.4, 8, 18), team, 0.52 * s, 1.2, 0.02); sl.rotation.z = 0.2 * s;
+      A(new T.CapsuleGeometry(0.155, 0.42, 8, 24), pants, 0.19 * s, 0.57, 0).scale.set(1.05, 1, 1);
+      A(new T.TorusGeometry(0.125, 0.045, 10, 24), pants, 0.2 * s, 0.32, 0).rotation.x = Math.PI / 2;
+      A(new T.SphereGeometry(0.165, 24, 24), team, 0.385 * s, 1.475, 0);
+      const sl = A(new T.CapsuleGeometry(0.135, 0.42, 10, 24), team, 0.485 * s, 1.21, 0.02); sl.rotation.z = 0.24 * s;
       const cf = A(new T.TorusGeometry(0.1, 0.035, 8, 20), teamD, 0.585 * s, 0.94, 0.03); cf.rotation.x = Math.PI / 2; cf.rotation.y = 0.2 * s;
       A(new T.SphereGeometry(0.1, 20, 20), this.skinM, 0.6 * s, 0.84, 0.04).scale.set(0.9, 1.1, 0.8);
       A(new T.CylinderGeometry(0.012, 0.012, 0.24, 8), cord, 0.08 * s, 1.47, 0.31);
       A(new T.SphereGeometry(0.022, 8, 8), cord, 0.08 * s, 1.34, 0.31);
     });
-    A(new T.CapsuleGeometry(0.3, 0.16, 8, 24), pants, 0, 0.88, 0).scale.set(1.2, 1, 0.85);
+    A(new T.CapsuleGeometry(0.27, 0.12, 8, 24), pants, 0, 0.9, 0).scale.set(1.22, 0.8, 0.85);
     A(new T.CapsuleGeometry(0.37, 0.36, 10, 32), team, 0, 1.27, 0).scale.set(1.1, 1, 0.82);
     A(new T.CylinderGeometry(0.41, 0.41, 0.12, 32), teamD, 0, 0.98, 0).scale.set(1.0, 1, 0.8);
     A(new T.BoxGeometry(0.44, 0.17, 0.06), teamD, 0, 1.1, 0.29);
@@ -76,7 +76,7 @@ export default class AvatarScene {
     const nm = A(new T.PlaneGeometry(0.56, 0.22), new T.MeshStandardMaterial({ map: this.nameTex, transparent: true, roughness: 0.7 }), 0, 1.38, -0.315); nm.rotation.y = Math.PI; nm.castShadow = false;
     const hood = A(new T.TorusGeometry(0.26, 0.11, 12, 28), team, 0, 1.64, -0.08); hood.rotation.x = 1.25; hood.scale.set(1.1, 1, 0.9);
     A(new T.CylinderGeometry(0.14, 0.15, 0.2, 20), this.skinM, 0, 1.72, 0);
-    const H = this.headG = new T.Group(); H.position.set(0, 2.28, 0); B.add(H);
+    const H = this.headG = new T.Group(); H.position.set(0, 2.22, 0); H.scale.setScalar(0.92); B.add(H);
     const head = this.add(new T.SphereGeometry(0.68, 64, 64), this.skinM, 0, 0, 0, H); head.scale.set(1, 0.95, 0.95);
     this.add(new T.SphereGeometry(0.1, 16, 16), this.skinM, 0, -0.42, 0.22, H).scale.set(2.6, 1, 1.6);
     [-1, 1].forEach((s) => this.add(new T.SphereGeometry(0.12, 16, 16), this.skinM, 0.66 * s, -0.04, -0.02, H).scale.set(0.6, 1, 0.9));
@@ -88,28 +88,47 @@ export default class AvatarScene {
     [this.hairG, this.eyeG, this.accG, this.faceG].forEach((g) => { if (g) { H.remove(g); g.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } });
     this.drawName((st.nome || 'SEU NOME').toUpperCase()); const ac0 = st.acc; this.teamM.color.set(ac0.ouro ? '#E8B83A' : this.tcs); this.teamM.metalness = ac0.ouro ? 0.45 : 0; this.teamM.roughness = ac0.ouro ? 0.35 : 0.82;
     this.skinM.color.set(this.SK[st.skin]); this.pantsM.color.set(this.PC[st.pants]); this.shoeM.color.set(ac0.neon ? '#B8F03A' : this.SC[st.shoe]); this.shoeM.emissive = new T.Color(ac0.neon ? 0x4a7a00 : 0x000000); this.soleM.color.set(this.SO[st.sole]);
-    const hm = this.m(this.HC[st.hairColor], { roughness: 0.55, sheen: 1, sheenRoughness: 0.35, sheenColor: new T.Color(0xffffff) });
+    const hm = this.m(this.HC[st.hairColor], { roughness: 0.62, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new T.Color(this.HC[st.hairColor]).lerp(new T.Color(0xffffff), 0.45), side: T.DoubleSide });
     const G = this.hairG = new T.Group(); H.add(G);
     const A = (g, mt, x, y, z) => this.add(g, mt || hm, x, y, z, G);
-    const cap = (r, cut, tilt) => { const c = A(new T.SphereGeometry(r, 64, 40, 0, Math.PI * 2, 0, Math.PI * (cut || 0.6)), hm, 0, 0.02, -0.02); c.rotation.x = tilt ?? -0.62; return c; };
-    const bang = (len, r) => { const b = A(new T.SphereGeometry(r || 0.735, 64, 24, Math.PI * 0.06, Math.PI * 0.88, 0, Math.PI * len), hm, 0, 0.02, 0); b.scale.set(1, 0.97, 0.97); return b; };
-    const lock = (x, y, z, rx, rz, len, w) => { const c = A(new T.CapsuleGeometry(0.09, len, 8, 16), hm, x, y, z); c.rotation.x = rx; c.rotation.z = rz; c.scale.set(w || 1.4, 1, 0.55); return c; };
-    const bumps = (n, base, rad, prot, yMin, skipFront) => { for (let i = 0; i < n; i++) { const yy = 1 - (i + 0.5) / n * (1 - yMin), a = i * 2.39996; const rr = Math.sqrt(Math.max(0, 1 - yy * yy)); const x = Math.cos(a) * rr * base, y = yy * base, z = Math.sin(a) * rr * base; if (skipFront && z > 0.3 && y < 0.38) continue; const b = A(new T.SphereGeometry(rad, 16, 12), hm, x * prot, y * prot + 0.02, z * prot - 0.03); b.scale.set(1, 0.85, 1); } };
-    const hs = st.hair;
-    if (hs === 'curto') { cap(0.715, 0.58); bang(0.3, 0.73); }
-    if (hs === 'franja') { cap(0.72, 0.6); bang(0.43, 0.74); [-1, 1].forEach((s) => lock(0.66 * s, -0.08, 0.15, 0.1, 0.12 * s, 0.3, 1.2)); }
-    if (hs === 'espetado') { cap(0.715, 0.58); bang(0.32, 0.725); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; const c = A(new T.ConeGeometry(0.16, 0.42, 12), hm, Math.cos(a) * 0.42, 0.6 - Math.max(0, Math.sin(a)) * 0.08, Math.sin(a) * 0.38 - 0.05); c.rotation.z = -Math.cos(a) * 0.9; c.rotation.x = Math.sin(a) * 0.9; } }
-    if (hs === 'raspado') { const sh = cap(0.69, 0.58); sh.material = this.m(this.HC[st.hairColor], { roughness: 1 }); }
-    if (hs === 'cacheado') { cap(0.71, 0.6); bang(0.3, 0.72); bumps(90, 0.7, 0.19, 0.93, -0.25, true); }
-    if (hs === 'blackpower') { cap(0.72, 0.6); const b = A(new T.SphereGeometry(0.94, 48, 40), hm, 0, 0.36, -0.3); b.scale.set(1.08, 0.94, 0.9); bang(0.3, 0.74); for (let i = 0; i < 110; i++) { const yy = 1 - (i + 0.5) / 110 * 1.75, a = i * 2.39996, rr = Math.sqrt(Math.max(0, 1 - yy * yy)); const x = Math.cos(a) * rr * 0.98, y = 0.36 + yy * 0.86, z = Math.sin(a) * rr * 0.83 - 0.3; if (z > 0.15 && y < 0.6) continue; A(new T.SphereGeometry(0.2, 12, 10), hm, x * 0.95, 0.36 + (y - 0.36) * 0.95, -0.3 + (z + 0.3) * 0.95); } }
-    if (hs === 'longo') { cap(0.73, 0.6); bang(0.36, 0.74); const bk = A(new T.CapsuleGeometry(0.58, 0.8, 8, 32), hm, 0, -0.55, -0.26); bk.scale.set(1.12, 1, 0.48); [-1, 1].forEach((s) => lock(0.6 * s, -0.42, 0.1, 0.05, 0.06 * s, 0.85, 1.5)); }
-    if (hs === 'chanel') { cap(0.74, 0.62); bang(0.42, 0.75); const bk = A(new T.SphereGeometry(0.79, 48, 32, Math.PI * 0.9, Math.PI * 1.2, Math.PI * 0.3, Math.PI * 0.38), hm, 0, 0.02, -0.03); [-1, 1].forEach((s) => lock(0.66 * s, -0.22, 0.12, 0.05, 0.04 * s, 0.32, 1.7)); }
-    if (hs === 'rabo') { cap(0.72, 0.6, -0.4); bang(0.33, 0.73); A(new T.TorusGeometry(0.11, 0.045, 10, 20), this.m(this.tc), 0, 0.48, -0.56).rotation.x = 0.7; const pt = A(new T.CapsuleGeometry(0.16, 0.55, 10, 20), hm, 0, 0.12, -0.82); pt.rotation.x = 0.4; pt.scale.set(1, 1, 0.85); }
-    if (hs === 'coque') { cap(0.72, 0.6, -0.4); bang(0.33, 0.73); A(new T.SphereGeometry(0.29, 32, 32), hm, 0, 0.72, -0.24); A(new T.TorusGeometry(0.17, 0.05, 10, 24), this.m(this.tc), 0, 0.52, -0.19).rotation.x = 1.2; }
-    if (hs === 'trancas') { cap(0.73, 0.6); bang(0.3, 0.74); for (let i = 0; i < 13; i++) { const a = Math.PI * 0.05 + (i / 12) * Math.PI * 0.9; const x = Math.cos(a) * 0.62, z = -Math.sin(a) * 0.56 + 0.06; for (let k = 0; k < 8; k++) A(new T.SphereGeometry(0.065, 10, 10), hm, x * (1 + k * 0.015), -0.12 - k * 0.11, z - k * 0.01); } }
-    if (hs === 'moicano') { const sh = cap(0.695, 0.58); sh.material = this.m(this.HC[st.hairColor], { roughness: 1 }); sh.material.color.lerp(this.skinM.color, 0.45); for (let i = 0; i < 7; i++) { const th = 0.45 - i * 0.34; const c = A(new T.ConeGeometry(0.14, 0.44, 16), hm, 0, Math.cos(th) * 0.74 + 0.04, Math.sin(th) * 0.74 - 0.04); c.rotation.x = th; } }
+    const abs = Math.abs, PI = Math.PI, mix = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t)), liso = (a, b, t) => { const k = Math.min(1, Math.max(0, t)); return mix(a, b, k * k * (3 - 2 * k)); };
+    // Linha do cabelo: até onde ele desce na testa, na lateral e na nuca (0 = topo, 1 = queixo).
+    const linha = (f, l, n) => (a) => (abs(a) < 1.45 ? liso(f, l, (abs(a) - 0.75) / 0.6) : liso(l, n, (abs(a) - 1.75) / 0.7));
+    // Casca de cabelo: nasce rente na cabeça, ganha volume e tem fios marcados.
+    const casca = (lin, vol, o = {}) => {
+      const { fios = 26, risco = 0.014, ponta = 0, cai = 0, mt, r0 = 0.686 } = o, U = 144, V = 36, pos = [], ix = [];
+      for (let u = 0; u <= U; u++) { const a = (u / U) * PI * 2 - PI; const bico = ponta ? ponta * abs(Math.sin(a * fios / 4 + 0.5)) * (abs(a) < 1.2 || o.pontaTudo ? 1 : 0.3) : 0; const tm = (lin(a) - bico) * PI;
+        for (let v = 0; v <= V; v++) { const t = v / V, th = t * tm; const fim = Math.min(1, (1 - t) / 0.16); const V0 = typeof vol === 'function' ? vol(a, t) : vol;
+          const r = r0 + V0 * Math.sqrt(fim) * Math.min(1, 0.75 + 0.25 * Math.cos(th)) + risco * Math.sin(a * fios + Math.sin(th * 3) * 1.5) * Math.min(1, t * 3) * fim;
+          let h = r * Math.sin(th), y = r * Math.cos(th); if (cai && th > PI / 2) { h = mix(r, r * (1 - 0.12 * cai), (th - PI / 2) / 1.2); y *= 1 + 0.35 * cai; }
+          pos.push(Math.sin(a) * h, y * 0.95, Math.cos(a) * h * 0.95); } }
+      for (let u = 0; u < U; u++) for (let v = 0; v < V; v++) { const p = u * (V + 1) + v, q = p + V + 1; ix.push(p, p + 1, q, q, p + 1, q + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return A(g, mt || hm, 0, 0.012, -0.008);
+    };
+    // Mecha que afina na ponta.
+    const mecha = (pts, r, achata = 1) => { const cu = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q))), N = 26, K = 14, g = new T.TubeGeometry(cu, N, 1, K), ps = g.attributes.position, v = new T.Vector3(), c = new T.Vector3();
+      for (let k = 0; k <= N; k++) { const t = k / N; cu.getPointAt(t, c); const e = r * Math.pow(Math.sin(PI * (0.2 + 0.795 * t)), 0.75); for (let n = 0; n <= K; n++) { const q = k * (K + 1) + n; v.fromBufferAttribute(ps, q).sub(c).multiplyScalar(e); ps.setXYZ(q, c.x + v.x, c.y + v.y, c.z + v.z * achata); } }
+      g.computeVertexNormals(); return A(g, hm, 0, 0, 0); };
+    // Cachinhos num desenho só, pra não pesar no celular.
+    const bolas = (n, R, rad, yMin, testa) => { const im = new T.InstancedMesh(new T.SphereGeometry(1, 14, 12), hm, n), d = new T.Object3D(); let q0 = 0; for (let k = 0; k < n; k++) { const y = 1 - (k + 0.5) / n * (1 - yMin), a = k * 2.39996, q = Math.sqrt(Math.max(0, 1 - y * y)), x = Math.sin(a) * q, z = Math.cos(a) * q; if (z > 0.25 && y < testa) continue; const e = rad * (0.85 + 0.3 * abs(Math.sin(k * 5.7))); d.position.set(x * R, y * R * 0.96 + 0.03, z * R * 0.95 - 0.02); d.scale.set(e, e * 0.9, e); d.updateMatrix(); im.setMatrixAt(q0++, d.matrix); } im.count = q0; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; G.add(im); };
+    const tufo = (a, t) => 0.05 + 0.1 * Math.max(0, Math.cos(a)) * (1 - t * 0.5);
+    const raspa = (k) => { const q = this.m(this.HC[st.hairColor], { roughness: 1, side: T.DoubleSide }); q.color.lerp(this.skinM.color, k); return q; };
+    const chapeu = st.acc.bone || st.acc.gorro; const hs = st.hair;
+    if (hs === 'curto') { casca(linha(0.33, 0.45, 0.66), 0.012, { risco: 0, mt: raspa(0.3) }); casca(linha(0.335, 0.33, 0.42), tufo, { fios: 22 }); if (!chapeu) [-0.34, -0.17, 0, 0.17, 0.33].forEach((x, k) => mecha([[x * 0.7, 0.62, -0.18], [x, 0.76 - abs(x) * 0.2, 0.12], [x + 0.06, 0.7 - abs(x) * 0.25, 0.42], [x + 0.14, 0.56 - abs(x) * 0.25, 0.56 - abs(x) * 0.2]], 0.135 - (k % 2) * 0.02)); }
+    if (hs === 'franja') { casca(linha(0.41, 0.56, 0.72), 0.075, { fios: 24, ponta: 0.02 }); [[-0.5, 0.1], [-0.33, 0.17], [-0.14, 0.2], [0.05, 0.19], [0.23, 0.15], [0.4, 0.06]].forEach(([x, y], k) => mecha([[x * 0.5 - 0.06, chapeu ? 0.42 : 0.68, 0.2], [x * 0.85 - 0.02, 0.5, 0.5], [x + 0.03, y + 0.17, 0.655 - x * x * 0.55], [x + 0.1, y + 0.05 - (k % 2) * 0.03, 0.67 - x * x * 0.75]], 0.12, 0.8)); [-1, 1].forEach((s) => mecha([[0.5 * s, 0.4, 0.3], [0.655 * s, 0.12, 0.24], [0.67 * s, -0.1, 0.18], [0.63 * s, -0.26, 0.2]], 0.085)); }
+    if (hs === 'espetado') { casca(linha(0.34, 0.46, 0.66), 0.05, { fios: 20 }); if (!chapeu) for (let k = 0; k < 26; k++) { const y = 0.98 - k * 0.022, a = k * 2.39996, q = Math.sqrt(1 - y * y); const x = Math.sin(a) * q, z = Math.cos(a) * q * 0.95; mecha([[x * 0.6, y * 0.6, z * 0.6 - 0.02], [x * 0.78, y * 0.78 + 0.02, z * 0.78], [x * 0.95 + 0.03, y * 0.9 + 0.12, z * 0.92 + 0.06]], 0.13); } }
+    if (hs === 'raspado') casca(linha(0.33, 0.47, 0.68), 0.01, { risco: 0, mt: raspa(0.22) });
+    if (hs === 'cacheado') { casca(linha(0.33, 0.52, 0.74), 0.04, { risco: 0 }); if (chapeu) bolas(150, 0.71, 0.1, -0.5, 0.95); else bolas(210, 0.755, 0.115, -0.42, 0.46); }
+    if (hs === 'blackpower') { casca(linha(0.33, 0.52, 0.74), 0.04, { risco: 0 }); const g = new T.IcosahedronGeometry(0.92, 28), ps = g.attributes.position; for (let k = 0; k < ps.count; k++) { const x = ps.getX(k), y = ps.getY(k), z = ps.getZ(k), e = 1 + 0.022 * Math.sin(x * 17) * Math.sin(y * 19 + 1) * Math.sin(z * 18 + 2) + 0.012 * Math.sin(x * 41 + y * 37) * Math.sin(z * 39); ps.setXYZ(k, x * e, y * e, z * e); } g.computeVertexNormals(); A(g, this.m(this.HC[st.hairColor], { roughness: 1, flatShading: false }), 0, 0.33, -0.3).scale.set(1.06, 0.94, 0.86); }
+    const raia = () => { [-1, 1].forEach((s) => { mecha([[0.03 * s, 0.7, 0.12], [0.2 * s, 0.6, 0.45], [0.47 * s, 0.32, 0.5], [0.65 * s, 0, 0.3], [0.66 * s, -0.2, 0.2]], 0.13); mecha([[0.02 * s, 0.72, -0.05], [0.34 * s, 0.62, 0.3], [0.6 * s, 0.3, 0.32], [0.7 * s, -0.05, 0.12]], 0.14); }); };
+    if (hs === 'longo') { casca(linha(0.33, 0.6, 0.78), 0.07, { fios: 24, cai: 1 }); raia(); [-1, 1].forEach((s) => { mecha([[0.56 * s, 0.25, 0.3], [0.69 * s, -0.15, 0.22], [0.64 * s, -0.6, 0.3], [0.52 * s, -1.02, 0.4]], 0.16, 0.8); mecha([[0.55 * s, 0.2, 0], [0.72 * s, -0.25, 0], [0.7 * s, -0.75, 0.05], [0.56 * s, -1.2, 0.12]], 0.2, 0.8); }); for (let k = 0; k < 6; k++) { const x = -0.5 + k * 0.2; mecha([[x * 0.8, 0.2, -0.55], [x * 1.15, -0.3, -0.66 + x * x * 0.4], [x * 1.2, -0.8, -0.58 + x * x * 0.4], [x * 0.95, -1.28 - (k % 2) * 0.06, -0.42]], 0.2, 0.7); } }
+    if (hs === 'chanel') { casca(linha(0.4, 0.72, 0.76), 0.1, { fios: 28, cai: 0.9, ponta: 0.012 }); [-0.42, -0.25, -0.08, 0.09, 0.26, 0.42].forEach((x) => mecha([[x * 0.5, chapeu ? 0.42 : 0.7, 0.2], [x * 0.85, 0.52, 0.52], [x, 0.3, 0.69 - x * x * 0.5], [x * 1.02, 0.16, 0.7 - x * x * 0.6]], 0.115, 0.8)); [-1, 1].forEach((s) => mecha([[0.5 * s, 0.4, 0.32], [0.7 * s, 0.05, 0.28], [0.73 * s, -0.25, 0.26], [0.6 * s, -0.46, 0.34]], 0.13)); }
+    if (hs === 'rabo') { casca(linha(0.335, 0.47, 0.64), 0.045, { fios: 34, risco: 0.01 }); A(new T.TorusGeometry(0.115, 0.05, 12, 24), this.m(this.tc), 0, 0.42, -0.66).rotation.x = 0.6; [-0.1, 0, 0.1].forEach((x) => mecha([[x * 0.4, 0.4, -0.6], [x, 0.44, -0.92], [x * 1.6, 0, -1.02], [x * 1.3, -0.55 - abs(x), -0.84]], 0.17)); [-1, 1].forEach((s) => mecha([[0.42 * s, 0.42, 0.42], [0.62 * s, 0.15, 0.32], [0.66 * s, -0.12, 0.24], [0.6 * s, -0.36, 0.28]], 0.05)); }
+    if (hs === 'coque') { casca(linha(0.335, 0.47, 0.64), 0.045, { fios: 34, risco: 0.01 }); if (!chapeu) { const g = new T.SphereGeometry(0.29, 48, 32), ps = g.attributes.position; for (let k = 0; k < ps.count; k++) { const x = ps.getX(k), y = ps.getY(k), z = ps.getZ(k), e = 1 + 0.04 * Math.sin(Math.atan2(x, z) * 5 + y * 16); ps.setXYZ(k, x * e, y * e, z * e); } g.computeVertexNormals(); A(g, hm, 0, 0.86, -0.2); A(new T.TorusGeometry(0.17, 0.05, 12, 28), this.m(this.tc), 0, 0.66, -0.16).rotation.x = 1.35; } [-1, 1].forEach((s) => mecha([[0.42 * s, 0.42, 0.42], [0.62 * s, 0.15, 0.32], [0.66 * s, -0.12, 0.24], [0.6 * s, -0.36, 0.28]], 0.05)); }
+    if (hs === 'trancas') { casca(linha(0.335, 0.5, 0.7), 0.045, { fios: 14, risco: 0.028 }); for (let k = 0; k < 15; k++) { const a = 1.35 + (k / 14) * (PI * 2 - 2.7), x = Math.sin(a) * 0.68, z = Math.cos(a) * 0.62; for (let n = 0; n < 11; n++) { const b = A(new T.SphereGeometry(0.075 - n * 0.002, 12, 10), n > 9 ? this.m(this.tc) : hm, x * (1 + n * 0.008) + (n % 2 ? 0.012 : -0.012), 0.04 - n * 0.105, z * (1 + n * 0.006)); b.scale.y = 0.95; } } }
+    if (hs === 'moicano') { casca(linha(0.33, 0.47, 0.68), 0.01, { risco: 0, mt: raspa(0.5) }); if (!chapeu) for (let k = 0; k < 15; k++) { const th = 0.8 - k * 0.17, y = Math.cos(th), z = Math.sin(th), L = 1 - abs(k - 6) * 0.03; [-0.05, 0.05].forEach((x) => mecha([[x, y * 0.6, z * 0.58], [x * 1.4, y * 0.85, z * 0.8 + 0.02], [x * 0.6, y * 1.12 * L, z * 1.0 * L + 0.12]], 0.13)); } }
     const F = this.faceG = new T.Group(); H.add(F);
-    const fa = (g, mt, x, y, z) => this.add(g, mt, x, y, z, F);
+    const fa = (g, mt, x, y, z) => { const o = this.add(g, mt, x, y, z, F); o.castShadow = false; return o; };
     const lip = this.m(0x7a2e2e, { roughness: 0.4 }), tongue = this.m(0xe0607a, { roughness: 0.4 }), dark = this.m(0x3a1414, { roughness: 0.5 });
     if (st.mouth === 'sorriso') { const mo = fa(new T.TorusGeometry(0.07, 0.018, 8, 20, Math.PI), lip, 0, -0.24, 0.6); mo.rotation.z = Math.PI; mo.rotation.x = -0.2; }
     if (st.mouth === 'risada') { const mo = fa(new T.SphereGeometry(0.1, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), dark, 0, -0.22, 0.585); mo.scale.set(1.1, 1, 0.5); fa(new T.SphereGeometry(0.05, 12, 12), tongue, 0, -0.29, 0.6).scale.set(1.2, 0.6, 0.6); }
@@ -120,34 +139,46 @@ export default class AvatarScene {
     const bm = this.m(this.HC[st.hairColor], { roughness: 0.9 });
     if (st.barba === 'bigode') { [-1, 1].forEach((s) => { const b = fa(new T.CapsuleGeometry(0.03, 0.1, 4, 8), bm, 0.06 * s, -0.19, 0.615); b.rotation.z = Math.PI / 2 + 0.25 * s; }); }
     if (st.barba === 'cavanhaque') { fa(new T.SphereGeometry(0.07, 12, 12), bm, 0, -0.36, 0.56).scale.set(1, 1.2, 0.5); [-1, 1].forEach((s) => { const b = fa(new T.CapsuleGeometry(0.025, 0.08, 4, 8), bm, 0.06 * s, -0.19, 0.615); b.rotation.z = Math.PI / 2 + 0.25 * s; }); }
-    if (st.barba === 'curta' || st.barba === 'cheia') { const k = st.barba === 'cheia' ? 1.07 : 1.025; const bd = fa(new T.SphereGeometry(0.68 * k, 48, 24, 0, Math.PI, Math.PI * 0.66, Math.PI * 0.3), bm, 0, 0, 0); bd.scale.set(1, 0.95, 0.95); [-1, 1].forEach((s2) => { const sb = fa(new T.CapsuleGeometry(0.05, 0.2, 4, 8), bm, 0.6 * s2, -0.12, 0.18); sb.rotation.x = 0.2; }); if (st.barba === 'cheia') fa(new T.SphereGeometry(0.17, 16, 16), bm, 0, -0.52, 0.4).scale.set(1.5, 1, 0.8); }
-    const E = this.eyeG = new T.Group(); E.position.set(0, -0.02, 0.56); H.add(E);
+    if (st.barba === 'curta' || st.barba === 'cheia') {
+      const cheia = st.barba === 'cheia', U = 96, V = 20, pos = [], ix = [];
+      for (let u = 0; u <= U; u++) { const an = (u / U - 0.5) * 3.1, q = Math.abs(an); const top = PI * (q < 0.32 ? 0.655 : liso(0.655, 0.47, (q - 0.32) / 1.1)), fim = PI * (cheia ? 0.93 : 0.86);
+        for (let v = 0; v <= V; v++) { const t = v / V, th = mix(top, fim, t), rr = 0.684 + (cheia ? 0.085 : 0.028) * Math.sqrt(Math.sin(PI * Math.min(0.97, t * 0.9 + 0.04))) * (1 - 0.6 * Math.pow(q / 1.55, 4)) + 0.006 * Math.sin(an * 46) * Math.min(1, t * 5); pos.push(Math.sin(an) * rr * Math.sin(th), Math.cos(th) * rr * 0.95 - (cheia ? 0.05 * t * Math.cos(an) : 0), Math.cos(an) * rr * Math.sin(th) * 0.95); } }
+      for (let u = 0; u < U; u++) for (let v = 0; v < V; v++) { const p = u * (V + 1) + v, q = p + V + 1; ix.push(p, p + 1, q, q, p + 1, q + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const bm2 = bm.clone(); bm2.side = T.DoubleSide; fa(g, bm2, 0, 0, 0);
+      [-1, 1].forEach((s) => { const b = fa(new T.CapsuleGeometry(cheia ? 0.036 : 0.026, 0.11, 6, 12), bm, 0.075 * s, -0.185, 0.632); b.rotation.z = PI / 2 + 0.28 * s; });
+    }
+    const E = this.eyeG = new T.Group(); E.position.set(0, 0, 0.575); E.scale.setScalar(1); H.add(E);
     const wh = this.m(0xffffff, { roughness: 0.15, clearcoat: 1 }), iris = this.m(this.EC[st.eyeColor], { roughness: 0.2, clearcoat: 1 }), dk = this.m(0x120a0a, { roughness: 0.3 }), shine = new T.MeshBasicMaterial({ color: 0xffffff }), lash = this.m(0x1a1010, { roughness: 0.6 });
     [-1, 1].forEach((s) => {
       const x = 0.25 * s, ey = st.eyes;
       if (ey === 'feliz') { this.add(new T.TorusGeometry(0.1, 0.028, 8, 20, Math.PI), lash, x, 0, 0.04, E); }
       else {
-        const sy = ey === 'serio' ? 0.75 : 1.18, k = ey === 'brilho' ? 1.15 : 1;
+        const sy = ey === 'serio' ? 0.72 : 1.14, k = ey === 'brilho' ? 0.86 : 0.76;
         this.add(new T.SphereGeometry(0.17 * k, 32, 32), wh, x, 0, 0, E).scale.set(1, sy, 0.42);
         this.add(new T.SphereGeometry(0.125 * k, 32, 32), iris, x, -0.01, 0.035, E).scale.set(1, sy * 0.95, 0.4);
         this.add(new T.SphereGeometry(0.062 * k, 20, 20), dk, x, -0.01, 0.065, E).scale.set(1, sy * 0.95, 0.4);
-        this.add(new T.SphereGeometry(0.04 * k, 12, 12), shine, x + 0.045 * s * 0 + 0.045, 0.06, 0.09, E).scale.z = 0.4;
-        this.add(new T.SphereGeometry(0.018 * k, 10, 10), shine, x - 0.04, -0.06, 0.09, E).scale.z = 0.4;
-        const lid = this.add(new T.TorusGeometry(0.17 * k, 0.03, 8, 24, Math.PI), lash, x, 0.0, 0.02, E); lid.scale.set(1, sy, 1);
+        this.add(new T.SphereGeometry(0.04 * k, 12, 12), shine, x + 0.036, 0.045, 0.085, E).scale.z = 0.4;
+        this.add(new T.SphereGeometry(0.018 * k, 10, 10), shine, x - 0.03, -0.045, 0.085, E).scale.z = 0.4;
+        const lid = this.add(new T.TorusGeometry(0.17 * k, 0.021, 10, 32, Math.PI), lash, x, 0.0, 0.02, E); lid.scale.set(1, sy, 1);
         if (ey === 'serio') lid.rotation.z = -0.15 * s;
         if (ey === 'brilho') { const l = this.add(new T.ConeGeometry(0.03, 0.09, 8), lash, x + 0.17 * k * s, 0.12, 0.02, E); l.rotation.z = -1.1 * s; }
       }
-      const br = this.add(new T.CapsuleGeometry(0.022, 0.14, 4, 8), hm, x, ey === 'serio' ? 0.2 : 0.27, 0.03, E);
-      br.rotation.z = Math.PI / 2 + (ey === 'serio' ? -0.3 * s : 0.12 * s);
+      E.children.forEach((o) => { o.castShadow = false; o.receiveShadow = false; });
+      const br = this.add(new T.CapsuleGeometry(0.022, 0.15, 6, 12), bm, x, ey === 'serio' ? 0.17 : 0.235, 0.035, E);
+      br.rotation.z = Math.PI / 2 + (ey === 'serio' ? 0.22 * s : -0.1 * s);
     });
     const C = this.accG = new T.Group(); H.add(C); const ac = st.acc;
     const B = (g, mt, x, y, z) => this.add(g, mt, x, y, z, C);
     const tm = this.fab(this.tc), dkm = this.m(0x1d1530, { roughness: 0.5 });
-    if (ac.bone) { const c = B(new T.SphereGeometry(0.75, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.42), tm, 0, 0.12, -0.02); c.rotation.x = -0.15; const br = B(new T.CylinderGeometry(0.5, 0.5, 0.04, 32, 1, false, -Math.PI / 2, Math.PI), dkm, 0, 0.3, 0.5); br.rotation.x = 0.12; br.scale.z = 1.15; B(new T.SphereGeometry(0.06, 12, 12), dkm, 0, 0.87, -0.1); }
+    if (ac.bone) {
+      const c = B(new T.SphereGeometry(0.775, 64, 32, 0, PI * 2, 0, PI * 0.42), tm, 0, 0.05, -0.02); c.rotation.x = -0.12; c.scale.set(1, 1.02, 0.98); c.material.side = T.DoubleSide;
+      const g = new T.PlaneGeometry(1, 1, 32, 12), ps = g.attributes.position; for (let k = 0; k < ps.count; k++) { const u = ps.getX(k) * 2, v = 0.5 - ps.getY(k), a = u * 1.12, r0 = 0.745, len = 0.42 * Math.sqrt(Math.max(0, 1 - u * u * 0.96)) * v; ps.setXYZ(k, Math.sin(a) * r0 * (1 - v * 0.05), 0.285 - 0.13 * u * u * (0.4 + v * 0.6) - v * 0.045, Math.cos(a) * r0 * 0.97 + len); } g.computeVertexNormals(); const vm = this.fab(this.tcd); vm.side = T.DoubleSide; B(g, vm, 0, 0, 0); const g2 = B(g.clone(), vm, 0, -0.028, 0); g2.scale.set(0.995, 1, 0.995);
+      B(new T.SphereGeometry(0.05, 16, 12), vm, 0, 0.83, -0.11).scale.y = 0.6; const lg = B(new T.PlaneGeometry(0.26, 0.26), new T.MeshStandardMaterial({ map: this.badgeTex, transparent: true, roughness: 0.7 }), 0, 0.475, 0.665); lg.rotation.x = -0.5; lg.castShadow = false;
+    }
     if (ac.gorro) { const g = B(new T.SphereGeometry(0.77, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.48), tm, 0, 0.05, -0.04); g.rotation.x = -0.2; const fb = B(new T.TorusGeometry(0.72, 0.1, 12, 48), this.fab(this.tcd), 0, 0.1, 0.02); fb.rotation.x = Math.PI / 2 - 0.2; B(new T.SphereGeometry(0.16, 16, 16), this.fab(0xf4eedc), 0, 0.85, -0.18); }
     if (ac.faixa) { const f = B(new T.TorusGeometry(0.7, 0.07, 10, 48), tm, 0, 0.3, -0.02); f.rotation.x = Math.PI / 2 - 0.35; f.scale.set(1, 1, 0.6); }
     if (ac.fone) { const hb = B(new T.TorusGeometry(0.74, 0.05, 10, 40, Math.PI), dkm, 0, 0.02, -0.02); [-1, 1].forEach((s) => { const cup = B(new T.CylinderGeometry(0.18, 0.18, 0.12, 24), this.m(0xf5f04e, { roughness: 0.3 }), 0.72 * s, -0.04, -0.02); cup.rotation.z = Math.PI / 2; }); }
-    if (ac.oculos || ac.escuro) { const fr = ac.escuro ? dkm : this.m(0x8a5a2b, { roughness: 0.3 }); const lens = ac.escuro ? new T.MeshPhysicalMaterial({ color: 0x140a20, roughness: 0.05, metalness: 0.4, clearcoat: 1 }) : new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0 }); [-1, 1].forEach((s) => { B(new T.TorusGeometry(0.19, 0.025, 8, 28), fr, 0.25 * s, -0.02, 0.66); B(new T.CircleGeometry(0.18, 28), lens, 0.25 * s, -0.02, 0.665); const arm = B(new T.CylinderGeometry(0.015, 0.015, 0.5, 6), fr, 0.44 * s, 0, 0.4); arm.rotation.x = Math.PI / 2; }); B(new T.BoxGeometry(0.1, 0.025, 0.025), fr, 0, 0.02, 0.67); }
+    if (ac.oculos || ac.escuro) { const fr = ac.escuro ? dkm : this.m(0x8a5a2b, { roughness: 0.3 }); const lens = ac.escuro ? new T.MeshPhysicalMaterial({ color: 0x140a20, roughness: 0.05, metalness: 0.4, clearcoat: 1 }) : new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0 }); [-1, 1].forEach((s) => { B(new T.TorusGeometry(0.19, 0.025, 8, 28), fr, 0.25 * s, 0, 0.68); B(new T.CircleGeometry(0.18, 28), lens, 0.25 * s, 0, 0.685); const arm = B(new T.CylinderGeometry(0.015, 0.015, 0.5, 6), fr, 0.44 * s, 0, 0.4); arm.rotation.x = Math.PI / 2; }); B(new T.BoxGeometry(0.1, 0.025, 0.025), fr, 0, 0.03, 0.69); }
     const gold = this.m(0xf2c230, { roughness: 0.2, metalness: 0.9, clearcoat: 1 }), gem = this.m(0xe0402f, { roughness: 0.05, clearcoat: 1 });
     if (ac.coroa) { const cr = new T.Group(); cr.position.set(0, 0.68, -0.05); cr.rotation.x = -0.15; C.add(cr); this.add(new T.CylinderGeometry(0.36, 0.33, 0.16, 32, 1, true), gold, 0, 0, 0, cr).material.side = T.DoubleSide; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; this.add(new T.ConeGeometry(0.07, 0.2, 12), gold, Math.cos(a) * 0.34, 0.17, Math.sin(a) * 0.32, cr); this.add(new T.SphereGeometry(0.035, 10, 10), gold, Math.cos(a) * 0.34, 0.28, Math.sin(a) * 0.32, cr); this.add(new T.SphereGeometry(0.035, 10, 10), gem, Math.cos(a + 0.5) * 0.36, 0, Math.sin(a + 0.5) * 0.34, cr); } }
     const X = this.extraG = new T.Group(); this.root.add(X);

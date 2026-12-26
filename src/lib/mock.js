@@ -67,10 +67,11 @@ function Q(table) {
 const give = (u, a, r) => { const p = db.profiles.find((x) => x.id === u); if (p) db.points.push({ id: Date.now() + Math.random(), user_id: u, team_id: p.team_id, amount: a, reason: r, created_at: new Date().toISOString() }); };
 export const mockSupabase = {
   demo: true,
+  banco: () => db, guarda: () => save(),
   auth: {
     getSession: async () => ({ data: { session: db.session } }),
     onAuthStateChange: (f) => { listeners.add(f); return { data: { subscription: { unsubscribe: () => listeners.delete(f) } } }; },
-    signInWithOAuth: async () => login(), signInWithOtp: async () => { login(); return { error: null }; },
+    verifyOtp: async ({ token }) => (token === '123456' ? login() : { error: { message: 'x' } }), signInWithOAuth: async () => login(), signInWithOtp: async () => ({ error: null }),
     signOut: async () => { db.session = null; save(); listeners.forEach((f) => f('SIGNED_OUT', null)); }
   },
   from: (t) => Q(t),
@@ -90,6 +91,19 @@ export const mockSupabase = {
     if (name === 'approve_celula') { const c = db.checkins.find((x) => x.id === a.p_checkin); if (c) { c.status = a.p_ok ? 'ok' : 'rejeitado'; if (a.p_ok) give(c.user_id, 20, 'celula'); save(); } return { data: null }; }
     const eu = db.profiles.find((x) => x.id === me);
     if (name === 'responder_escala') { const x = db.escala_pessoas.find((y) => y.escala_id === a.p_escala && y.user_id === me); x.status = a.p_vou ? 'confirmado' : 'recusado'; save(); return { data: null, error: null }; }
+    const S = db.sac || (db.sac = []), eq = db.sac_equipe || (db.sac_equipe = []), sc = S.find((x) => x.chave === a?.p_chave), hh = new Date(); hh.setMinutes(0, 0, 0);
+    if (name === 'sac_ativo') return { data: eq.length > 0, error: null };
+    if (name === 'eh_sac') return { data: eq.includes(me), error: null };
+    if (name === 'sac_quem') return { data: eq, error: null };
+    if (name === 'sac_definir') { db.sac_equipe = a.p_on ? [...eq, a.p_user] : eq.filter((x) => x !== a.p_user); save(); return { data: null, error: null }; }
+    if (name === 'sac_enviar') { const c = sc || { id: 'c' + (S.length + 1), num: S.length + 1, chave: a.p_chave, msgs: [] }; if (!sc) S.push(c); Object.assign(c, { espera: true, encerrada: false }); c.msgs.push({ id: Date.now(), de: 'jovem', texto: a.p_texto, hora: hh.toISOString() }); save(); return { data: null, error: null }; }
+    if (name === 'sac_ler') { if (sc) { sc.nova = false; save(); } return { data: sc ? { encerrada: sc.encerrada, msgs: sc.msgs.map(({ nome, ...m }) => m) } : null, error: null }; }
+    if (name === 'sac_tem_nova') return { data: Boolean(sc?.nova), error: null };
+    if (name === 'sac_apagar') { db.sac = S.filter((x) => x !== sc); save(); return { data: null, error: null }; }
+    if (name === 'sac_lista') return { data: S.map((c) => ({ id: c.id, num: c.num, espera: c.espera, encerrada: Boolean(c.encerrada), ultima: c.msgs.at(-1).texto, hora: c.msgs.at(-1).hora })), error: null };
+    if (name === 'sac_conversa') return { data: S.find((c) => c.id === a.p_id)?.msgs || null, error: null };
+    if (name === 'sac_responder') { const c = S.find((x) => x.id === a.p_id); c.msgs.push({ id: Date.now(), de: 'equipe', nome: db.profiles.find((p) => p.id === me)?.full_name, texto: a.p_texto, hora: hh.toISOString() }); c.espera = false; c.nova = true; save(); return { data: null, error: null }; }
+    if (name === 'sac_encerrar') { Object.assign(S.find((x) => x.id === a.p_id), { encerrada: true, espera: false }); save(); return { data: null, error: null }; }
     if (name === 'pode_auditar') return { data: true, error: null };
     if (name === 'assinar_termos') { const id = (Date.now() - new Date(a.p_nasc)) / 31557600000; if (id < 12) return { error: { message: 'menor_de_12' } }; Object.assign(eu, { full_name: a.p_nome, birth_date: a.p_nasc, aut_status: id < 18 ? 'pendente' : 'ok', aut_religioso: a.p_religioso, aut_checkin: a.p_checkin, guardian: a.p_resp }); save(); return { data: { status: eu.aut_status }, error: null }; }
     if (name === 'meu_link_responsavel') return { data: '11111111-1111-4111-8111-111111111111', error: null };

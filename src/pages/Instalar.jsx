@@ -10,10 +10,10 @@ const Passo = ({ i, t, d }) => <div className="card row" style={{ gap: 14 }}><sp
 
 export default function Instalar({ onPular }) {
   const [s, setS] = useState(0); const [auto, setAuto] = useState(podeInstalar());
-  useEffect(() => { prepararIOS(); const off = ouvir(() => setAuto(podeInstalar())); const ok = () => setS(2); window.addEventListener('appinstalled', ok); return () => { off(); window.removeEventListener('appinstalled', ok); }; }, []);
+  useEffect(() => { if (window.location.pathname + '/' === import.meta.env.BASE_URL) window.history.replaceState(window.history.state, '', import.meta.env.BASE_URL + window.location.search); prepararIOS(); const off = ouvir(() => setAuto(podeInstalar())); const ok = () => setS(2); window.addEventListener('appinstalled', ok); return () => { off(); window.removeEventListener('appinstalled', ok); }; }, []);
   const convidado = Boolean(localStorage.getItem('jh_convite')); const [saida, setSaida] = useState(false);
   // A saída só aparece depois de um tempo, pra pessoa tentar instalar primeiro.
-  useEffect(() => { if (s === 0) return undefined; const t = setTimeout(() => setSaida(true), 25000); return () => clearTimeout(t); }, [s]);
+  useEffect(() => { if (s === 0) return undefined; const t = setTimeout(() => setSaida(true), 40000); return () => clearTimeout(t); }, [s]);
   const seguir = () => { pular(); onPular(); };
   const direto = async () => { if (await instalar()) setS(2); };
   return (
@@ -24,7 +24,7 @@ export default function Instalar({ onPular }) {
           <h1 className="h1 pop" style={{ fontSize: 52 }}>OPA!</h1>
           <h2 className="h1" style={{ fontSize: 27, lineHeight: 1.1 }}>{convidado ? <>Você foi <Am>convidado</Am>!</> : <>Você gosta de <Am>novidade</Am>, né?</>}</h2>
           <img className="float" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', margin: '6px 0' }} />
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{convidado ? <>Instala o app da <b>Jump House</b> pra entrar na mesma equipe de quem te chamou e já começar a pontuar.</> : <>Então guarda essa: a <b>Jump House</b> agora tem aplicativo, e você tá entre os primeiros a usar.</>}</p>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{convidado ? <>Instala o app da <b>Jump House</b> pra entrar na mesma equipe de quem te chamou e já começar a pontuar.</> : <>A <b>Jump House</b> agora tem aplicativo. O primeiro passo é instalar. Leva 10 segundos.</>}</p>
         </div>}
         {s === 1 && <>
           <span className="tag kick">Leva 10 segundos</span>
@@ -55,7 +55,7 @@ export default function Instalar({ onPular }) {
         </div>}
       </div>
       <div className="stack" style={{ marginTop: 20 }}>
-        {s === 0 && <button className="btn" onClick={() => { setS(1); if (convidado && podeInstalar()) direto(); }}>{convidado ? 'INSTALAR O APP' : 'GOSTO! ME MOSTRA'}</button>}
+        {s === 0 && <button className="btn" onClick={() => { setS(1); if (podeInstalar()) direto(); }}>INSTALAR O APP</button>}
         {s === 1 && !EMBUTIDO && !(auto && !IOS) && <button className="btn" onClick={() => setS(2)}>JÁ COLOQUEI</button>}
         {s === 2 && <button className="btn ghost" onClick={() => setS(1)}>Não achei, ver de novo</button>}
         {s > 0 && saida && <button onClick={seguir} style={{ background: 'none', border: 0, color: '#E2D6FA', fontSize: 14, padding: 12, textDecoration: 'underline' }}>Não consegui, continuar por aqui</button>}

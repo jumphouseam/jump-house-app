@@ -14,6 +14,7 @@ import Premios from './pages/Premios.jsx';
 const AvatarPage = lazy(() => import('./pages/AvatarPage.jsx'));
 import Sobre from './pages/Sobre.jsx';
 import Devocional from './pages/Devocional.jsx';
+import Sac from './pages/Sac.jsx';
 import Acamp from './pages/Acamp.jsx';
 import Codigo from './pages/Codigo.jsx';
 import Eventos from './pages/Eventos.jsx';
@@ -62,8 +63,10 @@ function BarraPrevia() {
 function Gate() {
   const { session, profile, previa, refresh, signOut } = useAuth();
   const loc = useLocation(); const [, pulou] = useState(0);
+  // Instalar é o primeiro passo pra todo mundo que abre o link no celular, com ou sem conta.
+  if (deveInstalar()) return <Instalar onPular={() => pulou((x) => x + 1)} />;
   if (session === undefined) return <div className="screen plain" />;
-  if (!session) return deveInstalar() && localStorage.getItem('jh_vip') !== 'helcio' ? <Instalar onPular={() => pulou(1)} /> : <Entrada />;
+  if (!session) return <Entrada />;
   if (!profile) return <div className="screen plain" />;
   const staff = ['admin', 'observador'].includes(profile.role) && !profile.team_id;
   if (profile.wants_admin && !['admin', 'observador'].includes(profile.role)) return <Aguardando />;
@@ -83,6 +86,7 @@ function Gate() {
   if (!profile.onboarding_done && loc.pathname !== '/admin') return <Onboarding />;
   return (
     <>{previa ? <BarraPrevia /> : <PedirAvisos />}<Routes>
+      <Route path="/sac" element={<Sac />} />
       <Route path="/" element={<Home />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/premios" element={<Premios />} />
@@ -100,8 +104,8 @@ function Gate() {
 export default function App() {
   return (
     <AuthProvider>
-      {DEMO && <style>{':root{--demo:22px}'}</style>}
-      {DEMO && <div style={{ position: 'fixed', top: 'env(safe-area-inset-top)', left: 0, right: 0, zIndex: 100, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', padding: '3px 0', background: '#F5F04E', color: '#1A0B2E' }}>MODO DEMONSTRAÇÃO · DADOS DE EXEMPLO</div>}
+      {DEMO && !window.__PREVIA && <style>{':root{--demo:22px}'}</style>}
+      {DEMO && !window.__PREVIA && <div style={{ position: 'fixed', top: 'env(safe-area-inset-top)', left: 0, right: 0, zIndex: 100, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', padding: '3px 0', background: '#F5F04E', color: '#1A0B2E' }}>MODO DEMONSTRAÇÃO · DADOS DE EXEMPLO</div>}
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
         <Route path="/autorizar/:token" element={<Autorizar />} />

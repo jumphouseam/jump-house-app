@@ -8,7 +8,7 @@ import ProximoEvento from '../components/ProximoEvento.jsx';
 import { VERSAO } from '../components/Assinatura.jsx';
 import { MinhaEscala } from '../components/Squads.jsx';
 import { GrupoDaEquipe } from '../components/Grupos.jsx';
-import FaltaInstalar from '../components/FaltaInstalar.jsx';
+import { BotaoSac } from './Sac.jsx';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
@@ -96,6 +96,7 @@ export default function Home() {
         <span style={{ padding: '8px 12px', borderRadius: 999, background: '#1A0B2E', border: '1.5px solid #F5F04E', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 14, color: '#F5F04E' }}>★ {myPts.toLocaleString('pt-BR')}</span>
       </div>
 
+      <BotaoSac />
       <div style={{ height: 38, marginTop: 12 }} aria-live="polite">{ev && <div key={k} className="fade row" style={{ height: 38, borderRadius: 999, background: 'rgba(20,8,40,.72)', border: '1px solid rgba(245,240,78,.35)', padding: '0 6px', gap: 10 }}><span style={{ width: 26, height: 26, borderRadius: '50%', background: TEAMS[ev.team]?.texto || '#F5F04E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 12, color: '#12082A' }}>{ev.who[0]}</span><span style={{ flex: 1, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><b>{ev.who}</b> {ev.what}</span><span style={{ padding: '5px 9px', borderRadius: 999, background: '#F5F04E', color: '#12082A', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 10 }}>{ev.pts}</span></div>}</div>
 
       <div style={{ position: 'relative', marginTop: 10, height: 250, borderRadius: 28, overflow: 'hidden', background: 'radial-gradient(110% 90% at 85% 10%, #4C8A2E 0%, #1B4A1C 38%, #2A0B52 100%)', border: '1px solid rgba(245,240,78,.35)' }}>
@@ -108,7 +109,6 @@ export default function Home() {
         <img className="float" src="img/pedras.webp" alt="" style={{ position: 'absolute', right: -34, bottom: -14, width: 220 }} />
       </div>
 
-      {!previa && <FaltaInstalar />}
       <LigarAvisos />
       {!previa && <MinhaEscala uid={user.id} />}
       <GrupoDaEquipe team={profile.team_id} />
@@ -120,6 +120,8 @@ export default function Home() {
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#5B16A0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F04E" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3.5" /></svg></span>
         <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : ev3 ? `${ev3.nome} · abre hoje, ${hora(ev3.inicio)}` : domingo ? 'Culto de domingo · das 17h às 19h' : 'Selfie + localização · Sábado, 19h30'}</span></span><span>+{fmt(vale)}</span>
       </button>}
+
+      <div className="grid2" style={{ marginTop: 10, gap: 8 }} aria-label="Dias de check-in">{[['Sábado', 'Jump House', '19h às 22h30', pt.presenca_jump, 'Sat'], ['Domingo', 'Culto', '17h às 19h', pt.presenca_domingo, 'Sun']].map(([d, n, h, v, k2]) => { const e = new Date(now).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Manaus' }) === k2; return <div key={d} style={{ borderRadius: 18, padding: '10px 12px', background: 'rgba(20,8,40,.72)', border: e ? '2px solid #F5F04E' : '1px solid rgba(201,184,240,.35)' }}><div className="row" style={{ justifyContent: 'space-between' }}><b style={{ fontSize: 15 }}>{d}{e ? ' (hoje)' : ''}</b><b style={{ color: '#F5F04E', fontSize: 16 }}>+{fmt(v)}</b></div><span className="muted" style={{ fontSize: 13 }}>{n}, {h}</span></div>; })}</div>
 
       {profile.is_cell_leader && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setCk('cel')} disabled={Boolean(ck)}>CÉLULA DA SEMANA REALIZADA · +{fmt(pt.celula)}</button>}
       {ck === 'cel' && <div className="overlay"><h2 className="h2">Selfie em grupo da célula</h2><Camera onShot={(b) => doCelula(b)} label="ENVIAR CÉLULA" /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}

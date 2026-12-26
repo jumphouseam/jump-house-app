@@ -7,3 +7,5 @@ export const DEMO = !configured;
 export const supabase = configured
   ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : mockSupabase;
+// Conexão sem login, só pro SAC: a mensagem sai do celular sem dizer de quem é.
+export const semNome = configured ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'jh-sem-nome' } }) : mockSupabase;

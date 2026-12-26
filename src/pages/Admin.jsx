@@ -6,6 +6,7 @@ import { TEAMS } from '../lib/data.js';
 import Extrato from '../components/Extrato.jsx';
 import Squads, { MinhaEscala } from '../components/Squads.jsx';
 import Grupos from '../components/Grupos.jsx';
+import SacEquipe, { QuemResponde, useSac } from '../components/SacEquipe.jsx';
 import Historico from '../components/Historico.jsx';
 import Extras from '../components/Extras.jsx';
 import { EXTRAS, PENAS } from '../lib/extras.js';
@@ -108,7 +109,7 @@ function Config() {
   const [s, setS] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { supabase.from('settings').select('*').eq('id', 1).single().then(({ data }) => setS(data)); }, []);
   const here = () => navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.from('settings').update({ church_lat: p.coords.latitude, church_lng: p.coords.longitude }).eq('id', 1); setMsg(error ? 'Erro ao salvar.' : 'Local da igreja salvo!'); setS({ ...s, church_lat: p.coords.latitude, church_lng: p.coords.longitude }); }, () => setMsg('Libere a localização.'), { enableHighAccuracy: true });
-  return <div className="stack"><Especial /><b style={{ marginTop: 10 }}>Check-in de sábado</b><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local. O check-in de domingo, das 17h às 19h, usa o mesmo lugar.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
+  return <div className="stack"><Especial /><b style={{ marginTop: 10 }}>Check-in da semana</b><div className="card" style={{ fontSize: 15, lineHeight: 1.7 }}><b>Sábado, Jump House</b>: 19h às 22h30<br /><b>Domingo, culto</b>: 17h às 19h<br /><span className="muted">Abre e fecha sozinho, no mesmo lugar.</span></div><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
 }
 function Jovens() {
   const [ver, setVer] = useState(null);
@@ -162,6 +163,7 @@ function Adms() {
     {list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => setRole(p.id, 'observador')}>LIBERAR COMO ADMINISTRADOR</button>{!cheio && <button className="btn ghost" onClick={() => setRole(p.id, 'admin')}>{conf === p.id ? 'Toque de novo: vai poder mexer nos pontos' : 'Liberar como administrador geral'}</button>}<button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div>)}
     <b style={{ marginTop: 6 }}>Equipe da administração</b>
     {team.map((p) => <div key={p.id} className="card row" style={{ justifyContent: 'space-between', gap: 8 }}><div><b>{p.full_name || 'Sem nome'}</b><div className="muted" style={{ fontSize: 13 }}>{p.role === 'admin' ? 'Administrador geral · mexe nos pontos' : 'Administrador · só visualiza'}</div></div>{p.id === eu.id ? <span className="muted">Você</span> : p.role === 'admin' ? <button className="chip" onClick={() => setRole(p.id, 'observador')}>Tirar dos pontos</button> : !cheio && <button className="chip" onClick={() => setRole(p.id, 'admin')}>{conf === p.id ? 'Confirmar' : 'Deixar pontuar'}</button>}</div>)}
+    <QuemResponde equipe={team} />
     <p className="muted">Link especial dos líderes: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}lideres</b></p><button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
@@ -190,9 +192,9 @@ function Eventos() {
     {(list || []).map((e) => <div key={e.id} className="card stack" style={{ gap: 8 }}><b>{e.titulo}</b><span className="muted">{quando(e)}</span><div className="row"><button className="chip" onClick={() => abre(e)}>Editar</button><button className="chip" onClick={() => apaga(e.id)}>{del === e.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div></div>)}{list?.length === 0 && <p className="muted">Nenhum evento marcado.</p>}</div>;
 }
 function AbaHistorico() { return <Historico campos={CAMPOS} />; }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['squads', 'Squads e escalas', Squads], ['grupos', 'WhatsApp', Grupos], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico]];
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['squads', 'Squads e escalas', Squads], ['grupos', 'WhatsApp', Grupos], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
 export default function Admin() {
-  const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false);
+  const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false); const sac = useSac();
   useEffect(() => { supabase.rpc('pode_auditar').then(({ data }) => setAud(data === true)); }, []);
   const staff = !profile.team_id;
   const ro = profile.role === 'observador';
@@ -200,7 +202,8 @@ export default function Admin() {
   const C = TABS.find((x) => x[0] === t)[2];
   return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/eventos" className="chip" style={{ textDecoration: 'none' }}>Eventos</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
     {staff && <p className="muted" style={{ marginTop: 6 }}>Olá, {profile.full_name?.split(' ')[0]}! Painel da administração da Jump House.</p>}
+    {sac.sou && t !== 'sac' && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setT('sac')}>{sac.n ? `SAC: ${sac.n} ESPERANDO RESPOSTA` : 'ABRIR O SAC'}</button>}
     {staff && <MinhaEscala uid={profile.id} />}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}
-    <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && k === 'adms') && (k !== 'historico' || aud)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && t !== 'squads' && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
+    <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && k === 'adms') && (k !== 'historico' || aud) && (k !== 'sac' || sac.sou)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && !['squads', 'sac'].includes(t) && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads', 'sac'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
 }
