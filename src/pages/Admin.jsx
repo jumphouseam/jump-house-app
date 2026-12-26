@@ -115,14 +115,14 @@ function Jovens() {
   const csv = async () => {
     // A planilha só sai se o download ficar registrado.
     const r = await supabase.rpc('registrar_download', { p_linhas: list.length }); if (r.error) { window.alert('Não deu pra baixar agora. Tenta de novo.'); return; }
-    const cols = ['full_name', 'whatsapp', 'birth_date', 'bairro', 'team_id', 'in_cell', 'discipulador', 'did_new_life', 'did_full', 'wants_cell_leader', 'leads_cell', 'is_cell_leader', 'cell_bairro', 'cell_since', 'cell_day', 'guardian', 'created_at'];
+    const cols = ['full_name', 'whatsapp', 'birth_date', 'sexo', 'bairro', 'team_id', 'in_cell', 'discipulador', 'did_new_life', 'did_full', 'wants_cell_leader', 'leads_cell', 'is_cell_leader', 'cell_bairro', 'cell_since', 'cell_day', 'guardian', 'created_at'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const txt = [cols.join(';'), ...list.map((p) => cols.map((c) => esc(p[c])).join(';'))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' })); a.download = 'jump-house-jovens.csv'; a.click();
   };
   const j = list.filter((p) => p.team_id);
   const n = (fn) => j.filter(fn).length;
-  const M = [['Jovens cadastrados', j.length], ['Fazem parte de célula', n((p) => p.in_cell)], ['Ainda sem célula', n((p) => p.in_cell === false)], ['Líderes formados na Escola', n((p) => p.wants_cell_leader)], ['Líderes fazendo célula', n((p) => p.wants_cell_leader && p.leads_cell)], ['Líderes sem célula agora', n((p) => p.wants_cell_leader && p.leads_cell === false)], ['Fizeram o New Life', n((p) => p.did_new_life)], ['Fizeram o Full', n((p) => p.did_full)]];
+  const M = [['Jovens cadastrados', j.length], ['Mulheres', n((p) => p.sexo === 'feminino')], ['Homens', n((p) => p.sexo === 'masculino')], ['Fazem parte de célula', n((p) => p.in_cell)], ['Ainda sem célula', n((p) => p.in_cell === false)], ['Líderes formados na Escola', n((p) => p.wants_cell_leader)], ['Líderes fazendo célula', n((p) => p.wants_cell_leader && p.leads_cell)], ['Líderes sem célula agora', n((p) => p.wants_cell_leader && p.leads_cell === false)], ['Fizeram o New Life', n((p) => p.did_new_life)], ['Fizeram o Full', n((p) => p.did_full)]];
   return <div className="stack"><b>Mapa da rede</b><div className="grid2">{M.map(([l, v]) => <div key={l} className="card" style={{ padding: '12px 14px' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 30, color: '#F5F04E', lineHeight: 1 }}>{v}</div><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{l}</div></div>)}</div>
   <p className="muted">A planilha traz cada jovem com célula, líder, caminhada e liderança, pra igreja acompanhar de perto.</p><button className="btn" onClick={csv}>BAIXAR PLANILHA (CSV)</button><b>Toca no nome pra ver os pontos</b>{ver && <Extrato alvo={ver} onClose={() => setVer(null)} />}{list.slice(0, 50).map((p) => <div key={p.id} className="card"><button onClick={() => setVer(p)} style={{ background: 'none', border: 0, padding: 0, color: '#F4EEDC', fontSize: 16, fontWeight: 800, textAlign: 'left', textDecoration: 'underline', textUnderlineOffset: 4 }}>{p.full_name || '(sem nome)'}</button><br /><span className="muted">{TEAMS[p.team_id]?.name || '-'} · {p.bairro || '-'} · {p.whatsapp || '-'}</span></div>)}</div>;
 }

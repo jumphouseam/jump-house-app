@@ -19,7 +19,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function Cadastro() {
   const { user, profile, refresh } = useAuth();
   const [step, setStep] = useState(0);
-  const [f, setF] = useState({ full_name: profile?.full_name || '', whatsapp: '', birth: '', bairro: '', celula: '', lider: '', disc: '', nl: null, full: null, wantLeader: null, inCell: null, leadsCell: null, cellBairro: '', cellSince: '', cellDay: '', respNome: '', respZap: '', terms: false, autRel: false, autCk: false, ass: '' });
+  const [f, setF] = useState({ full_name: profile?.full_name || '', whatsapp: '', birth: '', bairro: '', celula: '', lider: '', disc: '', nl: null, full: null, wantLeader: null, inCell: null, leadsCell: null, cellBairro: '', cellSince: '', cellDay: '', respNome: '', respZap: '', terms: false, sexo: '', autRel: false, autCk: false, ass: '' });
   const [inv, setInv] = useState(null); const [code, setCode] = useState(localStorage.getItem('jh_convite') || ''); const [inviter, setInviter] = useState(null);
   const [team, setTeam] = useState(null); const [counts, setCounts] = useState({}); const [selfie, setSelfie] = useState(null); const [saving, setSaving] = useState(false); const [err, setErr] = useState('');
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v?.target ? v.target.value : v }));
@@ -41,13 +41,13 @@ export default function Cadastro() {
   const finalTeam = conv ? inviter.team_id : team;
   const ok = profile?.aut_status === 'ok'; const rel = profile?.aut_religioso;
   const fe = rel ? ['celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : []) : [];
-  const resto = ['whats'].concat(!vip && !lid ? ['convite'] : [], ['bairro', 'foto', 'equipe'], vip ? ['boss'] : lid ? ['bemlider'] : [], fe);
+  const resto = ['whats'].concat(!vip && !lid ? ['convite'] : [], ['sexo', 'bairro', 'foto', 'equipe'], vip ? ['boss'] : lid ? ['bemlider'] : [], fe);
   // Primeiro a assinatura. O resto dos dados só é pedido depois que ela vale (e, se for menor, depois do responsável).
   const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : ok ? resto : ['nome', 'nasc', 'termos'];
   const cur = steps[Math.min(step, steps.length - 1)];
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
-    nasc: (() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && +m[2] < 13 && +m[3] > 1920 && d < new Date(); })(), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
+    nasc: (() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && +m[2] < 13 && +m[3] > 1920 && d < new Date(); })(), sexo: Boolean(f.sexo), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
     boss: true, bemlider: true, celula: f.inCell === false || (f.inCell === true && f.disc.trim().length > 1), caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.leadsCell === false || (f.leadsCell === true && f.cellBairro && f.cellSince && f.cellDay),
     termos: f.terms && assinou(f.ass, f.full_name) && !(menor12 && !adm) && (adm || !isMinor || (f.respNome.trim().length > 2 && f.respZap.replace(/\D/g, '').length >= 10))
   }[cur];
@@ -67,7 +67,7 @@ export default function Cadastro() {
         if (error) throw error; const s = await supabase.rpc('assinar_sigilo', { p_nome: f.full_name.trim(), p_versao: VERSAO }); if (s.error) throw s.error; await refresh(); return;
       }
       const { error } = await supabase.from('profiles').update({
-        whatsapp: f.whatsapp, bairro: f.bairro.trim(), team_id: finalTeam,
+        whatsapp: f.whatsapp, sexo: f.sexo, bairro: f.bairro.trim(), team_id: finalTeam,
         invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : lid ? 'lider' : null, celula: null, in_cell: f.inCell, lider_celula_nome: f.inCell ? f.disc.trim() : null, discipulador: f.inCell ? f.disc.trim() : null, leads_cell: f.wantLeader ? f.leadsCell : null,
         did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.wantLeader && f.leadsCell ? f.cellBairro : null, cell_since: f.wantLeader && f.leadsCell ? f.cellSince : null, cell_day: f.wantLeader && f.leadsCell ? f.cellDay : null,
         selfie_path
@@ -96,6 +96,8 @@ export default function Cadastro() {
             {inviter ? <div className="card row" style={{ borderColor: TEAMS[inviter.team_id]?.color }}><img src={TEAMS[inviter.team_id]?.img} alt="" style={{ height: 44 }} /><span style={{ flex: 1 }}><b>Convite encontrado!</b><br /><span className="muted">{inviter.full_name} · Equipe {TEAMS[inviter.team_id]?.name}</span></span></div>
               : code.length > 5 && <p className="muted">Não achamos esse convite. Confere o link com quem te chamou.</p>}</>}</>}
         {cur === 'nasc' && <><span className="tag kick">Sobre você</span><h1 className="h1" style={{ fontSize: 26 }}>Quando você nasceu?</h1><label className="lbl" htmlFor="b">Data de nascimento</label><input id="b" className="field" inputMode="numeric" value={f.birth} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 8); if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4); else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2); set('birth')(v); }} placeholder="DD/MM/AAAA" /><p className="muted">No seu aniversário a Jump House inteira vai celebrar você!</p></>}
+        {cur === 'sexo' && <><span className="tag kick">Sobre você</span><h1 className="h1" style={{ fontSize: 26 }}>Qual é o seu sexo?</h1><p className="muted">A gente usa pra montar as provas masculinas e femininas do Acamp. Só a administração vê.</p>
+          <div className="row">{[['feminino', 'Feminino'], ['masculino', 'Masculino']].map(([v, l]) => <button key={v} aria-pressed={f.sexo === v} className={'chip' + (f.sexo === v ? ' on' : '')} style={{ flex: 1, height: 60, fontSize: 16 }} onClick={() => set('sexo')(v)}>{l}</button>)}</div></>}
         {cur === 'bairro' && <><span className="tag kick">De onde você é</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu bairro?</h1><label className="lbl" htmlFor="ba">Só o bairro aparece no ranking</label><input id="ba" className="field" value={f.bairro} onChange={set('bairro')} placeholder="Ex.: Ponta Negra" /></>}
         {cur === 'foto' && <><span className="tag kick">Foto de perfil</span><h1 className="h1" style={{ fontSize: 26 }}>Sorria pra câmera!</h1>
           {selfie ? <div className="stack" style={{ alignItems: 'center' }}><img src={selfie.url} alt="Sua foto" style={{ width: 220, height: 220, borderRadius: '50%', border: '4px solid #F5F04E', objectFit: 'cover' }} /><button className="btn ghost" onClick={() => setSelfie(null)}>Tirar de novo</button></div>
