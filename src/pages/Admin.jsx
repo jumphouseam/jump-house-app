@@ -56,7 +56,16 @@ function Provas() {
     <p className="muted" style={{ margin: 0 }}>Errou? Lança a mesma modalidade de novo no mesmo dia que ela corrige, sem somar dobrado.</p>
     {list.length > 0 && <b style={{ marginTop: 8 }}>Resultados lançados</b>}
     {list.map((x) => <div key={x.id} className="card stack" style={{ gap: 6 }}><b>{x.title}</b><span className="muted">{x.prova_date?.split('-').reverse().slice(0, 2).join('/')}{x.resultado ? ' · ' + x.resultado.map((t, i) => `${i + 1}º ${TEAMS[t]?.name}`).join(', ') : ''}</span><button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => apagar(x.id)}>{del === x.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div>)}
+    <Campea />
   </div>;
+}
+// Fim do Acamp: marca a equipe campeã e libera o troféu do avatar pra todo mundo dela.
+function Campea() {
+  const [c, setC] = useState(undefined); const [conf, setConf] = useState(null); const [msg, setMsg] = useState('');
+  useEffect(() => { supabase.from('settings').select('*').eq('id', 1).maybeSingle().then(({ data }) => setC(data?.equipe_campea || null)); }, []);
+  const marca = async (id) => { setMsg(''); if (conf !== id) { setConf(id); return; } setConf(null); const v = c === id ? null : id; const { data, error } = await supabase.from('settings').update({ equipe_campea: v }).eq('id', 1).select('id').maybeSingle(); if (error || !data) { setMsg('Não deu pra salvar. Só os administradores gerais podem marcar.'); return; } setC(v); setMsg(v ? `Equipe ${TEAMS[v].name} é a campeã! O troféu liberou pra todo mundo dela.` : 'Campeã desmarcada.'); };
+  if (c === undefined) return null;
+  return <section className="card stack" style={{ marginTop: 16, borderColor: '#F5F04E' }}><b style={{ fontSize: 17 }}>🏆 Equipe campeã do Acamp</b><span className="muted">Marca só no fim do Acamp. O troféu do avatar libera pra todo mundo da equipe.</span><div className="grid2">{Object.values(TEAMS).map((t) => <button key={t.id} className={'chip' + (c === t.id ? ' on' : '')} style={{ height: 48 }} aria-pressed={c === t.id} onClick={() => marca(t.id)}>{conf === t.id ? (c === t.id ? 'Desmarcar?' : 'Confirmar?') : t.name}</button>)}</div>{msg && <span role="status">{msg}</span>}</section>;
 }
 function Devos() {
   const blank = { dev_date: '', title: '', verse_ref: '', verse_text: '', body: '', challenge: '', questions: [0, 1, 2, 3].map(() => ({ q: '', options: ['', '', ''], correct: 0 })) };

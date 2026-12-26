@@ -17,8 +17,9 @@ const HAIRS = [
   ['Presos, tranças e dreads', [['rabo', 'Rabo'], ['coque', 'Coque'], ['samurai', 'Samurai'], ['chiquinhas', 'Chiquinhas'], ['puff', 'Puff'], ['trancalado', 'Trança'], ['trancas', 'Trancinhas'], ['dreads', 'Dreads']]]
 ];
 const ITEMS = [['bone', 'Boné'], ['gorro', 'Gorro'], ['faixa', 'Faixa'], ['fone', 'Fone'], ['oculos', 'Óculos redondo'], ['quadrado', 'Óculos quadrado'], ['escuro', 'Óculos escuros']];
-const LOCKED = [['ouro', 'Moletom dourado'], ['neon', 'Tênis neon'], ['coroa', 'Coroa'], ['aura', 'Aura'], ['trofeu', 'Troféu']];
-const EXCL = { bone: ['bonefull', 'gorro', 'faixa', 'coroa'], bonefull: ['bone', 'gorro', 'faixa', 'coroa'], gorro: ['bone', 'bonefull', 'faixa', 'coroa'], faixa: ['bone', 'bonefull', 'gorro'], coroa: ['bone', 'bonefull', 'gorro'], oculos: ['escuro', 'quadrado'], quadrado: ['oculos', 'escuro'], escuro: ['oculos', 'quadrado'] };
+const LOCKED = [['bonejump', 'Boné da Jump'], ['ouro', 'Moletom dourado'], ['neon', 'Tênis neon'], ['coroa', 'Coroa'], ['aura', 'Aura'], ['trofeu', 'Troféu']];
+const CHAPEU = ['bone', 'bonefull', 'bonejump', 'gorro', 'faixa', 'coroa'], OCULOS = ['oculos', 'quadrado', 'escuro'];
+const EXCL = Object.fromEntries([CHAPEU, OCULOS].flatMap((g) => g.map((k) => [k, g.filter((x) => x !== k && !(k === 'faixa' && x === 'coroa') && !(k === 'coroa' && x === 'faixa'))])));
 const DEF = { skin: 3, hair: 'franja', hairColor: 1, eyes: 'brilho', eyeColor: 0, mouth: 'sorriso', barba: 'sem', sardas: false, pants: 0, shoe: 0, sole: 0, acc: {} };
 
 export default function AvatarPage() {

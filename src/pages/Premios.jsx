@@ -7,14 +7,14 @@ export default function Premios() {
   const { user, profile, refresh } = useAuth(); const [stats, setStats] = useState({});
   useEffect(() => { (async () => {
     const c = (q) => q.then((r) => r.count || 0);
-    const [jump, celulas, devos, vidas, pts] = await Promise.all([
+    const [jump, celulas, devos, vidas, campea] = await Promise.all([
       c(supabase.from('checkins').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('kind', 'jump').eq('status', 'ok')),
       c(supabase.from('checkins').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('kind', 'celula').eq('status', 'ok')),
       c(supabase.from('devotional_answers').select('*', { count: 'exact', head: true }).eq('user_id', user.id)),
       c(supabase.from('points').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('reason', 'nova_vida_g1')),
-      supabase.from('ranking_individual').select('total').eq('id', user.id).maybeSingle().then(({ data }) => Number(data?.total || 0))
+      supabase.from('settings').select('*').eq('id', 1).maybeSingle().then(({ data }) => (data?.equipe_campea && data.equipe_campea === profile.team_id ? 1 : 0))
     ]);
-    const s = { jump, celulas, devos, vidas, pontos: pts }; setStats(s);
+    const s = { jump, celulas, devos, vidas, campea }; setStats(s);
     const un = {}; PRIZES.forEach((p) => { if (s[p.stat] >= p.goal) un[p.key] = true; });
     const cur = profile.avatar?.unlocked || {};
     if (Object.keys(un).some((k) => !cur[k])) { await supabase.from('profiles').update({ avatar: { ...(profile.avatar || {}), unlocked: { ...cur, ...un } } }).eq('id', user.id); refresh(); }
@@ -35,7 +35,7 @@ export default function Premios() {
           <div style={{ height: 110, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', borderRadius: 12, background: ok ? 'radial-gradient(circle,rgba(245,240,78,.5),transparent 70%)' : 'radial-gradient(circle,rgba(122,40,210,.55),transparent 70%)' }}><img className="float" src={p.img} alt={p.name} style={{ height: 106, filter: ok ? 'none' : 'saturate(.85) brightness(.92)' }} /></div>
           <b style={{ fontSize: 14 }}>{p.name}</b><span className="muted" style={{ fontSize: 12.5, lineHeight: 1.35 }}>{p.mission}</span>
           <div className="bar" style={{ height: 6 }}><div style={{ width: `${Math.min(100, (v / p.goal) * 100)}%`, background: 'linear-gradient(90deg,#F5F04E,#F39A1E)' }} /></div>
-          <span className="tag" style={{ fontSize: 13, color: ok ? '#B8F03A' : '#F5F04E' }}>{ok ? 'Desbloqueado' : `${Math.floor(v)}/${p.goal}`}</span>
+          <span className="tag" style={{ fontSize: 13, color: ok ? '#B8F03A' : '#F5F04E' }}>{ok ? 'Desbloqueado' : p.falta || `${Math.floor(v)}/${p.goal}`}</span>
         </div>); })}</div>
       <Nav />
     </div>

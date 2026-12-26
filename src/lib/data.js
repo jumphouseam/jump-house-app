@@ -29,12 +29,12 @@ export const REASONS = {
   prova: 'venceu uma prova'
 };
 export const PRIZES = [
-  { key: 'bone', name: 'Boné da equipe', mission: '4 presenças na Jump House', img: 'img/premio_bone.webp', goal: 4, stat: 'jump' },
+  { key: 'bonejump', name: 'Boné da Jump House', mission: '4 presenças na Jump House', img: 'img/premio_bonejump.webp', goal: 4, stat: 'jump' },
   { key: 'ouro', name: 'Moletom dourado', mission: '5 novas vidas', img: 'img/premio_ouro.webp', goal: 5, stat: 'vidas' },
   { key: 'coroa', name: 'Coroa', mission: '10 novas vidas', img: 'img/premio_coroa.webp', goal: 10, stat: 'vidas' },
   { key: 'aura', name: 'Aura dourada', mission: '30 devocionais', img: 'img/premio_aura.webp', goal: 30, stat: 'devos' },
   { key: 'neon', name: 'Tênis neon', mission: '8 células (líder)', img: 'img/premio_neon.webp', goal: 8, stat: 'celulas' },
-  { key: 'trofeu', name: 'Troféu', mission: '300 pontos', img: 'img/premio_trofeu.webp', goal: 300, stat: 'pontos' }
+  { key: 'trofeu', name: 'Troféu', mission: 'Equipe campeã do Acamp', img: 'img/premio_trofeu.webp', goal: 1, stat: 'campea', falta: 'No Acamp' }
 ];
 // Medalhas ficam pra próxima atualização. Pra ligar tudo de volta: true.
 export const TEM_MEDALHAS = false;
