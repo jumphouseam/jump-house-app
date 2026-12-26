@@ -8,7 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Jump House" />
   <base href="/jump-house-app/" />
-  <link rel="manifest" href="/manifest.webmanifest" />
+  <script>
+    // No iPhone, o app instalado abre pelo endereço do manifest e esquece o convite. Quando há convite, o manifest nem entra.
+    (function () {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), leva = /[?&](v|c|adm|lider|boss)=|\/(c|adm|lideres|boss)(\/|$)/.test(location.search + location.pathname);
+      try { leva = leva || ['jh_cv', 'jh_convite', 'jh_adm', 'jh_vip'].some(function (k) { return localStorage.getItem(k); }); } catch (e) {}
+      if (ios && leva) return;
+      var l = document.createElement('link'); l.rel = 'manifest'; l.href = '/jump-house-app/manifest.webmanifest'; document.head.appendChild(l);
+    })();
+  </script>
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="icon" href="/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

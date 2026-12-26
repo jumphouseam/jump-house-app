@@ -69,10 +69,13 @@ function Gate() {
   const loc = useLocation(); const [, pulou] = useState(0);
   // Convite especial: pergunta ao banco de quem é. undefined = perguntando, null = não tem ou não vale.
   const [quem, setQuem] = useState(() => (convite() ? undefined : null)); const uid = session?.user?.id;
-  useEffect(() => { if (!convite() || session === undefined) return undefined; let vivo = true; const t = setTimeout(() => vivo && setQuem((q) => (q === undefined ? null : q)), 8000);
-    supabase.rpc('ver_convite', { p_codigo: convite() }).then(({ data, error }) => { if (!vivo) return; if (!error && !data) largarConvite(); setQuem(PESSOAS[data] ? data : null); }); return () => { vivo = false; clearTimeout(t); }; }, [uid, session === undefined]);
+  useEffect(() => { if (!convite() || session === undefined) return undefined; let vivo = true; const t = setTimeout(() => vivo && setQuem((q) => (q === undefined ? 'falhou' : q)), 8000);
+    supabase.rpc('ver_convite', { p_codigo: convite() }).then(({ data, error }) => { if (!vivo) return; if (error) { setQuem('falhou'); return; } if (!data) largarConvite(); setQuem(PESSOAS[data] ? data : null); }); return () => { vivo = false; clearTimeout(t); }; }, [uid, session === undefined]);
   // Instalar é o primeiro passo pra todo mundo que abre o link no celular, com ou sem conta.
-  if (deveInstalar()) return <Instalar onPular={() => pulou((x) => x + 1)} />;
+  // Exceção: convite especial e administração se cadastram antes. No iPhone, instalar abre um app "novo" que esquece o link; com o cadastro feito, a conta já sabe quem é.
+  const antes = Boolean(quem !== null && convite()) || (localStorage.getItem('jh_adm') === '1' && !profile?.wants_admin && !profile?.team_id);
+  if (!antes && deveInstalar()) return <Instalar onPular={() => pulou((x) => x + 1)} />;
+  if (quem === 'falhou') return <div className="screen plain stack" style={{ justifyContent: 'center', minHeight: '100dvh' }}><h1 className="h1" style={{ fontSize: 28 }}>A internet está lenta</h1><p style={{ fontSize: 17, margin: 0 }}>Não deu pra abrir o seu convite agora. Ele continua valendo.</p><button className="btn" onClick={() => window.location.reload()}>TENTAR DE NOVO</button></div>;
   if (session === undefined || quem === undefined) return <div className="screen plain" />;
   if (!session) return <Entrada quem={quem} />;
   if (!profile) return <div className="screen plain" />;
