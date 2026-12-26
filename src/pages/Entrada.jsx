@@ -2,7 +2,7 @@ import LinksTermos from '../components/Termos.jsx';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { limpar, sugestao, valido } from '../lib/email.js';
 import { esperando, esquecer, guardar } from '../lib/pendente.js';
-import { IOS, levar } from '../lib/instalar.js';
+import { levar } from '../lib/instalar.js';
 import { PESSOAS } from '../lib/convite.js';
 import { supabase, DEMO } from '../lib/supabase.js';
 const Saudacao = lazy(() => import('./Vip.jsx').then((m) => ({ default: m.Saudacao })));
@@ -49,7 +49,7 @@ export default function Entrada({ quem }) {
           {err && <p className="muted">{err}</p>}
         </>}
         {sent && <>
-          <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um código pra <b style={{ color: '#F5F04E', wordBreak: 'break-all' }}>{email}</b>. {IOS ? <>Abre o e-mail, copia o código, <b style={{ color: '#fff' }}>volta aqui pra Jump House</b> e toca em COLAR CÓDIGO.</> : <>Toca no botão do e-mail e você já entra. Se preferir, digita o código aqui.</>} Não achou? Olha no Spam e em Promoções.</p></div>
+          <div className="card"><b>Confere seu e-mail!</b><p className="muted" style={{ margin: '6px 0 0' }}>Mandamos um código pra <b style={{ color: '#F5F04E', wordBreak: 'break-all' }}>{email}</b>. Copia o código no e-mail, <b style={{ color: '#fff' }}>volta aqui</b> e toca em COLAR CÓDIGO. Se preferir, é só digitar. Não achou? Olha no Spam e em Promoções.</p></div>
           <label className="lbl" htmlFor="cd">Código do e-mail</label>
           <input id="cd" className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ fontSize: 26, letterSpacing: '.4em', textAlign: 'center' }} />
           {code.length < 6 && navigator.clipboard?.readText ? <button className="btn pulse" disabled={busy} onClick={colar}>COLAR CÓDIGO</button> : <button className="btn" disabled={code.length < 6 || busy} onClick={() => verify()}>{busy ? 'ENTRANDO...' : 'ENTRAR'}</button>}
