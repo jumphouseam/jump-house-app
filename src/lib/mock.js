@@ -30,10 +30,11 @@ function Q(table) {
   const run = () => {
     let rows = view(table);
     const match = (r) => st.f.every((fn) => fn(r));
+    if (st.op === 'delete') { for (let i = rows.length - 1; i >= 0; i--) if (match(rows[i])) rows.splice(i, 1); save(); return { data: null, error: null }; }
     if (st.op === 'update') { rows.filter(match).forEach((r) => Object.assign(r, st.val)); save(); return { data: null, error: null }; }
     if (st.op === 'insert' || st.op === 'upsert') {
       const arr = [].concat(st.val).map((v) => ({ id: rows.length + 1 + Math.floor(Math.random() * 1e6), created_at: new Date().toISOString(), ...v }));
-      if (st.op === 'upsert') arr.forEach((v) => { const i = rows.findIndex((r) => r.dev_date && r.dev_date === v.dev_date); if (i >= 0) rows[i] = { ...rows[i], ...v }; else rows.push(v); }); else rows.push(...arr);
+      if (st.op === 'upsert') arr.forEach((v) => { const i = rows.findIndex((r) => (v.team_id && table === 'team_links' ? r.team_id === v.team_id : r.dev_date && r.dev_date === v.dev_date)); if (i >= 0) rows[i] = { ...rows[i], ...v }; else rows.push(v); }); else rows.push(...arr);
       save(); return { data: st.one ? arr[0] : arr, error: null };
     }
     rows = rows.filter(match);
@@ -47,6 +48,8 @@ function Q(table) {
   const q = {
     select(_c, o) { if (o?.head) st.head = true; return q; },
     eq(c, v) { st.f.push((r) => r[c] === v); return q; },
+    gte(c, v) { st.f.push((r) => r[c] >= v); return q; },
+    delete() { st.op = 'delete'; return q; },
     in(c, v) { st.f.push((r) => v.includes(r[c])); return q; },
     not(c, _o, v) { st.f.push((r) => r[c] !== v); return q; },
     neq(c, v) { st.f.push((r) => r[c] !== v); return q; },
@@ -86,6 +89,7 @@ export const mockSupabase = {
     }
     if (name === 'approve_celula') { const c = db.checkins.find((x) => x.id === a.p_checkin); if (c) { c.status = a.p_ok ? 'ok' : 'rejeitado'; if (a.p_ok) give(c.user_id, 20, 'celula'); save(); } return { data: null }; }
     const eu = db.profiles.find((x) => x.id === me);
+    if (name === 'responder_escala') { const x = db.escala_pessoas.find((y) => y.escala_id === a.p_escala && y.user_id === me); x.status = a.p_vou ? 'confirmado' : 'recusado'; save(); return { data: null, error: null }; }
     if (name === 'pode_auditar') return { data: true, error: null };
     if (name === 'assinar_termos') { const id = (Date.now() - new Date(a.p_nasc)) / 31557600000; if (id < 12) return { error: { message: 'menor_de_12' } }; Object.assign(eu, { full_name: a.p_nome, birth_date: a.p_nasc, aut_status: id < 18 ? 'pendente' : 'ok', aut_religioso: a.p_religioso, aut_checkin: a.p_checkin, guardian: a.p_resp }); save(); return { data: { status: eu.aut_status }, error: null }; }
     if (name === 'meu_link_responsavel') return { data: '11111111-1111-4111-8111-111111111111', error: null };

@@ -6,6 +6,8 @@ import { TEAMS, CAMP, REASONS } from '../lib/data.js';
 import { useConfig, eventoAberto, eventoMaisTarde, fmt, hora } from '../lib/pontos.js';
 import ProximoEvento from '../components/ProximoEvento.jsx';
 import { VERSAO } from '../components/Assinatura.jsx';
+import { MinhaEscala } from '../components/Squads.jsx';
+import { GrupoDaEquipe } from '../components/Grupos.jsx';
 import FaltaInstalar from '../components/FaltaInstalar.jsx';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
@@ -107,6 +109,8 @@ export default function Home() {
 
       {!previa && <FaltaInstalar />}
       <LigarAvisos />
+      {!previa && <MinhaEscala uid={user.id} />}
+      <GrupoDaEquipe team={profile.team_id} />
       <Link to="/acamp" className="btn purple" style={{ marginTop: 10, height: 50, fontSize: 13 }}>VER MODALIDADES E REGRAS</Link>
 
       {feito ? <div role="status" className="row" style={{ marginTop: 12, minHeight: 66, borderRadius: 20, padding: '0 18px', gap: 12, background: '#1F6B2E', border: '2px solid #7BE08A' }}>
