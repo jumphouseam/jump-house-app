@@ -8,7 +8,7 @@ create table public.medalhas (id bigint generated always as identity primary key
 create unique index medalha_padrao on public.medalhas (squad_id) where padrao;
 create table public.medalha_pessoas (medalha_id bigint not null references public.medalhas(id) on delete cascade, user_id uuid not null references public.profiles(id) on delete cascade, dado_por uuid references public.profiles(id) on delete set null, em timestamptz not null default now(), primary key (medalha_id, user_id));
 create index on public.medalha_pessoas (user_id); create index on public.medalhas (squad_id);
-create table public.perfil_extra (user_id uuid primary key references public.profiles(id) on delete cascade, cargo text check (length(cargo) <= 40), foto text check (length(foto) <= 200));
+create table public.perfil_extra (user_id uuid primary key references public.profiles(id) on delete cascade, cargo text check (length(cargo) <= 40), foto text check (length(foto) <= 200), camisa text check (camisa in ('pastores','apostolo')));
 alter table public.medalhas enable row level security; alter table public.medalha_pessoas enable row level security; alter table public.perfil_extra enable row level security;
 revoke all on public.medalhas, public.medalha_pessoas, public.perfil_extra from anon, authenticated;
 grant select, insert, update, delete on public.medalhas to authenticated; grant select on public.medalha_pessoas to authenticated;
@@ -49,6 +49,20 @@ begin
   insert into perfil_extra (user_id, cargo) values (p_user, nullif(trim(p_cargo), '')) on conflict (user_id) do update set cargo = excluded.cargo;
   perform auditar('dados', 'Mudou a função no perfil', (select full_name from profiles where id = p_user), null, nullif(trim(p_cargo), ''));
 end $$;
+-- Camisas do avatar: as especiais são dadas pelo administrador geral; New Life e Full, por quem fez cada etapa.
+create function public.camisas_de(p_user uuid) returns text[] language sql stable security definer set search_path to 'public' as $$
+  select array_remove(array[(select camisa from perfil_extra where user_id = p.id), case when p.did_new_life then 'newlife' end, case when p.did_full then 'full' end], null) from profiles p where p.id = p_user $$;
+create function public.minhas_camisas() returns text[] language sql stable security definer set search_path to 'public' as $$ select coalesce(camisas_de(auth.uid()), '{}') $$;
+create function public.definir_camisa(p_user uuid, p_camisa text) returns void language plpgsql security definer set search_path to 'public' as $$
+begin
+  if not is_admin() then raise exception 'negado'; end if;
+  insert into perfil_extra (user_id, camisa) values (p_user, p_camisa) on conflict (user_id) do update set camisa = excluded.camisa;
+  perform auditar('dados', 'Mudou a camisa especial', (select full_name from profiles where id = p_user), null, p_camisa);
+end $$;
+create function public.camisa_de(p_user uuid) returns text language plpgsql stable security definer set search_path to 'public' as $$ begin if not is_staff() then raise exception 'negado'; end if; return (select camisa from perfil_extra where user_id = p_user); end $$;
+-- Tira do avatar a camisa que a pessoa não tem direito de usar.
+create function public.avatar_valido(p_user uuid, p_avatar jsonb) returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select case when p_avatar ->> 'camisa' is null or p_avatar ->> 'camisa' = any (coalesce(camisas_de(p_user), '{}')) then coalesce(p_avatar, '{}'::jsonb) else p_avatar - 'camisa' end $$;
 -- Foto de perfil visível pra todos: só pra administração. Jovem aparece com o avatar.
 create function public.minha_foto(p_caminho text) returns void language plpgsql security definer set search_path to 'public' as $$
 begin
@@ -65,7 +79,7 @@ begin
   if eu is null or not exists (select 1 from profiles where id = eu and (team_id is not null or role in ('admin','observador'))) then raise exception 'negado'; end if;
   select * into p from profiles where id = p_id and full_name is not null and (team_id is not null or role in ('admin','observador')); if p.id is null then return null; end if;
   mostra := p.role in ('admin','observador') or coalesce(p.aut_religioso, false) or p.id = eu or is_staff();
-  return jsonb_build_object('id', p.id, 'nome', p.full_name, 'equipe', p.team_id, 'avatar', coalesce(p.avatar, '{}'::jsonb), 'adm', p.role in ('admin','observador'), 'bairro', case when p.team_id is not null then p.bairro end, 'escondido', p.role = 'jovem' and not coalesce(p.aut_religioso, false) and (p.id = eu or is_staff()),
+  return jsonb_build_object('id', p.id, 'nome', p.full_name, 'equipe', p.team_id, 'avatar', avatar_valido(p.id, p.avatar), 'adm', p.role in ('admin','observador'), 'bairro', case when p.team_id is not null then p.bairro end, 'escondido', p.role = 'jovem' and not coalesce(p.aut_religioso, false) and (p.id = eu or is_staff()),
     'pontos', case when p.team_id is not null then (select coalesce(sum(amount), 0) from points where user_id = p.id) end,
     'cargo', (select cargo from perfil_extra where user_id = p.id), 'foto', case when p.role in ('admin','observador') then (select foto from perfil_extra where user_id = p.id) end,
     'lider_celula', mostra and coalesce(p.is_cell_leader, false),
@@ -77,7 +91,7 @@ create function public.quem_faz() returns jsonb language plpgsql stable security
 begin
   if not exists (select 1 from profiles where id = auth.uid() and (team_id is not null or role in ('admin','observador'))) then raise exception 'negado'; end if;
   return jsonb_build_object(
-    'adm', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.full_name, 'cargo', e.cargo, 'foto', e.foto, 'avatar', coalesce(p.avatar, '{}'::jsonb)) order by (e.cargo is null), p.role, p.full_name) from profiles p left join perfil_extra e on e.user_id = p.id where p.role in ('admin','observador') and p.full_name is not null), '[]'),
+    'adm', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.full_name, 'cargo', e.cargo, 'foto', e.foto, 'avatar', avatar_valido(p.id, p.avatar)) order by (e.cargo is null), p.role, p.full_name) from profiles p left join perfil_extra e on e.user_id = p.id where p.role in ('admin','observador') and p.full_name is not null), '[]'),
     'squads', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'nome', s.nome, 'icone', s.icone, 'pessoas', (select count(*) from squad_membros where squad_id = s.id), 'lideres', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.full_name) order by p.full_name) from squad_membros m join profiles p on p.id = m.user_id where m.squad_id = s.id and m.lider and (p.role in ('admin','observador') or p.aut_religioso)), '[]')) order by s.nome) from squads s), '[]'));
 end $$;
 -- O que o líder vê: os squads dele, as pessoas e as medalhas do squad.
@@ -93,6 +107,7 @@ create policy perfil_ver on storage.objects for select to authenticated using (b
 create policy perfil_apagar on storage.objects for delete to authenticated using (bucket_id = 'perfil' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 insert into public.perfil_extra (user_id, cargo) select id, case id when '8c256823-e1fd-48f2-a204-e4749ab15c09' then 'Líder da rede Jump' else 'Administrador do app' end from public.profiles where id in ('cb77e521-fed4-45b5-9adb-56d3a07cc2f1','8c256823-e1fd-48f2-a204-e4749ab15c09') on conflict do nothing;
-revoke all on function public.icone_squad(text), public.selo_do_squad(), public.lidera(bigint), public.definir_lider(bigint,uuid,boolean), public.dar_medalha(bigint,uuid,boolean), public.definir_cargo(uuid,text), public.minha_foto(text), public.ver_perfil(uuid), public.quem_faz(), public.meus_squads() from public, anon, authenticated;
-grant execute on function public.definir_lider(bigint,uuid,boolean), public.dar_medalha(bigint,uuid,boolean), public.definir_cargo(uuid,text), public.minha_foto(text), public.ver_perfil(uuid), public.quem_faz(), public.meus_squads() to authenticated;
+update public.perfil_extra set camisa = 'pastores' where user_id = '8c256823-e1fd-48f2-a204-e4749ab15c09';
+revoke all on function public.camisa_de(uuid), public.camisas_de(uuid), public.minhas_camisas(), public.definir_camisa(uuid,text), public.avatar_valido(uuid,jsonb), public.icone_squad(text), public.selo_do_squad(), public.lidera(bigint), public.definir_lider(bigint,uuid,boolean), public.dar_medalha(bigint,uuid,boolean), public.definir_cargo(uuid,text), public.minha_foto(text), public.ver_perfil(uuid), public.quem_faz(), public.meus_squads() from public, anon, authenticated;
+grant execute on function public.camisa_de(uuid), public.minhas_camisas(), public.definir_camisa(uuid,text), public.definir_lider(bigint,uuid,boolean), public.dar_medalha(bigint,uuid,boolean), public.definir_cargo(uuid,text), public.minha_foto(text), public.ver_perfil(uuid), public.quem_faz(), public.meus_squads() to authenticated;
 commit;

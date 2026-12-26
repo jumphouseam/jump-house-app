@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { ADM, TEAMS } from '../lib/data.js';
-import AvatarScene from '../lib/AvatarScene.js';
+import AvatarScene, { CAMISAS } from '../lib/AvatarScene.js';
 import Nav from '../components/Nav.jsx';
 
 const SK = ['#FBE2CF', '#F3D2B8', '#EBC09D', '#DDA77E', '#C98B5E', '#B47548', '#9A5F38', '#7E4A2A', '#653920', '#4D2A17', '#3B1F11', '#F0C9A8'];
@@ -25,7 +25,8 @@ export default function AvatarPage() {
   const { user, profile, refresh, previa } = useAuth(); const T = TEAMS[profile.team_id] || ADM;
   const cv = useRef(null); const sc = useRef(null);
   const [st, setSt] = useState({ ...DEF, ...(profile.avatar || {}), nome: profile.full_name.split(' ')[0] });
-  const [tab, setTab] = useState('cabelo'); const [unlocked, setUnlocked] = useState({}); const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState('cabelo'); const [unlocked, setUnlocked] = useState({}); const [saved, setSaved] = useState(false); const [cams, setCams] = useState([]);
+  useEffect(() => { supabase.rpc('minhas_camisas').then(({ data }) => setCams((data || []).filter((k) => CAMISAS[k]))); }, [user.id]);
   useEffect(() => { sc.current = new AvatarScene(cv.current, st, T); return () => sc.current.dispose(); }, []);
   useEffect(() => { sc.current && sc.current.set(st); setSaved(false); }, [st]);
   useEffect(() => { supabase.from('profiles').select('avatar').eq('id', user.id).maybeSingle().then(({ data }) => setUnlocked(data?.avatar?.unlocked || {})); }, [user.id]);
@@ -45,7 +46,7 @@ export default function AvatarPage() {
         {tab === 'cabelo' && <>{HAIRS.map(([t, l]) => <React.Fragment key={t}><span className="muted">{t}</span><Ch list={l} k="hair" /></React.Fragment>)}<span className="muted">Cor do cabelo</span><Sw list={HC} k="hairColor" /></>}
         {tab === 'olhos' && <><Ch list={[['brilho', 'Brilho'], ['cilios', 'Cílios'], ['normal', 'Normal'], ['feliz', 'Feliz'], ['serio', 'Sério']]} k="eyes" cols={5} /><span className="muted">Cor dos olhos</span><Sw list={EC} k="eyeColor" /></>}
         {tab === 'rosto' && <><span className="muted">Boca</span><Ch list={[['sorriso', 'Sorriso'], ['risada', 'Risada'], ['neutro', 'Neutro'], ['lingua', 'Língua']]} k="mouth" /><span className="muted">Barba</span><Ch list={[['sem', 'Sem'], ['bigode', 'Bigode'], ['cavanhaque', 'Cavanhaque'], ['curta', 'Barba'], ['cheia', 'Barbona']]} k="barba" cols={5} /><button className={'chip' + (st.sardas ? ' on' : '')} style={{ height: 44 }} onClick={() => up('sardas', !st.sardas)}>Sardas</button></>}
-        {tab === 'estilo' && <><span className="muted">Calça</span><Sw list={PC} k="pants" /><span className="muted">Tênis</span><Sw list={SC} k="shoe" /><span className="muted">Sola</span><Sw list={SO} k="sole" /></>}
+        {tab === 'estilo' && <>{cams.length > 0 && <><span className="muted">Blusa</span><div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 6 }}>{[[undefined, T === ADM ? 'Moletom da Jump' : 'Moletom da equipe'], ...cams.map((k) => [k, CAMISAS[k].nome])].map(([k, l]) => <button key={l} aria-pressed={st.camisa === k} className={'chip' + (st.camisa === k ? ' on' : '')} style={{ height: 44 }} onClick={() => up('camisa', k)}>{l}</button>)}</div></>}<span className="muted">Calça</span><Sw list={PC} k="pants" /><span className="muted">Tênis</span><Sw list={SC} k="shoe" /><span className="muted">Sola</span><Sw list={SO} k="sole" /></>}
         {tab === 'itens' && <div className="grid3">{ITEMS.map(([k, l]) => <button key={k} className={'chip' + (st.acc[k] ? ' on' : '')} style={{ height: 44, borderRadius: 14 }} onClick={() => toggle(k)}>{l}</button>)}{LOCKED.map(([k, l]) => <button key={k} className={'chip' + (st.acc[k] ? ' on' : '')} disabled={!unlocked[k]} style={{ height: 44, borderRadius: 14, opacity: unlocked[k] ? 1 : 0.5 }} onClick={() => toggle(k)}>{unlocked[k] ? l : '🔒 ' + l}</button>)}</div>}
       </div>
       <Nav />

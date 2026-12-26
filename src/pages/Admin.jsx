@@ -151,12 +151,19 @@ function Experiencia() {
       {list.map((p) => <label key={p.id} className="row" style={{ fontSize: 15 }}><input type="checkbox" checked={!fora.includes(p.id)} onChange={() => { setOk(false); setFora(fora.includes(p.id) ? fora.filter((x) => x !== p.id) : [...fora, p.id]); }} style={{ width: 22, height: 22, accentColor: '#F5F04E' }} /><span><b>{p.full_name}</b> <span className="muted">· {TEAMS[p.team_id]?.name}</span></span></label>)}
       {list.length > 0 && <button className="btn" disabled={!ids.length} onClick={fim}>{ok ? 'TOQUE DE NOVO PRA CONFIRMAR' : `ENCERRAR PRA ${ids.length}`}</button>}</div>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}</>;
 }
+// Camisa do avatar e etapas que liberam as camisas do New Life e do Full
+function Extras3({ p }) {
+  const [v, setV] = useState(null); const load = () => supabase.from('profiles').select('did_new_life,did_full').eq('id', p.id).maybeSingle().then(async ({ data }) => { const { data: c } = await supabase.rpc('camisa_de', { p_user: p.id }); setV({ nl: Boolean(data?.did_new_life), full: Boolean(data?.did_full), cam: c || '' }); });
+  useEffect(() => { load(); }, [p.id]); if (!v) return null;
+  const et = async (k, on) => { await supabase.from('profiles').update({ [k]: on }).eq('id', p.id); load(); };
+  return <div className="stack" style={{ gap: 6 }}><select className="field" aria-label={`Camisa especial de ${p.full_name}`} value={v.cam} onChange={async (e) => { await supabase.rpc('definir_camisa', { p_user: p.id, p_camisa: e.target.value || null }); load(); }}><option value="">Sem camisa especial</option><option value="pastores">Camisa: Pastores Jump</option><option value="apostolo">Camisa: Apóstolo</option></select><div className="row" style={{ gap: 16 }}>{[['did_new_life', 'Fez o New Life', v.nl], ['did_full', 'Fez o Full', v.full]].map(([k, l, on]) => <label key={k} className="row" style={{ minHeight: 40, fontSize: 15 }}><input type="checkbox" checked={on} onChange={(e) => et(k, e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E' }} />{l}</label>)}</div></div>;
+}
 // O que aparece embaixo do nome no perfil de quem é da administração
 function Cargos({ equipe }) {
   const [v, setV] = useState({}); const [msg, setMsg] = useState('');
   useEffect(() => { supabase.rpc('quem_faz').then(({ data }) => setV(Object.fromEntries((data?.adm || []).map((p) => [p.id, p.cargo || ''])))); }, [equipe.length]);
   const salva = async (id) => { const { error } = await supabase.rpc('definir_cargo', { p_user: id, p_cargo: v[id] || '' }); setMsg(error ? 'Não deu pra salvar.' : 'Função salva! Já aparece no perfil.'); };
-  return <div className="card stack"><b>Função no perfil</b><span className="muted">Diz pra galera quem é cada um da administração. Ex.: Líder da mídia.</span>{equipe.map((p) => <div key={p.id} className="stack" style={{ gap: 6 }}><label htmlFor={'cg' + p.id}><b style={{ fontSize: 15 }}>{p.full_name || 'Sem nome'}</b></label><div className="row"><input id={'cg' + p.id} className="field" style={{ flex: 1, minWidth: 0 }} maxLength={40} value={v[p.id] ?? ''} onChange={(e) => { setMsg(''); setV({ ...v, [p.id]: e.target.value }); }} /><button className="chip on" onClick={() => salva(p.id)}>Salvar</button></div></div>)}{msg && <span role="status">{msg}</span>}</div>;
+  return <div className="card stack"><b>Função no perfil</b><span className="muted">Diz pra galera quem é cada um da administração. Ex.: Líder da mídia.</span>{equipe.map((p) => <div key={p.id} className="stack" style={{ gap: 6 }}><label htmlFor={'cg' + p.id}><b style={{ fontSize: 15 }}>{p.full_name || 'Sem nome'}</b></label><div className="row"><input id={'cg' + p.id} className="field" style={{ flex: 1, minWidth: 0 }} maxLength={40} value={v[p.id] ?? ''} onChange={(e) => { setMsg(''); setV({ ...v, [p.id]: e.target.value }); }} /><button className="chip on" onClick={() => salva(p.id)}>Salvar</button></div><Extras3 p={p} /></div>)}{msg && <span role="status">{msg}</span>}</div>;
 }
 function Adms() {
   const [list, setList] = useState([]); const [team, setTeam] = useState([]);

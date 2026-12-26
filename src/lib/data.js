@@ -5,7 +5,7 @@ export const TEAMS = {
   camaleao: { id: 'camaleao', texto: '#C4F25A', name: 'Camaleão', color: '#A6E02E', grad: 'linear-gradient(160deg,#B8F03A,#2E7D8C)', img: 'img/camaleao.webp', title: 'img/t_camaleao.webp', light: true }
 };
 // Quem é da administração não tem equipe: usa as cores da Jump.
-export const ADM = { id: null, texto: '#F5F04E', name: 'Administração', color: '#6B2FD0', grad: 'linear-gradient(160deg,#7A28D2,#2A0B52)', img: 'img/logo.png', linha: 'JUMP HOUSE' };
+export const ADM = { id: null, texto: '#F5F04E', name: 'Administração', color: '#F2D52E', grad: 'linear-gradient(160deg,#7A28D2,#2A0B52)', img: 'img/logo.png', linha: 'JUMP HOUSE' };
 // Equipes e líderes em ordem alfabética
 export const LEADERS = [
   { team: 'aguia', people: [['Ana Clara Lavareda', 'img/aguia1.webp'], ['Davi Habner', 'img/aguia2.webp']] },

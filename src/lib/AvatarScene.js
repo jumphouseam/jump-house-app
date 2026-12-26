@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 // Avatar 3D da Jump House (three.js). Uso: const a = new AvatarScene(canvas, estado, equipe); a.set(estado); a.dispose();
+// Camisas especiais. Quem pode usar cada uma é decidido no banco.
+export const CAMISAS = {
+  pastores: { nome: 'Pastores Jump', cor: '#5B16A0', linha: 'PASTORES JUMP', logo: 'img/logo.png', lw: 250, ly: 5, textos: [['PASTORES', 385, 170, '#F5F04E'], ['JUMP', 520, 150, '#FFFFFF']] },
+  apostolo: { nome: 'Apóstolo', cor: '#F7F3EA', linha: 'APÓSTOLO', textos: [['APÓSTOLO', 190, 170, '#5B16A0'], ['RENÉ TERRA NOVA', 330, 110, '#A8780A'], ['JUMP HOUSE', 440, 80, '#5B16A0']] }
+};
 export default class AvatarScene {
   constructor(canvas, state, team, w = 390, h = 350) {
     this.cv = canvas; this.state = state; this.w = w; this.h = h;
@@ -59,6 +64,7 @@ export default class AvatarScene {
   add(geo, mat, x, y, z, g) { const o = new this.T.Mesh(geo, mat); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; }
   buildBody() {
     const T = this.T, B = this.body, A = (g, m, x, y, z) => this.add(g, m, x, y, z, B);
+    const mol = this.mol = [], mlt = (o) => { mol.push(o); return o; };
     this.skinM = this.m(0xc98b5e, { roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.6 });
     const team = this.fab(this.tc), teamD = this.fab(this.tcd), pants = this.pantsM = this.fab(0x231a3a), white = this.shoeM = this.m(0xf7f3ea, { roughness: 0.45 }), sole = this.soleM = this.m(0x2a0b52, { roughness: 0.5 }), acc = this.m(0xf5f04e, { roughness: 0.4 }), cord = this.m(0xf4eedc, { roughness: 0.5 });
     [-1, 1].forEach((s) => {
@@ -69,21 +75,26 @@ export default class AvatarScene {
       A(new T.CapsuleGeometry(0.155, 0.42, 8, 24), pants, 0.19 * s, 0.57, 0).scale.set(1.05, 1, 1);
       A(new T.TorusGeometry(0.125, 0.045, 10, 24), pants, 0.2 * s, 0.32, 0).rotation.x = Math.PI / 2;
       A(new T.SphereGeometry(0.165, 24, 24), team, 0.385 * s, 1.475, 0);
-      const sl = A(new T.CapsuleGeometry(0.135, 0.42, 10, 24), team, 0.485 * s, 1.21, 0.02); sl.rotation.z = 0.24 * s;
-      const cf = A(new T.TorusGeometry(0.1, 0.035, 8, 20), teamD, 0.585 * s, 0.94, 0.03); cf.rotation.x = Math.PI / 2; cf.rotation.y = 0.2 * s;
+      const sl = mlt(A(new T.CapsuleGeometry(0.135, 0.42, 10, 24), team, 0.485 * s, 1.21, 0.02)); sl.rotation.z = 0.24 * s;
+      const cf = mlt(A(new T.TorusGeometry(0.1, 0.035, 8, 20), teamD, 0.585 * s, 0.94, 0.03)); cf.rotation.x = Math.PI / 2; cf.rotation.y = 0.2 * s;
       A(new T.SphereGeometry(0.1, 20, 20), this.skinM, 0.6 * s, 0.84, 0.04).scale.set(0.9, 1.1, 0.8);
-      A(new T.CylinderGeometry(0.012, 0.012, 0.24, 8), cord, 0.08 * s, 1.47, 0.31);
-      A(new T.SphereGeometry(0.022, 8, 8), cord, 0.08 * s, 1.34, 0.31);
+      mlt(A(new T.CylinderGeometry(0.012, 0.012, 0.24, 8), cord, 0.08 * s, 1.47, 0.31));
+      mlt(A(new T.SphereGeometry(0.022, 8, 8), cord, 0.08 * s, 1.34, 0.31));
     });
     A(new T.CapsuleGeometry(0.27, 0.12, 8, 24), pants, 0, 0.9, 0).scale.set(1.22, 0.8, 0.85);
     A(new T.CapsuleGeometry(0.37, 0.36, 10, 32), team, 0, 1.27, 0).scale.set(1.1, 1, 0.82);
-    A(new T.CylinderGeometry(0.41, 0.41, 0.12, 32), teamD, 0, 0.98, 0).scale.set(1.0, 1, 0.8);
-    A(new T.BoxGeometry(0.44, 0.17, 0.06), teamD, 0, 1.1, 0.29);
+    mlt(A(new T.CylinderGeometry(0.41, 0.41, 0.12, 32), teamD, 0, 0.98, 0)).scale.set(1.0, 1, 0.8);
+    mlt(A(new T.BoxGeometry(0.44, 0.17, 0.06), teamD, 0, 1.1, 0.29));
     this.teamM = team;
-    this.badgeTex = this.makeBadge(); const bdg = A(new T.PlaneGeometry(0.3, 0.3), new T.MeshStandardMaterial({ map: this.badgeTex, transparent: true, roughness: 0.7 }), 0, 1.3, 0.318); bdg.castShadow = false;
+    this.badgeTex = this.makeBadge(); const bdg = A(new T.PlaneGeometry(0.3, 0.3), new T.MeshStandardMaterial({ map: this.badgeTex, transparent: true, roughness: 0.7 }), 0, 1.3, 0.318); bdg.castShadow = false; mlt(bdg);
     this.nameCv = document.createElement('canvas'); this.nameCv.width = 512; this.nameCv.height = 200; this.nameTex = new T.CanvasTexture(this.nameCv); this.nameTex.encoding = T.sRGBEncoding;
     const nm = A(new T.PlaneGeometry(0.56, 0.22), new T.MeshStandardMaterial({ map: this.nameTex, transparent: true, roughness: 0.7 }), 0, 1.38, -0.315); nm.rotation.y = Math.PI; nm.castShadow = false;
-    const hood = A(new T.TorusGeometry(0.26, 0.11, 12, 28), team, 0, 1.64, -0.08); hood.rotation.x = 1.25; hood.scale.set(1.1, 1, 0.9);
+    // Camiseta: manga curta, braço de fora, gola e estampa curva no peito.
+    const cam = this.cam3 = new T.Group(); B.add(cam); const Q = (g, mt, x, y, z) => this.add(g, mt, x, y, z, cam);
+    [-1, 1].forEach((s) => { const br = Q(new T.CapsuleGeometry(0.092, 0.4, 10, 22), this.skinM, 0.505 * s, 1.17, 0.02); br.rotation.z = 0.24 * s; const mg = Q(new T.CylinderGeometry(0.13, 0.168, 0.25, 28), team, 0.44 * s, 1.385, 0.01); mg.rotation.z = 0.3 * s; const bh = Q(new T.TorusGeometry(0.158, 0.014, 8, 28), team, 0.475 * s, 1.27, 0.01); bh.rotation.set(Math.PI / 2, 0.3 * s, 0); });
+    Q(new T.TorusGeometry(0.17, 0.035, 10, 30), team, 0, 1.655, 0).rotation.x = Math.PI / 2 - 0.12; Q(new T.CylinderGeometry(0.413, 0.418, 0.17, 36), team, 0, 0.99, 0).scale.set(1, 1, 0.8);
+    { const g = new T.PlaneGeometry(0.54, 0.4, 24, 1), ps = g.attributes.position; for (let k = 0; k < ps.count; k++) ps.setZ(k, 0.82 * Math.sqrt(Math.max(0, 0.137 - (ps.getX(k) / 1.1) ** 2)) + 0.008); g.computeVertexNormals(); this.estCv = document.createElement('canvas'); this.estCv.width = 810; this.estCv.height = 600; this.estTex = new T.CanvasTexture(this.estCv); this.estTex.encoding = T.sRGBEncoding; this.estTex.anisotropy = 8; const e = Q(g, new T.MeshStandardMaterial({ map: this.estTex, transparent: true, roughness: 0.75 }), 0, 1.27, 0); e.castShadow = false; }
+    const hood = mlt(A(new T.TorusGeometry(0.26, 0.11, 12, 28), team, 0, 1.64, -0.08)); hood.rotation.x = 1.25; hood.scale.set(1.1, 1, 0.9);
     A(new T.CylinderGeometry(0.14, 0.15, 0.2, 20), this.skinM, 0, 1.72, 0);
     const H = this.headG = new T.Group(); H.position.set(0, 2.22, 0); H.scale.setScalar(0.92); B.add(H);
     const head = this.add(new T.SphereGeometry(0.68, 64, 64), this.skinM, 0, 0, 0, H); head.scale.set(1, 0.95, 0.95);
@@ -95,7 +106,7 @@ export default class AvatarScene {
     const T = this.T, st = this.state, H = this.headG;
     if (this.extraG) { this.root.remove(this.extraG); }
     [this.hairG, this.eyeG, this.accG, this.faceG].forEach((g) => { if (g) { H.remove(g); g.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } });
-    this.drawName((st.nome || 'SEU NOME').toUpperCase()); const ac0 = st.acc; this.teamM.color.set(ac0.ouro ? '#E8B83A' : this.tcs); this.teamM.metalness = ac0.ouro ? 0.45 : 0; this.teamM.roughness = ac0.ouro ? 0.35 : 0.82;
+    const CM = CAMISAS[st.camisa]; this.mol.forEach((o) => { o.visible = !CM; }); this.cam3.visible = Boolean(CM); this.estampa(st.camisa); this.linhaCam = CM?.linha; this.drawName((st.nome || 'SEU NOME').toUpperCase()); const ac0 = st.acc; this.teamM.color.set(CM ? CM.cor : ac0.ouro ? '#E8B83A' : this.tcs); this.teamM.metalness = ac0.ouro ? 0.45 : 0; this.teamM.roughness = ac0.ouro ? 0.35 : 0.82;
     this.skinM.color.set(this.SK[st.skin]); this.pantsM.color.set(this.PC[st.pants]); this.shoeM.color.set(ac0.neon ? '#B8F03A' : this.SC[st.shoe]); this.shoeM.emissive = new T.Color(ac0.neon ? 0x4a7a00 : 0x000000); this.soleM.color.set(this.SO[st.sole]);
     const hm = this.m(this.HC[st.hairColor], { roughness: 0.62, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new T.Color(this.HC[st.hairColor]).lerp(new T.Color(0xffffff), 0.45), side: T.DoubleSide });
     const G = this.hairG = new T.Group(); H.add(G);
@@ -147,7 +158,7 @@ export default class AvatarScene {
     const lista = (L, mt) => { const im = new T.InstancedMesh(new T.SphereGeometry(1, 14, 12), mt || hm, L.length), d = new T.Object3D(); L.forEach(([x, y, z, e, ey], k) => { d.position.set(x, y, z); d.scale.set(e, ey || e, e); d.updateMatrix(); im.setMatrixAt(k, d.matrix); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; G.add(im); };
     const amarra = (x, y, z, r0, rx, rz) => { const o = A(new T.TorusGeometry(r0, 0.045, 12, 26), this.m(this.tc), x, y, z); o.rotation.set(rx || 0, 0, rz || 0); };
     const fofo = (R, x, y, z, sx, sy, sz) => { const g = new T.IcosahedronGeometry(R, 22), ps = g.attributes.position; for (let k = 0; k < ps.count; k++) { const a = ps.getX(k) / R, b = ps.getY(k) / R, c = ps.getZ(k) / R, e = 1 + 0.03 * Math.sin(a * 14) * Math.sin(b * 15 + 1) * Math.sin(c * 14 + 2) + 0.014 * Math.sin(a * 33 + b * 29) * Math.sin(c * 31); ps.setXYZ(k, a * R * e, b * R * e, c * R * e); } g.computeVertexNormals(); A(g, this.m(this.HC[st.hairColor], { roughness: 1 }), x, y, z).scale.set(sx, sy, sz); };
-    const lados = (k) => casca(linha(0.33, 0.45, 0.67), 0.012, { risco: 0, mt: raspa(k) });
+    const lados = (k) => casca(linha(0.33, 0.46, 0.78), 0.012, { risco: 0, mt: raspa(k) });
     if (hs === 'degrade') { lados(0.5); casca(linha(0.325, 0.29, 0.36), 0.05, { fios: 18 }); for (let k = 0; k < 30; k++) { const y = 0.99 - k * 0.0125, a = k * 2.39996, q = Math.sqrt(1 - y * y), x = Math.sin(a) * q * 0.72, z = Math.cos(a) * q * 0.68; mecha([[x * 0.95, y * 0.64, z - 0.08], [x, y * 0.74, z + 0.02], [x * 1.03 + 0.02, y * 0.73 - 0.01, z + 0.15]], 0.085); } }
     if (hs === 'social') { lados(0.15); casca((a) => (a > -0.75 ? linha(0.31, 0.4, 0.45)(a) : linha(0.31, 0.31, 0.45)(a)), (a) => 0.06 + 0.05 * Math.max(0, Math.sin(a + 0.5)), { fios: 20 }); [0.6, 0.44, 0.27, 0.1, -0.08, -0.26].forEach((z, k) => mecha([[-0.34, 0.6 - Math.max(0, z - 0.2) * 0.5, z * 0.8], [-0.1, 0.77 - Math.max(0, z - 0.2) * 0.42, z], [0.24, 0.73 - Math.max(0, z - 0.2) * 0.42, z - 0.02], [0.53, 0.46 - Math.max(0, z - 0.2) * 0.2, z * 0.8 - 0.08]], 0.125 - k * 0.004)); }
     if (hs === 'topete') { lados(0.3); casca(linha(0.325, 0.31, 0.42), 0.05, { fios: 20 }); [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36].forEach((x, k) => { const q = 1 - x * x * 1.6; mecha([[x * 0.95, 0.43, 0.53], [x * 1.05, 0.61, 0.6 * q + 0.06], [x, 0.8 * q + 0.03, 0.4], [x * 0.9, 0.8 * q, 0.04], [x * 0.8, 0.64, -0.36]], 0.13 + (k % 2) * 0.012); }); }
@@ -232,6 +243,13 @@ export default class AvatarScene {
     if (ac.aura) { const am = new T.MeshBasicMaterial({ color: 0xf5f04e, transparent: true, opacity: 0.85 }); const r1 = this.add(new T.TorusGeometry(1.0, 0.025, 8, 80), am, 0, 0.25, 0, X); r1.rotation.x = Math.PI / 2; const r2 = this.add(new T.TorusGeometry(0.75, 0.02, 8, 80), am, 0, 2.95, 0, X); r2.rotation.x = Math.PI / 2; const glow = this.add(new T.SphereGeometry(1.25, 32, 32), new T.MeshBasicMaterial({ color: 0xf5f04e, transparent: true, opacity: 0.09, depthWrite: false }), 0, 1.5, 0, X); glow.scale.set(0.95, 1.35, 0.95); glow.castShadow = false; for (let i = 0; i < 14; i++) { const a = i * 2.4; this.add(new T.SphereGeometry(0.03, 8, 8), am, Math.cos(a) * 0.95, 0.4 + (i / 14) * 2.4, Math.sin(a) * 0.95, X).castShadow = false; } }
     if (ac.trofeu) { const tg = new T.Group(); tg.position.set(0.78, 0.95, 0.12); X.add(tg); const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new T.Vector2(0.06 + Math.sin(t * Math.PI * 0.5) * 0.16, t * 0.3)); } this.add(new T.LatheGeometry(pts, 32), gold, 0, 0.18, 0, tg).material.side = T.DoubleSide; this.add(new T.CylinderGeometry(0.03, 0.03, 0.14, 12), gold, 0, 0.11, 0, tg); this.add(new T.CylinderGeometry(0.1, 0.12, 0.06, 24), gold, 0, 0.02, 0, tg); [-1, 1].forEach((s2) => { const h = this.add(new T.TorusGeometry(0.07, 0.018, 8, 16, Math.PI), gold, 0.2 * s2, 0.36, 0, tg); h.rotation.z = -Math.PI / 2 * s2; }); }
   }
+  // Estampa do peito de cada camisa
+  estampa(k) {
+    if (this.estK === k) return; this.estK = k; const C = CAMISAS[k], c = this.estCv.getContext('2d'); c.clearRect(0, 0, 810, 600); if (!C) { this.estTex.needsUpdate = true; return; }
+    const F = 'Unbounded, Arial Black, sans-serif', T2 = (t, y, px, cor) => { let f = px; c.font = `900 ${f}px ${F}`; while (c.measureText(t).width > 740 && f > 30) { f -= 4; c.font = `900 ${f}px ${F}`; } c.fillStyle = cor; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 405, y); };
+    const pinta = (img) => { if (this.estK !== k) return; c.clearRect(0, 0, 810, 600); if (img) { const w = C.lw, h = w * img.height / img.width; c.drawImage(img, 405 - w / 2, C.ly, w, h); } (C.textos || []).forEach((t) => T2(...t)); this.estTex.needsUpdate = true; };
+    const vai = () => { if (!C.logo) return pinta(null); const i = new Image(); i.onload = () => pinta(i); i.onerror = () => pinta(null); i.src = C.logo; }; vai(); document.fonts?.load?.(`900 60px Unbounded`).then(() => vai()).catch(() => {});
+  }
   // Desenha o olho num quadrado de 256 px. s = -1 ou 1 diz o lado, pra espelhar.
   olho(tipo, cor, s) {
     const escuro = this.state.skin >= 6 && this.state.skin <= 10, K = `${tipo}-${cor}-${s}-${escuro}`; this.olhos = this.olhos || {}; if (this.olhos[K]) return this.olhos[K];
@@ -262,7 +280,7 @@ export default class AvatarScene {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     let fs = 96; ctx.font = '900 ' + fs + 'px Unbounded, Arial Black, sans-serif'; while (ctx.measureText(nome).width > 470 && fs > 40) { fs -= 4; ctx.font = '900 ' + fs + 'px Unbounded, Arial Black, sans-serif'; }
     ctx.lineWidth = 14; ctx.strokeStyle = '#2A0B52'; ctx.strokeText(nome, 256, 82); ctx.fillStyle = '#F5F04E'; ctx.fillText(nome, 256, 82);
-    ctx.font = '800 40px Arial, sans-serif'; ctx.fillStyle = '#2A0B52'; ctx.fillStyle = this.linha ? '#F5F04E' : '#2A0B52'; ctx.fillText(this.linha || 'EQUIPE ' + this.teamName.toUpperCase(), 256, 166);
+    ctx.font = '800 40px Arial, sans-serif'; ctx.fillStyle = '#2A0B52'; ctx.fillStyle = this.linhaCam ? (this.linhaCam === 'APÓSTOLO' ? '#5B16A0' : '#F5F04E') : '#2A0B52'; ctx.fillText(this.linhaCam || this.linha || 'EQUIPE ' + this.teamName.toUpperCase(), 256, 166);
     this.nameTex.needsUpdate = true;
   }
   get SK() { return ['#FBE2CF', '#F3D2B8', '#EBC09D', '#DDA77E', '#C98B5E', '#B47548', '#9A5F38', '#7E4A2A', '#653920', '#4D2A17', '#3B1F11', '#F0C9A8']; }
