@@ -32,7 +32,7 @@ function Q(table) {
     let rows = view(table);
     const match = (r) => st.f.every((fn) => fn(r));
     if (st.op === 'delete') { for (let i = rows.length - 1; i >= 0; i--) if (match(rows[i])) rows.splice(i, 1); save(); return { data: null, error: null }; }
-    if (st.op === 'update') { rows.filter(match).forEach((r) => Object.assign(r, st.val)); save(); return { data: null, error: null }; }
+    if (st.op === 'update') { const mu = rows.filter(match); mu.forEach((r) => Object.assign(r, st.val)); save(); return { data: st.one ? mu[0] || null : mu, error: null }; }
     if (st.op === 'insert' || st.op === 'upsert') {
       const arr = [].concat(st.val).map((v) => ({ id: rows.length + 1 + Math.floor(Math.random() * 1e6), created_at: new Date().toISOString(), ...v }));
       if (st.op === 'upsert') arr.forEach((v) => { const i = rows.findIndex((r) => (v.team_id && table === 'team_links' ? r.team_id === v.team_id : r.dev_date && r.dev_date === v.dev_date)); if (i >= 0) rows[i] = { ...rows[i], ...v }; else rows.push(v); }); else rows.push(...arr);
