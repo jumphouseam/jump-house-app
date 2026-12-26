@@ -42,7 +42,7 @@ export default function Sac() {
     {on && c === undefined && <p className="muted">Carregando...</p>}
     {tem && <Conversa msgs={c.msgs} eu="jovem" outro="Equipe do SAC" />}
     {tem && c.encerrada && <p className="muted" style={{ margin: 0 }}>Esse atendimento foi encerrado. Se quiser continuar, é só escrever de novo.</p>}
-    {tem && !c.encerrada && c.msgs.at(-1).de === 'jovem' && <p className="muted" style={{ margin: 0 }}>Mensagem enviada. A resposta pode demorar. Ela aparece aqui e no botão do Início.</p>}
+    {tem && !c.encerrada && c.msgs.at(-1).de === 'jovem' && <p className="muted" style={{ margin: 0 }}>Mensagem enviada. A resposta aparece aqui e no botão do Início.</p>}
     {on && <><label className="lbl" htmlFor="sac" style={{ margin: 0 }}>Sua mensagem</label>
     <textarea id="sac" className="field" style={{ height: 140, paddingTop: 12, lineHeight: 1.5 }} maxLength={3000} placeholder="Pode falar do seu jeito" value={txt} onChange={(e) => setTxt(e.target.value)} />
     <button className="btn" disabled={!txt.trim() || busy} onClick={envia}>{busy ? 'ENVIANDO...' : 'ENVIAR SEM ME IDENTIFICAR'}</button>
