@@ -85,6 +85,14 @@ export const mockSupabase = {
       db.devotional_answers.push({ user_id: me, devotional_id: d.id, score: sc }); if (sc) give(me, sc, 'devocional'); save(); return { data: sc };
     }
     if (name === 'approve_celula') { const c = db.checkins.find((x) => x.id === a.p_checkin); if (c) { c.status = a.p_ok ? 'ok' : 'rejeitado'; if (a.p_ok) give(c.user_id, 20, 'celula'); save(); } return { data: null }; }
+    const eu = db.profiles.find((x) => x.id === me);
+    if (name === 'assinar_termos') { const id = (Date.now() - new Date(a.p_nasc)) / 31557600000; if (id < 12) return { error: { message: 'menor_de_12' } }; Object.assign(eu, { full_name: a.p_nome, birth_date: a.p_nasc, aut_status: id < 18 ? 'pendente' : 'ok', aut_religioso: a.p_religioso, aut_checkin: a.p_checkin, guardian: a.p_resp }); save(); return { data: { status: eu.aut_status }, error: null }; }
+    if (name === 'meu_link_responsavel') return { data: '11111111-1111-4111-8111-111111111111', error: null };
+    if (name === 'ver_autorizacao') { const m = db.profiles.find((x) => x.aut_status === 'pendente'); return { data: m ? { nome: m.full_name.split(' ')[0], religioso: m.aut_religioso, checkin: m.aut_checkin } : null, error: null }; }
+    if (name === 'autorizar_menor') { const m = db.profiles.find((x) => x.aut_status === 'pendente'); Object.assign(m, { aut_status: 'ok', aut_religioso: m.aut_religioso && a.p_religioso, aut_checkin: a.p_checkin }); save(); return { data: null, error: null }; }
+    if (name === 'autorizar_checkin') { eu.aut_checkin = true; save(); return { data: null, error: null }; }
+    if (name === 'lancar_extra') { const V = { extra_grito: 50, extra_organizacao: 30, extra_pontualidade: 10, extra_espirito: 50, extra_limpeza: 50, extra_surpresa: 50, pen_atraso: -20, pen_arbitragem: -50, pen_linguagem: -20, pen_trapaca: -100, pen_escalacao: -50 }; db.points.push({ id: Date.now(), user_id: null, team_id: a.p_team, amount: V[a.p_chave], reason: a.p_chave, ref_id: 'extra', created_at: new Date().toISOString() }); save(); return { data: 1, error: null }; }
+    if (name === 'apagar_extra') { db.points = db.points.filter((x) => x.id !== a.p_id); save(); return { data: null, error: null }; }
     if (name === 'score_prova') { db.points.push({ id: Date.now(), user_id: null, team_id: a.p_team, amount: a.p_amount, reason: 'prova', created_at: new Date().toISOString() }); save(); return { data: null }; }
     return { data: null };
   },

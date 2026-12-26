@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MODALIDADES, GERAIS, PENALIDADE } from '../lib/acamp.js';
 import { useConfig, fmt } from '../lib/pontos.js';
+import { TabelaExtras } from '../components/Extras.jsx';
 import Nav from '../components/Nav.jsx';
 const Lista = ({ l }) => <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15, lineHeight: 1.6 }}>{l.map((r) => <li key={r} style={{ marginBottom: 4 }}>{r}</li>)}</ul>;
 export default function Acamp() {
@@ -24,6 +25,7 @@ export default function Acamp() {
             </button>
             {on && <div className="fade" style={{ padding: '0 16px 16px' }}><p style={{ margin: '0 0 8px', fontSize: 15 }}><b style={{ color: '#F5F04E' }}>Time:</b> {m.time}</p><Lista l={m.regras} /></div>}
           </div>); })}
+        <TabelaExtras p={p} />
         <h2 className="h2" style={{ marginTop: 10 }}>Regras gerais</h2>
         <div className="card"><Lista l={GERAIS} /></div>
         <div className="card" style={{ borderColor: '#F39A1E' }}><b style={{ color: '#F39A1E' }}>Descumpriu?</b><p style={{ margin: '4px 0 0', fontSize: 15, lineHeight: 1.6 }}>{PENALIDADE}</p></div>

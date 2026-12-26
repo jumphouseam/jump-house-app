@@ -26,7 +26,7 @@ export default function Devocional() {
       {d === null && <div className="stack" style={{ marginTop: 40, textAlign: 'center' }}><h1 className="h1">Devocional</h1><p className="muted">O devocional de hoje ainda não foi publicado. Volta mais tarde!</p></div>}
       {d && <div className="stack">
         <span className="tag">Devocional do dia</span><h1 className="h1" style={{ fontSize: 26 }}>{d.title}</h1>
-        {d.verse_text && <div className="card" style={{ borderColor: '#F5F04E' }}><p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, fontStyle: 'italic' }}>"{d.verse_text}"</p><b className="tag" style={{ fontSize: 14 }}>{d.verse_ref}</b></div>}
+        {d.verse_text && <div className="card" style={{ borderColor: '#F5F04E' }}><p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, fontStyle: 'italic' }}>"{d.verse_text}"</p><b className="tag" style={{ fontSize: 14 }}>{d.verse_ref}</b> <span className="muted" style={{ fontSize: 12 }}>Bíblia Livre</span></div>}
         {x.leitura && <p className="muted" style={{ margin: 0 }}>📖 Pra ler na sua Bíblia: <b style={{ color: '#F5F04E' }}>{x.leitura}</b></p>}
         {x.contexto && Bloco({ t: 'Entenda o contexto', children: x.contexto })}
         <p style={{ fontSize: 16, lineHeight: 1.7, whiteSpace: 'pre-line', margin: 0 }}>{d.body}</p>

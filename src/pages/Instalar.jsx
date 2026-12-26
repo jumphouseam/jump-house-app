@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IOS, IOS_CHROME, EMBUTIDO, instalar, ouvir, pular, podeInstalar, prepararIOS } from '../lib/instalar.js';
+import { IOS, IOS_CHROME, EMBUTIDO, instalar, ouvir, pular, abrirFora, podeInstalar, prepararIOS } from '../lib/instalar.js';
 import Confetti from '../components/Confetti.jsx';
 const Am = ({ children }) => <span style={{ color: '#F5F04E' }}>{children}</span>;
 const Share = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" /></svg>;
@@ -11,6 +11,9 @@ const Passo = ({ i, t, d }) => <div className="card row" style={{ gap: 14 }}><sp
 export default function Instalar({ onPular }) {
   const [s, setS] = useState(0); const [auto, setAuto] = useState(podeInstalar());
   useEffect(() => { prepararIOS(); const off = ouvir(() => setAuto(podeInstalar())); const ok = () => setS(2); window.addEventListener('appinstalled', ok); return () => { off(); window.removeEventListener('appinstalled', ok); }; }, []);
+  const convidado = Boolean(localStorage.getItem('jh_convite')); const [saida, setSaida] = useState(false);
+  // A saída só aparece depois de um tempo, pra pessoa tentar instalar primeiro.
+  useEffect(() => { if (s === 0) return undefined; const t = setTimeout(() => setSaida(true), 25000); return () => clearTimeout(t); }, [s]);
   const seguir = () => { pular(); onPular(); };
   const direto = async () => { if (await instalar()) setS(2); };
   return (
@@ -19,15 +22,16 @@ export default function Instalar({ onPular }) {
         {s === 0 && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <img className="pop" src="img/logo.png" alt="Jump House" style={{ width: 70 }} />
           <h1 className="h1 pop" style={{ fontSize: 52 }}>OPA!</h1>
-          <h2 className="h1" style={{ fontSize: 27, lineHeight: 1.1 }}>Você gosta de <Am>novidade</Am>, né?</h2>
+          <h2 className="h1" style={{ fontSize: 27, lineHeight: 1.1 }}>{convidado ? <>Você foi <Am>convidado</Am>!</> : <>Você gosta de <Am>novidade</Am>, né?</>}</h2>
           <img className="float" src="img/grupo.webp" alt="Os mascotes das quatro equipes" style={{ width: '100%', margin: '6px 0' }} />
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>Então guarda essa: a <b>Jump House</b> agora tem aplicativo, e você tá entre os primeiros a usar.</p>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{convidado ? <>Instala o app da <b>Jump House</b> pra entrar na mesma equipe de quem te chamou e já começar a pontuar.</> : <>Então guarda essa: a <b>Jump House</b> agora tem aplicativo, e você tá entre os primeiros a usar.</>}</p>
         </div>}
         {s === 1 && <>
           <span className="tag kick">Leva 10 segundos</span>
           <h1 className="h1" style={{ fontSize: 27, lineHeight: 1.1 }}>Primeiro, bota o app na sua <Am>tela de início</Am></h1>
           {EMBUTIDO ? <>
             <p className="muted" style={{ margin: 0, fontSize: 16 }}>Você abriu por dentro de outro aplicativo, e por aqui não dá pra instalar.</p>
+            <button className="btn pulse" onClick={abrirFora}>{IOS ? 'ABRIR NO SAFARI' : 'ABRIR NO CHROME'}</button><p className="muted" style={{ margin: 0 }}>Não abriu? Faz assim:</p>
             <Passo i={<Pontos />} t="Toca no menu dessa tela" d="Costuma ser os três pontinhos, no canto de cima" />
             <Passo i={<Ok />} t={IOS ? 'Escolhe abrir no Safari' : 'Escolhe abrir no Chrome'} d="Aí essa tela aparece de novo, pronta pra instalar" />
           </> : IOS ? <>
@@ -51,10 +55,10 @@ export default function Instalar({ onPular }) {
         </div>}
       </div>
       <div className="stack" style={{ marginTop: 20 }}>
-        {s === 0 && <button className="btn" onClick={() => setS(1)}>GOSTO! ME MOSTRA</button>}
+        {s === 0 && <button className="btn" onClick={() => { setS(1); if (convidado && podeInstalar()) direto(); }}>{convidado ? 'INSTALAR O APP' : 'GOSTO! ME MOSTRA'}</button>}
         {s === 1 && !EMBUTIDO && !(auto && !IOS) && <button className="btn" onClick={() => setS(2)}>JÁ COLOQUEI</button>}
         {s === 2 && <button className="btn ghost" onClick={() => setS(1)}>Não achei, ver de novo</button>}
-        {s > 0 && <button onClick={seguir} style={{ background: 'none', border: 0, color: '#E2D6FA', fontSize: 14, padding: 12, textDecoration: 'underline' }}>Não consegui, continuar por aqui</button>}
+        {s > 0 && saida && <button onClick={seguir} style={{ background: 'none', border: 0, color: '#E2D6FA', fontSize: 14, padding: 12, textDecoration: 'underline' }}>Não consegui, continuar por aqui</button>}
       </div>
     </div>
   );

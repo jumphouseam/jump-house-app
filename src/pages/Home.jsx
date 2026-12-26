@@ -5,6 +5,8 @@ import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, CAMP, REASONS } from '../lib/data.js';
 import { useConfig, eventoAberto, eventoMaisTarde, fmt, hora } from '../lib/pontos.js';
 import ProximoEvento from '../components/ProximoEvento.jsx';
+import { VERSAO } from '../components/Assinatura.jsx';
+import FaltaInstalar from '../components/FaltaInstalar.jsx';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
@@ -13,13 +15,19 @@ import Confetti from '../components/Confetti.jsx';
 const MSG = { fora_do_local_evento: 'Você precisa estar no local do encontro pra fazer esse check-in.', sem_equipe: 'Termina o cadastro e escolhe sua equipe primeiro.', fora_do_horario: 'O check-in abre no sábado, das 19h às 22h30.', fora_do_local: 'Você precisa estar na igreja (MIR Sede) pra fazer o check-in.', local_nao_configurado: 'O local da igreja ainda não foi configurado pelos admins.', ja_fez_hoje: 'Você já fez o check-in de hoje! Bora pra cima!', sem_selfie: 'Falta a selfie.' };
 
 export default function Home() {
-  const { user, profile, previa } = useAuth(); const T = TEAMS[profile.team_id];
+  const { user, profile, previa, refresh } = useAuth(); const [pede, setPede] = useState(false); const T = TEAMS[profile.team_id];
   const { s: cfg, p: pt } = useConfig(20000);
-  const [won, setWon] = useState(0);
+  const [won, setWon] = useState(0); const [feitos, setFeitos] = useState(null);
   const [now, setNow] = useState(Date.now()); const [teams, setTeams] = useState([]); const [myPts, setMyPts] = useState(0);
   const [feed, setFeed] = useState([]); const [k, setK] = useState(0); const [bdays, setBdays] = useState([]); const [dev, setDev] = useState(null);
   const [ck, setCk] = useState(null); const [msg, setMsg] = useState(''); const [party, setParty] = useState(false); const [copied, setCopied] = useState(false);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); const f = setInterval(() => setK((x) => x + 1), 3400); return () => { clearInterval(t); clearInterval(f); }; }, []);
+  // Check-in feito hoje: trava o botão, e a câmera nem abre de novo. O dia é o de Manaus.
+  const hoje = new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/Manaus' });
+  useEffect(() => {
+    if (previa) { setFeitos([]); return; }
+    supabase.from('checkins').select('kind').eq('user_id', user.id).eq('event_date', hoje).in('kind', ['jump', 'evento']).then(({ data }) => setFeitos((data || []).map((c) => c.kind)));
+  }, [user.id, hoje, previa]);
   // placar ao vivo: atualiza sozinho a cada 20 segundos
   useEffect(() => {
     const load = () => supabase.from('ranking_equipes').select('*').order('total', { ascending: false }).then(({ data }) => data && setTeams(data));
@@ -38,13 +46,14 @@ export default function Home() {
     });
   }, [user.id]);
   const ev2 = eventoAberto(cfg, now); const ev3 = ev2 ? null : eventoMaisTarde(cfg, now); const vale = ev2 || ev3 ? pt.presenca_evento : pt.presenca_jump;
+  const tipo = ev2 ? 'evento' : 'jump'; const feito = Boolean(feitos?.includes(tipo) || (feitos?.length && !ev2)); const marca = () => setFeitos((x) => [...(x || []), tipo]);
   const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
   const maxT = Math.max(1, ...teams.map((t) => Number(t.total)));
   const ev = feed.length ? feed[k % feed.length] : null;
   const link = `${window.location.origin}${import.meta.env.BASE_URL}c/${profile.invite_code}`;
 
   const doCheckin = (blob) => {
-    if (previa) { setCk(null); setWon(Number(vale)); setParty(true); return; }
+    if (previa) { setCk(null); marca(); setWon(Number(vale)); setParty(true); return; }
     setCk('loc');
     navigator.geolocation.getCurrentPosition(async (pos) => {
       setCk('send');
@@ -52,7 +61,7 @@ export default function Home() {
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
       const { data, error } = await supabase.rpc('checkin_jump', { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_selfie: up.error ? null : path });
       setCk(null);
-      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else setMsg(data === 'fora_do_horario' && ev3 ? `O check-in abre hoje, às ${hora(ev3.inicio)}.` : MSG[data] || data);
+      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { marca(); setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else { if (data === 'ja_fez_hoje') marca(); setMsg(data === 'fora_do_horario' && ev3 ? `O check-in abre hoje, às ${hora(ev3.inicio)}.` : MSG[data] || data); }
     }, () => { setCk(null); setMsg('Libere a localização pra fazer o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 });
   };
   const doCelula = (blob) => {
@@ -73,6 +82,7 @@ export default function Home() {
     <div className="screen">
       {msg && <div className="toast" onClick={() => setMsg('')}>{msg}</div>}
       {party && <div className="overlay" onClick={() => setParty(false)}><Confetti /><span className="tag">Check-in feito</span><h1 className="h1 pop" style={{ fontSize: 54 }}>UHUL!</h1><span className="pop" style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 24, color: '#F5F04E', animationDelay: '.25s' }}>ISSO É JUMP!</span><img className="pop float" src={T.img} alt="" style={{ height: 280 }} /><div className="pop" style={{ padding: '10px 18px', borderRadius: 20, background: '#F5F04E', color: '#1A0B2E', fontFamily: 'Unbounded', fontWeight: 900, fontSize: 34, animationDelay: '.6s' }}>+{fmt(won)}</div><button className="btn" style={{ marginTop: 16 }}>BORA!</button></div>}
+      {pede && <div className="overlay" role="dialog" aria-modal="true"><h2 className="h2">Selfie e localização</h2><p style={{ fontSize: 16, lineHeight: 1.5, maxWidth: 320 }}>O check-in usa uma selfie e a sua localização na hora, pra confirmar que você está no lugar. Você não autorizou isso no cadastro.</p><button className="btn" onClick={async () => { const { error } = await supabase.rpc('autorizar_checkin', { p_versao: VERSAO }); setPede(false); if (error) setMsg('Quem autoriza é o seu responsável. Fala com a liderança da Jump House.'); else { await refresh(); setCk('cam'); } }}>AUTORIZO</button><button className="btn ghost" onClick={() => setPede(false)}>Agora não</button></div>}
       {ck === 'cam' && <div className="overlay"><h2 className="h2">Selfie do check-in</h2><Camera onShot={(b) => doCheckin(b)} label="FAZER CHECK-IN" /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}
 
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -95,13 +105,16 @@ export default function Home() {
         <img className="float" src="img/pedras.webp" alt="" style={{ position: 'absolute', right: -34, bottom: -14, width: 220 }} />
       </div>
 
+      {!previa && <FaltaInstalar />}
       <LigarAvisos />
       <Link to="/acamp" className="btn purple" style={{ marginTop: 10, height: 50, fontSize: 13 }}>VER MODALIDADES E REGRAS</Link>
 
-      <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => setCk('cam')} disabled={Boolean(ck)}>
+      {feito ? <div role="status" className="row" style={{ marginTop: 12, minHeight: 66, borderRadius: 20, padding: '0 18px', gap: 12, background: '#1F6B2E', border: '2px solid #7BE08A' }}>
+        <span style={{ width: 40, height: 40, borderRadius: 12, background: '#7BE08A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E3A18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l5 5L20 7" /></svg></span>
+        <span><b style={{ fontFamily: 'Unbounded', fontSize: 15 }}>CHECK-IN REALIZADO</b><br /><span style={{ fontSize: 13 }}>Sua presença de hoje já tá contada</span></span></div> : <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => (previa || profile.aut_checkin ? setCk('cam') : setPede(true))} disabled={Boolean(ck) || feitos === null}>
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#5B16A0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F04E" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3.5" /></svg></span>
         <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : ev3 ? `${ev3.nome} · abre hoje, ${hora(ev3.inicio)}` : 'Selfie + localização · Sábado, 19h30'}</span></span><span>+{fmt(vale)}</span>
-      </button>
+      </button>}
 
       {profile.is_cell_leader && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setCk('cel')} disabled={Boolean(ck)}>CÉLULA DA SEMANA REALIZADA · +{fmt(pt.celula)}</button>}
       {ck === 'cel' && <div className="overlay"><h2 className="h2">Selfie em grupo da célula</h2><Camera onShot={(b) => doCelula(b)} label="ENVIAR CÉLULA" /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}
@@ -112,7 +125,7 @@ export default function Home() {
 
       <div className="card stack" style={{ marginTop: 12 }}>
         <div className="row" style={{ justifyContent: 'space-between' }}><span className="h2" style={{ fontSize: 14 }}>Placar das equipes</span><Link to="/ranking" className="tag" style={{ textDecoration: 'none', fontSize: 15 }}>VER TUDO ›</Link></div>
-        {teams.map((t, i) => <div key={t.id} className="row"><b style={{ width: 16, fontFamily: 'Big Shoulders Display', fontSize: 18, color: '#C9B8F0' }}>{i + 1}</b><b style={{ width: 88, fontSize: 14, color: TEAMS[t.id]?.texto }}>{t.name.toUpperCase()}</b><div className="bar" style={{ flex: 1 }}><div style={{ width: `${(Number(t.total) / maxT) * 100}%`, background: TEAMS[t.id]?.texto || t.color }} /></div><b style={{ width: 52, textAlign: 'right', fontFamily: 'Big Shoulders Display', fontSize: 18 }}>{Number(t.total).toLocaleString('pt-BR')}</b></div>)}
+        {teams.map((t, i) => <div key={t.id} className="row"><b style={{ width: 16, fontFamily: 'Big Shoulders Display', fontSize: 18, color: '#C9B8F0' }}>{i + 1}</b><b style={{ width: 88, fontSize: 14, color: TEAMS[t.id]?.texto }}>{t.name.toUpperCase()}</b><div className="bar" style={{ flex: 1 }}><div style={{ width: `${Math.max(0, (Number(t.total) / maxT) * 100)}%`, background: TEAMS[t.id]?.texto || t.color }} /></div><b style={{ width: 52, textAlign: 'right', fontFamily: 'Big Shoulders Display', fontSize: 18 }}>{Number(t.total).toLocaleString('pt-BR')}</b></div>)}
       </div>
 
       <ProximoEvento />

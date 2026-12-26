@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import Camera from '../components/Camera.jsx';
+import { Caixa, Assina, assinou, VERSAO } from '../components/Assinatura.jsx';
 import LinksTermos from '../components/Termos.jsx';
 import Confetti from '../components/Confetti.jsx';
 
@@ -18,7 +19,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function Cadastro() {
   const { user, profile, refresh } = useAuth();
   const [step, setStep] = useState(0);
-  const [f, setF] = useState({ full_name: profile?.full_name || '', whatsapp: '', birth: '', bairro: '', celula: '', lider: '', disc: '', nl: null, full: null, wantLeader: null, inCell: null, leadsCell: null, cellBairro: '', cellSince: '', cellDay: '', respNome: '', respZap: '', terms: false });
+  const [f, setF] = useState({ full_name: profile?.full_name || '', whatsapp: '', birth: '', bairro: '', celula: '', lider: '', disc: '', nl: null, full: null, wantLeader: null, inCell: null, leadsCell: null, cellBairro: '', cellSince: '', cellDay: '', respNome: '', respZap: '', terms: false, autRel: false, autCk: false, ass: '' });
   const [inv, setInv] = useState(null); const [code, setCode] = useState(localStorage.getItem('jh_convite') || ''); const [inviter, setInviter] = useState(null);
   const [team, setTeam] = useState(null); const [counts, setCounts] = useState({}); const [selfie, setSelfie] = useState(null); const [saving, setSaving] = useState(false); const [err, setErr] = useState('');
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v?.target ? v.target.value : v }));
@@ -32,35 +33,44 @@ export default function Cadastro() {
   useEffect(() => { supabase.from('profiles_public').select('team_id').then(({ data }) => { const c = {}; (data || []).forEach((p) => { if (p.team_id) c[p.team_id] = (c[p.team_id] || 0) + 1; }); setCounts(c); }); }, []);
 
   const isMinor = useMemo(() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return (Date.now() - d) / 31557600000 < 18; }, [f.birth]);
+  const menor12 = useMemo(() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const n = new Date(); return new Date(+m[3] + 12, +m[2] - 1, +m[1]) > n; }, [f.birth]);
   const adm = localStorage.getItem('jh_adm') === '1';
   const vip = !adm && localStorage.getItem('jh_vip') === 'helcio';
   const lid = !adm && !vip && localStorage.getItem('jh_vip') === 'lider';
   const conv = !adm && !vip && !lid && inv === true && inviter;
   const finalTeam = conv ? inviter.team_id : team;
-  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : vip ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'boss', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : lid ? ['nome', 'whats', 'nasc', 'bairro', 'foto', 'equipe', 'bemlider', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']) : ['nome', 'whats', 'convite', 'nasc', 'bairro', 'foto', 'equipe', 'celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : [], ['termos']);
+  const ok = profile?.aut_status === 'ok'; const rel = profile?.aut_religioso;
+  const fe = rel ? ['celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : []) : [];
+  const resto = ['whats'].concat(!vip && !lid ? ['convite'] : [], ['bairro', 'foto', 'equipe'], vip ? ['boss'] : lid ? ['bemlider'] : [], fe);
+  // Primeiro a assinatura. O resto dos dados só é pedido depois que ela vale (e, se for menor, depois do responsável).
+  const steps = adm ? ['nome', 'whats', 'foto', 'termos'] : ok ? resto : ['nome', 'nasc', 'termos'];
   const cur = steps[Math.min(step, steps.length - 1)];
   const canNext = {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
-    nasc: /^\d{2}\/\d{2}\/\d{4}$/.test(f.birth), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
+    nasc: (() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && +m[2] < 13 && +m[3] > 1920 && d < new Date(); })(), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
     boss: true, bemlider: true, celula: f.inCell === false || (f.inCell === true && f.disc.trim().length > 1), caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.leadsCell === false || (f.leadsCell === true && f.cellBairro && f.cellSince && f.cellDay),
-    termos: f.terms && (adm || !isMinor || (f.respNome.trim().length > 2 && f.respZap.replace(/\D/g, '').length >= 10))
+    termos: f.terms && assinou(f.ass, f.full_name) && !(menor12 && !adm) && (adm || !isMinor || (f.respNome.trim().length > 2 && f.respZap.replace(/\D/g, '').length >= 10))
   }[cur];
 
   const save = async () => {
     setSaving(true); setErr('');
     try {
+      if (!adm && !ok) {
+        const [d, m, y] = f.birth.split('/');
+        const { error } = await supabase.rpc('assinar_termos', { p_nome: f.full_name.trim(), p_nasc: `${y}-${m}-${d}`, p_religioso: f.autRel, p_checkin: f.autCk, p_versao: VERSAO, p_resp: isMinor ? `${f.respNome.trim()} · ${f.respZap.trim()}` : null });
+        if (error) throw error; await refresh(); setStep(0); setSaving(false); window.scrollTo(0, 0); return;
+      }
       let selfie_path = null;
       if (selfie) { const p = `${user.id}/perfil-${Date.now()}.jpg`; const up = await supabase.storage.from('selfies').upload(p, selfie.blob, { contentType: 'image/jpeg' }); if (!up.error) selfie_path = p; }
       if (adm) {
         const { error } = await supabase.from('profiles').update({ full_name: f.full_name.trim(), whatsapp: f.whatsapp, wants_admin: true, selfie_path, onboarding_done: true }).eq('id', user.id);
-        if (error) throw error; await refresh(); return;
+        if (error) throw error; const s = await supabase.rpc('assinar_sigilo', { p_nome: f.full_name.trim(), p_versao: VERSAO }); if (s.error) throw s.error; await refresh(); return;
       }
-      const [d, m, y] = f.birth.split('/');
       const { error } = await supabase.from('profiles').update({
-        full_name: f.full_name.trim(), whatsapp: f.whatsapp, birth_date: `${y}-${m}-${d}`, bairro: f.bairro.trim(), team_id: finalTeam,
+        whatsapp: f.whatsapp, bairro: f.bairro.trim(), team_id: finalTeam,
         invited_by: conv ? inviter.id : null, vip: vip ? 'pastor' : lid ? 'lider' : null, celula: null, in_cell: f.inCell, lider_celula_nome: f.inCell ? f.disc.trim() : null, discipulador: f.inCell ? f.disc.trim() : null, leads_cell: f.wantLeader ? f.leadsCell : null,
         did_new_life: f.nl, did_full: f.full, wants_cell_leader: f.wantLeader, cell_bairro: f.wantLeader && f.leadsCell ? f.cellBairro : null, cell_since: f.wantLeader && f.leadsCell ? f.cellSince : null, cell_day: f.wantLeader && f.leadsCell ? f.cellDay : null,
-        guardian: isMinor ? `${f.respNome.trim()} · ${f.respZap.trim()}` : null, selfie_path
+        selfie_path
       }).eq('id', user.id);
       if (error) throw error;
       localStorage.removeItem('jh_convite'); localStorage.removeItem('jh_vip');
@@ -138,15 +148,23 @@ export default function Cadastro() {
             <img className="pop" src={T.title} alt={T.name} style={{ position: 'absolute', bottom: 0, width: 230, animationDelay: '.6s' }} />
           </div>
           <p className="card" style={{ margin: 0, padding: '12px 18px', borderRadius: 20 }}>Você influencia essa geração, e por isso está vendo tudo antes de todo mundo. Hoje você sente <b style={{ color: '#F5F04E' }}>o que cada jovem vai viver</b>.</p></div>}
-        {cur === 'termos' && <><span className="tag kick">Quase lá</span><h1 className="h1" style={{ fontSize: 26 }}>Último passo</h1>
-          <label className="card row" style={{ alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 }}><input type="checkbox" checked={f.terms} onChange={(e) => set('terms')(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#F5F04E', flexShrink: 0 }} /> {adm ? 'Entendo que este é o acesso da administração da Jump House e que ele só é liberado depois que outro admin aprovar.' : 'Li e aceito os Termos de uso e a Política de privacidade e autorizo o uso da minha foto e dos meus dados pela Jump House.'}</label>
-          {!adm && <p style={{ margin: 0, fontSize: 15 }}>Toque pra ler: <LinksTermos meio=" · " /></p>}
-          {!adm && isMinor && <div className="card stack"><b>Seu responsável</b><span className="muted">Como você tem menos de 18 anos, a gente precisa do contato do seu pai, da sua mãe ou de quem cuida de você.</span>
+        {cur === 'termos' && adm && <><span className="tag kick">Termo de sigilo</span><h1 className="h1" style={{ fontSize: 26 }}>Você vai ver dados dos jovens</h1>
+          <div className="card"><ul style={{ margin: 0, paddingLeft: 18, fontSize: 15, lineHeight: 1.6 }}>{['Uso os dados só nas atividades da Jump House', 'Não envio prints, fotos, telefones nem planilhas pra quem não tem autorização', 'Não empresto meu acesso nem passo meu código', 'Não procuro menores em particular pra assuntos fora da minha função', 'Aviso no mesmo dia se eu perder o celular ou notar um acesso estranho'].map((x) => <li key={x}>{x}</li>)}</ul></div>
+          <Caixa v={f.terms} set={set('terms')} t="Li e me comprometo" obrig>Meu acesso só é liberado depois que um administrador geral aprovar.</Caixa>
+          {Assina({ v: f.ass, set: set('ass'), nome: f.full_name.trim() })}</>}
+        {cur === 'termos' && !adm && <><span className="tag kick">Termos e privacidade</span><h1 className="h1" style={{ fontSize: 26 }}>Antes de continuar, lê e assina</h1>
+          {menor12 ? <p className="card" style={{ fontSize: 16, lineHeight: 1.6 }}>O app é pra quem tem 12 anos ou mais. Fala com a liderança da Jump House: você continua muito bem-vindo nos encontros!</p> : <>
+          <p style={{ margin: 0, fontSize: 16 }}>Toque pra ler: <LinksTermos meio=" · " /></p>
+          <Caixa v={f.terms} set={set('terms')} t="Li e aceito os Termos e a Política" obrig>Inclui a minha foto de cadastro, que só a administração vê.</Caixa>
+          <Caixa v={f.autRel} set={set('autRel')} t="Autorizo os dados da minha caminhada na igreja">Célula, líder, New Life e Full. A lei trata como dado religioso, então você escolhe.</Caixa>
+          <Caixa v={f.autCk} set={set('autCk')} t="Autorizo a selfie e a localização no check-in">Só na hora de marcar presença. Sem isso, o check-in não funciona.</Caixa>
+          {isMinor && <div className="card stack"><b>Seu responsável</b><span className="muted">Você tem menos de 18 anos, então seu pai, sua mãe ou seu responsável também precisa assinar. Vamos te dar um link pra mandar no WhatsApp.</span>
             <label className="lbl" htmlFor="rn">Nome do responsável</label><input id="rn" className="field" autoComplete="off" value={f.respNome} onChange={set('respNome')} placeholder="Nome e sobrenome" />
             <label className="lbl" htmlFor="rz">WhatsApp do responsável</label><input id="rz" className="field" type="tel" inputMode="tel" autoComplete="off" value={f.respZap} onChange={set('respZap')} placeholder="(92) 9 0000-0000" /></div>}
-          {err && <p className="muted" style={{ color: '#ffb0b0' }}>{err}</p>}</>}
+          {Assina({ v: f.ass, set: set('ass'), nome: f.full_name.trim() })}</>}</>}
+          {err && <p role="alert" style={{ color: '#ffb0b0' }}>{err}</p>}
       </div>
-      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? (adm ? 'PEDIR ACESSO' : 'FINALIZAR CADASTRO') : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : cur === 'boss' ? 'BORA, PASTOR!' : cur === 'bemlider' ? 'TÔ DENTRO!' : 'CONTINUAR'}</button>
+      <button className="btn" style={{ marginTop: 20 }} disabled={!canNext || saving} onClick={next}>{saving ? 'SALVANDO...' : cur === 'termos' ? (adm ? 'ASSINAR E PEDIR ACESSO' : 'ASSINAR E CONTINUAR') : step === steps.length - 1 && cur !== 'equipe' && cur !== 'boss' && cur !== 'bemlider' ? 'FINALIZAR CADASTRO' : cur === 'equipe' && conv ? `BORA, ${T.name.toUpperCase()}!` : cur === 'boss' ? 'BORA, PASTOR!' : cur === 'bemlider' ? 'TÔ DENTRO!' : 'CONTINUAR'}</button>
     </div>
   );
 }

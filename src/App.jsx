@@ -18,6 +18,8 @@ import Acamp from './pages/Acamp.jsx';
 import Codigo from './pages/Codigo.jsx';
 import Eventos from './pages/Eventos.jsx';
 import Pontos from './pages/Pontos.jsx';
+import Autorizar, { EsperandoResponsavel } from './pages/Autorizar.jsx';
+import PedirAvisos from './components/PedirAvisos.jsx';
 import Admin from './pages/Admin.jsx';
 
 function Convite() {
@@ -58,27 +60,29 @@ function BarraPrevia() {
   return <><style>{':root{--demo:46px}'}</style><div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 44, paddingTop: 'env(safe-area-inset-top)', background: '#F5F04E', color: '#1A0B2E' }}><div style={{ maxWidth: 480, margin: '0 auto', height: 44, padding: '0 12px', display: 'flex', alignItems: 'center', gap: 8 }}><select aria-label="Equipe da prévia" value={previa} onChange={(e) => setPrevia(e.target.value)} style={{ flex: 1, minWidth: 0, height: 32, border: 0, background: 'transparent', fontWeight: 800, fontSize: 16, color: '#1A0B2E' }}>{Object.values(TEAMS).map((t) => <option key={t.id} value={t.id}>Vendo como jovem: {t.name}</option>)}</select><button onClick={() => { setPrevia(null); nav('/'); }} style={{ height: 32, padding: '0 14px', borderRadius: 999, border: 0, background: '#1A0B2E', color: '#F5F04E', fontWeight: 800, fontSize: 13 }}>Voltar ao painel</button></div></div></>;
 }
 function Gate() {
-  const { session, profile, previa } = useAuth();
+  const { session, profile, previa, refresh, signOut } = useAuth();
   const loc = useLocation(); const [, pulou] = useState(0);
   if (session === undefined) return <div className="screen plain" />;
   if (!session) return deveInstalar() && localStorage.getItem('jh_vip') !== 'helcio' ? <Instalar onPular={() => pulou(1)} /> : <Entrada />;
   if (!profile) return <div className="screen plain" />;
-  const staff = ['admin', 'observador'].includes(profile.role) && profile.wants_admin && !profile.team_id;
+  const staff = ['admin', 'observador'].includes(profile.role) && !profile.team_id;
   if (profile.wants_admin && !['admin', 'observador'].includes(profile.role)) return <Aguardando />;
   if (staff) return (
-    <Routes>
+    <><PedirAvisos /><Routes>
       <Route path="/" element={<Admin />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/jump" element={<Sobre />} />
       <Route path="/eventos" element={<Eventos />} />
       <Route path="/acamp" element={<Acamp />} />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </Routes></>
   );
+  if (!previa && profile.aut_status === 'pendente') return <EsperandoResponsavel profile={profile} refresh={refresh} signOut={signOut} />;
+  if (!previa && profile.aut_status !== 'ok') return <Cadastro />;
   if (!profile.team_id || !profile.whatsapp || !profile.full_name) return <Cadastro />;
   if (!profile.onboarding_done && loc.pathname !== '/admin') return <Onboarding />;
   return (
-    <>{previa && <BarraPrevia />}<Routes>
+    <>{previa ? <BarraPrevia /> : <PedirAvisos />}<Routes>
       <Route path="/" element={<Home />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/premios" element={<Premios />} />
@@ -100,6 +104,7 @@ export default function App() {
       {DEMO && <div style={{ position: 'fixed', top: 'env(safe-area-inset-top)', left: 0, right: 0, zIndex: 100, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '.1em', padding: '3px 0', background: '#F5F04E', color: '#1A0B2E' }}>MODO DEMONSTRAÇÃO · DADOS DE EXEMPLO</div>}
       <Routes>
         <Route path="/c/:code" element={<Convite />} />
+        <Route path="/autorizar/:token" element={<Autorizar />} />
         <Route path="/adm" element={<EntradaAdm />} />
         <Route path="/codigo" element={<Codigo />} />
         <Route path="/lideres" element={<EntradaLider />} />

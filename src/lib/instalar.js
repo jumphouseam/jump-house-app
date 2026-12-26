@@ -18,6 +18,13 @@ export function prepararIOS() {
   document.querySelector('link[rel=manifest]')?.remove();
   window.history.replaceState(window.history.state, '', import.meta.env.BASE_URL + q);
 }
+// Quem abriu por dentro do Instagram etc.: manda pro navegador de verdade, levando o convite junto.
+export const abrirFora = () => {
+  const c = localStorage.getItem('jh_convite'); const q = localStorage.getItem('jh_vip') === 'lider' ? '?lider=1' : c ? '?c=' + c : '';
+  const u = window.location.host + import.meta.env.BASE_URL + q;
+  window.location.href = IOS ? 'x-safari-https://' + u : `intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;
+};
+export const faltaInstalar = () => (IOS || ANDROID) && !instalado();
 const PULOU = 'jh_pulou_instalar';
 export const pular = () => { try { sessionStorage.setItem(PULOU, '1'); } catch (e) {} };
 export const deveInstalar = () => (IOS || ANDROID) && !instalado() && sessionStorage.getItem(PULOU) !== '1' && localStorage.getItem('jh_adm') !== '1';

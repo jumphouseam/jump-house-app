@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import Extrato from '../components/Extrato.jsx';
+import Extras from '../components/Extras.jsx';
+import { EXTRAS, PENAS } from '../lib/extras.js';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import { useEventos, quando } from '../lib/eventos.js';
 import { MODALIDADES } from '../lib/acamp.js';
@@ -66,7 +68,7 @@ function Devos() {
     <button className="btn" disabled={!d.dev_date || !d.title} onClick={save}>SALVAR DEVOCIONAL</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
-const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_evento', 'Encontro especial'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração']];
+const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_evento', 'Encontro especial'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração'], ...EXTRAS.map(([k, , n]) => [k, 'Extra: ' + n]), ...PENAS.map(([k, , n]) => [k, 'Penalidade: ' + n])];
 function Valores() {
   const { s, reload } = useConfig(); const [v, setV] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { if (s && !v) setV({ ...PADRAO, ...(s.pontos || {}) }); }, [s, v]);
@@ -141,19 +143,20 @@ function Adms() {
     supabase.from('profiles').select('id,full_name,role,team_id').in('role', ['admin', 'observador']).then(({ data }) => setTeam(data || []));
   };
   useEffect(() => { load(); }, []);
-  const setRole = async (id, role) => { await supabase.from('profiles').update({ role }).eq('id', id); load(); };
+  const { profile: eu } = useAuth(); const gerais = team.filter((p) => p.role === 'admin').length; const cheio = gerais >= 3; const [conf, setConf] = useState(null);
+  const setRole = async (id, role) => { if (role === 'admin' && conf !== id) { setConf(id); return; } setConf(null); const { error } = await supabase.from('profiles').update({ role }).eq('id', id); setMsg(error ? (/limite_admins/.test(error.message || '') ? 'Já tem 3 administradores gerais.' : 'Não deu pra mudar.') : 'Acesso atualizado.'); load(); };
   const no = async (id) => { await supabase.from('profiles').update({ wants_admin: false }).eq('id', id); load(); };
   const [msg, setMsg] = useState('');
   const teste = async (vip) => { setMsg('Enviando...'); const { data, error } = await supabase.functions.invoke(vip === 'lider' ? 'boas-vindas-lider' : 'boas-vindas', { body: { teste: true } }); setMsg(error || data?.error ? 'Não deu pra enviar agora.' : 'Enviado! Confere seu e-mail.'); };
   return <div className="stack">
     <Experiencia />
-    <div className="card stack"><b>Dois níveis de acesso</b><span className="muted"><b style={{ color: '#F5F04E' }}>Admin total</b>: aprova líderes e células, lança provas, escreve devocionais, muda o local e libera admins.<br /><b style={{ color: '#F5F04E' }}>Visualizador</b>: entra no painel e vê tudo, mas não aprova nem altera nada.</span></div>
+    <div className="card stack"><b>Três níveis de acesso</b><span className="muted"><b style={{ color: '#F5F04E' }}>Administrador geral ({gerais} de 3)</b>: lança e muda pontos, aprova células e líderes e libera acessos.<br /><b style={{ color: '#F5F04E' }}>Administrador</b>: entra no painel e vê tudo, mas não mexe em pontos nem altera nada.<br /><b style={{ color: '#F5F04E' }}>Jovem</b>: participa de uma equipe e pontua. Quem é da administração não entra em equipe.</span></div>
     <p className="muted">Link de acesso da administração: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}adm</b></p>
     <b style={{ marginTop: 6 }}>Pedidos esperando</b>
     {!list.length && <p className="muted">Nenhum pedido de admin esperando.</p>}
-    {list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => setRole(p.id, 'admin')}>LIBERAR ADMIN TOTAL</button><button className="btn ghost" onClick={() => setRole(p.id, 'observador')}>Liberar só pra visualizar</button><button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div>)}
+    {list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => setRole(p.id, 'observador')}>LIBERAR COMO ADMINISTRADOR</button>{!cheio && <button className="btn ghost" onClick={() => setRole(p.id, 'admin')}>{conf === p.id ? 'Toque de novo: vai poder mexer nos pontos' : 'Liberar como administrador geral'}</button>}<button className="btn ghost" onClick={() => no(p.id)}>Recusar</button></div>)}
     <b style={{ marginTop: 6 }}>Equipe da administração</b>
-    {team.map((p) => <div key={p.id} className="card row" style={{ justifyContent: 'space-between', gap: 8 }}><div><b>{p.full_name || 'Sem nome'}</b><div className="muted" style={{ fontSize: 13 }}>{p.role === 'admin' ? 'Admin total' : 'Visualizador'}</div></div><button className="chip" onClick={() => setRole(p.id, p.role === 'admin' ? 'observador' : 'admin')}>{p.role === 'admin' ? 'Tornar visualizador' : 'Tornar admin total'}</button></div>)}
+    {team.map((p) => <div key={p.id} className="card row" style={{ justifyContent: 'space-between', gap: 8 }}><div><b>{p.full_name || 'Sem nome'}</b><div className="muted" style={{ fontSize: 13 }}>{p.role === 'admin' ? 'Administrador geral · mexe nos pontos' : 'Administrador · só visualiza'}</div></div>{p.id === eu.id ? <span className="muted">Você</span> : p.role === 'admin' ? <button className="chip" onClick={() => setRole(p.id, 'observador')}>Tirar dos pontos</button> : !cheio && <button className="chip" onClick={() => setRole(p.id, 'admin')}>{conf === p.id ? 'Confirmar' : 'Deixar pontuar'}</button>}</div>)}
     <p className="muted">Link especial dos líderes: <b style={{ color: '#F5F04E' }}>{window.location.origin}{import.meta.env.BASE_URL}lideres</b></p><button className="btn ghost" onClick={() => teste('lider')}>Testar e-mail dos líderes</button><button className="btn ghost" onClick={() => teste()}>Testar e-mail dos jovens</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
@@ -181,7 +184,7 @@ function Eventos() {
   return <div className="stack"><p className="muted" style={{ margin: 0 }}>Aparecem na aba Eventos pra todo mundo, do mais perto pro mais longe. Depois da data, somem sozinhos.</p><button className="btn" onClick={() => abre(null)}>NOVO EVENTO</button>{msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
     {(list || []).map((e) => <div key={e.id} className="card stack" style={{ gap: 8 }}><b>{e.titulo}</b><span className="muted">{quando(e)}</span><div className="row"><button className="chip" onClick={() => abre(e)}>Editar</button><button className="chip" onClick={() => apaga(e.id)}>{del === e.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div></div>)}{list?.length === 0 && <p className="muted">Nenhum evento marcado.</p>}</div>;
 }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms]];
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms]];
 export default function Admin() {
   const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config');
   const staff = !profile.team_id;
