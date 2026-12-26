@@ -8,3 +8,7 @@ export default function FotoPerfil({ foto, nome, t = 56 }) {
 }
 // Diminui a foto no próprio celular antes de enviar
 export const encolher = (arq, lado = 900) => new Promise((ok, erro) => { const i = new Image(); i.onload = () => { const k = Math.min(1, lado / Math.min(i.width, i.height)), l = Math.min(i.width, i.height), c = document.createElement('canvas'); c.width = c.height = Math.round(l * k); c.getContext('2d').drawImage(i, (i.width - l) / 2, (i.height - l) / 3, l, l, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); c.toBlob((b) => (b ? ok(b) : erro(new Error('foto'))), 'image/jpeg', 0.86); }; i.onerror = () => erro(new Error('foto')); i.src = URL.createObjectURL(arq); });
+export async function enviarFoto(uid, arquivo) {
+  const c = `${uid}/foto-${Date.now()}.jpg`; const up = await supabase.storage.from('perfil').upload(c, await encolher(arquivo), { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+  const { error } = await supabase.rpc('minha_foto', { p_caminho: c }); if (error) throw error;
+}

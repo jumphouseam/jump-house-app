@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
-import MiniAvatar from '../components/MiniAvatar.jsx';
+import MeuEspaco from '../components/MeuEspaco.jsx';
 import { useAuth } from '../lib/auth.jsx';
-import { ADM, TEAMS } from '../lib/data.js';
+import { TEAMS } from '../lib/data.js';
 import Extrato from '../components/Extrato.jsx';
 import Squads, { MinhaEscala } from '../components/Squads.jsx';
 import Medalhas from '../components/Medalhas.jsx';
@@ -187,13 +187,6 @@ function Links({ geral }) {
     {['rene', 'helcio', 'larissa'].map((q) => cv.find((c) => c.quem === q)).filter(Boolean).map((c) => { const passou = new Date(c.vence_em) < new Date(); return <L key={c.quem} k={c.quem} t={DONO[c.quem]} d={c.usado_em ? 'Já entrou. ✓' : passou ? 'Venceu. Gera um novo.' : 'Só pra essa pessoa. Vale uma vez e já libera o acesso, então manda só pra ela.'} u={!c.usado_em && !passou && `${base}?v=${c.codigo}`}><button className="chip" onClick={() => novo(c.quem)}>{conf === c.quem ? 'Toque de novo: o antigo para de valer' : 'Gerar outro'}</button><button className="chip" onClick={() => email(c.quem)}>{mail === c.quem ? 'Enviado pro teu e-mail' : 'Ver o e-mail dele'.replace('dele', c.quem === 'larissa' ? 'dela' : 'dele')}</button></L>; })}
   </div>;
 }
-// Cada administrador com o avatar. Toca e abre o perfil.
-function Galeria({ eu }) {
-  const [l, setL] = useState(null); useEffect(() => { supabase.rpc('quem_faz').then(({ data }) => setL(data?.adm || [])); }, []);
-  if (!l?.length) return null; const lista = [...l].sort((a, b) => (b.id === eu) - (a.id === eu));
-  return <div className="stack"><h2 className="h2" style={{ fontSize: 20 }}>Perfis e avatares</h2><div className="grid2">{lista.map((p) => <Link key={p.id} to={`/perfil/${p.id}`} className="card" style={{ textDecoration: 'none', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 6, padding: 14, borderColor: p.id === eu ? '#F5F04E' : undefined }}><MiniAvatar avatar={p.avatar} T={ADM} nome={p.nome} t={104} /><b style={{ fontSize: 16, lineHeight: 1.25 }}>{p.nome}</b><span style={{ fontSize: 14, color: '#F5F04E' }}>{p.id === eu ? 'Você' : p.cargo || 'Administração'}</span></Link>)}</div>
-    <div className="row"><Link to="/perfil" className="btn ghost" style={{ flex: 1, textDecoration: 'none' }}>MEU PERFIL</Link><Link to="/avatar" className="btn" style={{ flex: 1, textDecoration: 'none' }}>MEU AVATAR</Link></div></div>;
-}
 function Adms() {
   const [list, setList] = useState([]); const [team, setTeam] = useState([]);
   const load = () => {
@@ -207,7 +200,6 @@ function Adms() {
   const [msg, setMsg] = useState('');
   const teste = async (vip) => { setMsg('Enviando...'); const { data, error } = await supabase.functions.invoke(vip === 'lider' ? 'boas-vindas-lider' : 'boas-vindas', { body: { teste: true } }); setMsg(error || data?.error ? 'Não deu pra enviar agora.' : 'Enviado! Confere seu e-mail.'); };
   return <div className="stack">
-    <Galeria eu={eu?.id} />
     <Experiencia />
     <div className="card stack"><b>Três níveis de acesso</b><span className="muted"><b style={{ color: '#F5F04E' }}>Administrador geral ({gerais} de 3)</b>: lança e muda pontos, aprova células e líderes e libera acessos.<br /><b style={{ color: '#F5F04E' }}>Administrador</b>: entra no painel e vê tudo, mas não mexe em pontos nem altera nada.<br /><b style={{ color: '#F5F04E' }}>Jovem</b>: participa de uma equipe e pontua. Quem é da administração não entra em equipe.</span></div>
     <Links geral={eu?.role === 'admin'} />
@@ -261,10 +253,8 @@ export default function Admin() {
   const ro = profile.role === 'observador';
   if (!['admin', 'observador'].includes(profile.role)) return <div className="screen plain"><p className="muted">Área só pra admins.</p><Link to="/">Voltar</Link></div>;
   const C = TABS.find((x) => x[0] === t)[2];
-  return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/eventos" className="chip" style={{ textDecoration: 'none' }}>Eventos</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><Link to="/perfil" className="chip on" style={{ textDecoration: 'none' }}>Meu perfil</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
-    {staff && <p className="muted" style={{ marginTop: 6 }}>Olá, {profile.full_name?.split(' ')[0]}! Painel da administração da Jump House.</p>}
+  return <div className="screen plain">{staff && <MeuEspaco />}<div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/eventos" className="chip" style={{ textDecoration: 'none' }}>Eventos</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><Link to="/perfil" className="chip on" style={{ textDecoration: 'none' }}>Meu perfil</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
     {sac.sou && t !== 'sac' && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setT('sac')}>{sac.n ? `SAC: ${sac.n} ESPERANDO RESPOSTA` : 'ABRIR O SAC'}</button>}
-    {staff && !Object.keys(profile.avatar || {}).some((k) => k !== 'unlocked') && <Link to="/avatar" className="card row" style={{ marginTop: 10, textDecoration: 'none', color: '#fff', borderColor: '#F5F04E' }}><span style={{ flex: 1 }}><b style={{ fontSize: 16 }}>Cria o seu avatar</b><br /><span style={{ fontSize: 14 }}>Ele aparece no seu perfil e na lista da administração.</span></span><b className="tag">CRIAR ›</b></Link>}
     {staff && <DevosAcabando abrir={() => setT('devos')} />}
     {staff && <MinhaEscala uid={profile.id} />}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}

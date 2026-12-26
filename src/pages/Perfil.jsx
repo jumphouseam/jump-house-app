@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, ADM } from '../lib/data.js';
 import { fmt } from '../lib/pontos.js';
 import Medalha, { iconeDoSquad } from '../components/Medalha.jsx';
-import FotoPerfil, { encolher } from '../components/FotoPerfil.jsx';
+import FotoPerfil, { enviarFoto } from '../components/FotoPerfil.jsx';
 import MeusSquads from '../components/MeusSquads.jsx';
 import Extrato from '../components/Extrato.jsx';
 import Nav from '../components/Nav.jsx';
@@ -17,7 +17,7 @@ export default function Perfil() {
   const [p, setP] = useState(undefined); const [m, setM] = useState(null); const [pts, setPts] = useState(false); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false); const arq = useRef(null);
   const load = () => supabase.rpc('ver_perfil', { p_id: alvo }).then(({ data, error }) => setP(error ? null : data));
   useEffect(() => { setP(undefined); setM(null); setPts(false); window.scrollTo(0, 0); load(); }, [alvo]);
-  const troca = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setBusy(true); setMsg(''); try { const b = await encolher(f); const c = `${user.id}/foto-${Date.now()}.jpg`; const up = await supabase.storage.from('perfil').upload(c, b, { contentType: 'image/jpeg' }); if (up.error) throw up.error; const { error } = await supabase.rpc('minha_foto', { p_caminho: c }); if (error) throw error; load(); } catch (x) { setMsg('Não deu pra trocar a foto. Tenta com outra.'); } setBusy(false); };
+  const troca = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setBusy(true); setMsg(''); try { await enviarFoto(user.id, f); load(); } catch (x) { setMsg('Não deu pra trocar a foto. Tenta com outra.'); } setBusy(false); };
   if (p === undefined) return <div className="screen"><p className="muted">Carregando...</p><Nav /></div>;
   if (!p) return <div className="screen stack"><p>Não achamos esse perfil.</p><button className="btn ghost" onClick={() => nav(-1)}>Voltar</button><Nav /></div>;
   const T = TEAMS[p.equipe] || ADM; const lid = p.squads.filter((s) => s.lider);
