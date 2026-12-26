@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
-import { TEAMS, ADM } from '../lib/data.js';
+import { TEAMS, ADM, TEM_MEDALHAS } from '../lib/data.js';
 import { fmt } from '../lib/pontos.js';
 import Medalha, { iconeDoSquad } from '../components/Medalha.jsx';
 import FotoPerfil, { enviarFoto } from '../components/FotoPerfil.jsx';
@@ -35,14 +35,14 @@ export default function Perfil() {
       </div>
     </div>
     {eu && p.adm && <><input ref={arq} type="file" accept="image/*" hidden onChange={troca} /><button className="btn ghost" style={{ marginTop: 10 }} disabled={busy} onClick={() => arq.current.click()}>{busy ? 'ENVIANDO...' : p.foto ? 'Trocar foto' : 'Colocar minha foto'}</button><p className="muted" style={{ margin: '6px 4px 0', fontSize: 14 }}>Essa foto aparece pra todo mundo que usa o app.</p></>}{msg && <p role="status">{msg}</p>}
-    <div style={{ marginTop: 12, display: 'grid', gap: 8, gridTemplateColumns: `repeat(${p.adm ? 2 : 3},minmax(0,1fr))` }}>{[...(p.adm ? [] : [[fmt(p.pontos), 'Pontos']]), [mural.length, mural.length === 1 ? 'Medalha' : 'Medalhas'], [p.squads.length, p.squads.length === 1 ? 'Squad' : 'Squads']].map(([v, l]) => <div key={l} className="card" style={{ textAlign: 'center', padding: '12px 4px' }}><div style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 24, color: '#F5F04E' }}>{v}</div><div style={{ fontSize: 14 }}>{l}</div></div>)}</div>
+    <div style={{ marginTop: 12, display: 'grid', gap: 8, gridTemplateColumns: `repeat(${(p.adm ? 1 : 2) + (TEM_MEDALHAS ? 1 : 0)},minmax(0,1fr))` }}>{[...(p.adm ? [] : [[fmt(p.pontos), 'Pontos']]), ...(TEM_MEDALHAS ? [[mural.length, mural.length === 1 ? 'Medalha' : 'Medalhas']] : []), [p.squads.length, p.squads.length === 1 ? 'Squad' : 'Squads']].map(([v, l]) => <div key={l} className="card" style={{ textAlign: 'center', padding: '12px 4px' }}><div style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 24, color: '#F5F04E' }}>{v}</div><div style={{ fontSize: 14 }}>{l}</div></div>)}</div>
     {!p.adm && <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => setPts(true)}>Ver de onde vêm os pontos</button>}
-    <h2 className="h2" style={{ marginTop: 24 }}>Mural de medalhas</h2>
+    {TEM_MEDALHAS && <><h2 className="h2" style={{ marginTop: 24 }}>Mural de medalhas</h2>
     {mural.length ? <div className="card" style={{ marginTop: 10, padding: '18px 8px', background: 'linear-gradient(180deg,rgba(90,30,160,.55),rgba(26,11,46,.9))' }}><div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '18px 6px' }}>{mural.map((x) => <button key={x.id} aria-pressed={m === x.id} onClick={() => setM(m === x.id ? null : x.id)} style={{ background: 'none', border: 0, padding: 0, color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}><Medalha icone={x.icone} cor={x.cor} lider={x.lider} t={76} /><span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25 }}>{x.nome}</span></button>)}</div>
       {sel && <div className="fade" role="status" style={{ margin: '16px 8px 0', padding: 14, borderRadius: 16, background: 'rgba(10,6,20,.6)' }}><b style={{ fontSize: 16 }}>{sel.nome}</b>{sel.descricao && <p style={{ margin: '4px 0 0', fontSize: 15, lineHeight: 1.5 }}>{sel.descricao}</p>}{sel.em && <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Recebida em {dia(sel.em)}{sel.por ? `, de ${sel.por}` : ''}</p>}</div>}</div>
-      : <p className="muted" style={{ marginTop: 8 }}>{eu ? 'Suas medalhas vão aparecer aqui. Serve num squad, passa pelo treinamento e conquista a primeira!' : 'Ainda não tem medalhas.'}</p>}
+      : <p className="muted" style={{ marginTop: 8 }}>{eu ? 'Suas medalhas vão aparecer aqui. Serve num squad, passa pelo treinamento e conquista a primeira!' : 'Ainda não tem medalhas.'}</p>}</>}
     {p.squads.length > 0 && <><h2 className="h2" style={{ marginTop: 24 }}>Onde serve</h2><div className="stack" style={{ marginTop: 10, gap: 8 }}>{p.squads.map((s) => <div key={s.id} className="card row" style={{ padding: '12px 14px', borderColor: s.lider ? '#F5F04E' : undefined }}><span style={{ fontSize: 26 }} aria-hidden="true">{s.icone}</span><b style={{ flex: 1, fontSize: 16 }}>{s.nome}</b><span style={{ fontWeight: 800, fontSize: 14, color: s.lider ? '#F5F04E' : '#D9CCF5' }}>{s.lider ? 'Líder' : 'Faz parte'}</span></div>)}</div></>}
-    {p.escondido && <p className="muted" style={{ marginTop: 12, fontSize: 14 }}>🔒 {eu ? 'Só você e a administração veem suas medalhas e squads, porque no cadastro você não autorizou mostrar informações da sua caminhada na igreja.' : 'As medalhas e os squads dessa pessoa só aparecem pra ela e pra administração. Ela não autorizou mostrar no cadastro.'}</p>}
+    {p.escondido && <p className="muted" style={{ marginTop: 12, fontSize: 14 }}>🔒 {eu ? `Só você e a administração veem ${TEM_MEDALHAS ? 'suas medalhas e squads' : 'seus squads'}, porque no cadastro você não autorizou mostrar informações da sua caminhada na igreja.` : `${TEM_MEDALHAS ? 'As medalhas e os' : 'Os'} squads dessa pessoa só aparecem pra ela e pra administração. Ela não autorizou mostrar no cadastro.`}</p>}
     {eu && <MeusSquads />}
     {pts && <Extrato alvo={{ id: p.id, full_name: p.nome, team_id: p.equipe, total: p.pontos }} onClose={() => setPts(false)} />}
     <Nav /></div>;

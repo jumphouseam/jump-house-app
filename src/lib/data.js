@@ -36,3 +36,5 @@ export const PRIZES = [
   { key: 'neon', name: 'Tênis neon', mission: '8 células (líder)', img: 'img/prize_neon.png', goal: 8, stat: 'celulas' },
   { key: 'trofeu', name: 'Troféu', mission: '300 pontos', img: 'img/prize_trofeu.png', goal: 300, stat: 'pontos' }
 ];
+// Medalhas ficam pra próxima atualização. Pra ligar tudo de volta: true.
+export const TEM_MEDALHAS = false;

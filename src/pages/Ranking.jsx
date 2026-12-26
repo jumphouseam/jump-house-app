@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
-import { TEAMS } from '../lib/data.js';
+import { TEAMS, TEM_MEDALHAS } from '../lib/data.js';
 import Extrato from '../components/Extrato.jsx';
 import Nav from '../components/Nav.jsx';
 export default function Ranking() {
@@ -24,7 +24,7 @@ export default function Ranking() {
         <div className="grid3" style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}>{[[Number(me?.total || 0).toLocaleString('pt-BR'), 'PONTOS'], ['#' + (myPos || '-'), 'GERAL'], [T.name.toUpperCase(), 'EQUIPE']].map(([v, l]) => <div key={l} style={{ padding: '8px 0', borderRadius: 14, background: 'rgba(10,6,20,.62)', textAlign: 'center' }}><div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 24, color: '#F5F04E', lineHeight: 1 }}>{v}</div><div className="tag" style={{ fontSize: 12, color: '#fff' }}>{l}</div></div>)}</div>
       </div>}
       <div className="card" style={{ marginTop: 12, padding: 4, display: 'grid', gridTemplateColumns: T ? 'repeat(3,1fr)' : 'repeat(2,1fr)', gap: 4 }}>{(T ? ['Geral', 'Minha equipe', 'Equipes'] : ['Geral', 'Equipes']).map((l, j) => { const i = T ? j : j * 2; return <button key={l} onClick={() => setTab(i)} style={{ height: 40, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 13, background: tab === i ? '#F5F04E' : 'transparent', color: tab === i ? '#1A0B2E' : '#D9D3BE' }}>{l}</button>; })}</div>
-      <p className="muted" style={{ margin: '10px 4px 0', fontSize: 13 }}>{tab === 2 ? 'Toca na equipe pra ver de onde vêm os pontos.' : 'Toca no nome pra ver o perfil e as medalhas.'}</p>
+      <p className="muted" style={{ margin: '10px 4px 0', fontSize: 13 }}>{tab === 2 ? 'Toca na equipe pra ver de onde vêm os pontos.' : `Toca no nome pra ver o perfil${TEM_MEDALHAS ? ' e as medalhas' : ''}.`}</p>
       <div className="stack" style={{ marginTop: 10, gap: 8 }}>
         {rows.map((r, i) => { const mine = r.id === user.id; return (
           <button key={r.id} onClick={() => (tab === 2 ? setVer(r) : nav(`/perfil/${r.id}`))} className="fade row" style={{ width: '100%', textAlign: 'left', color: '#FFFDF6', cursor: 'pointer', animationDelay: `${Math.min(i, 10) * 50}ms`, height: 54, borderRadius: 16, padding: '0 14px', background: mine ? '#3A3416' : '#1E0E42', border: mine ? '1px solid #F5F04E' : '1px solid rgba(200,170,255,.15)' }}>
