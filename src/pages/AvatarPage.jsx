@@ -16,9 +16,9 @@ const HAIRS = [
   ['Médios e longos', [['chanel', 'Chanel'], ['mullet', 'Mullet'], ['liso', 'Liso longo'], ['lisomedio', 'Liso médio'], ['lisofranja', 'Liso e franja'], ['longo', 'Volumoso'], ['ondulado', 'Ondulado'], ['cachoslongos', 'Cachos']]],
   ['Presos, tranças e dreads', [['rabo', 'Rabo'], ['coque', 'Coque'], ['samurai', 'Samurai'], ['chiquinhas', 'Chiquinhas'], ['puff', 'Puff'], ['trancalado', 'Trança'], ['trancas', 'Trancinhas'], ['dreads', 'Dreads']]]
 ];
-const ITEMS = [['bone', 'Boné'], ['gorro', 'Gorro'], ['faixa', 'Faixa'], ['fone', 'Fone'], ['oculos', 'Óculos'], ['escuro', 'Óculos escuros']];
+const ITEMS = [['bone', 'Boné'], ['gorro', 'Gorro'], ['faixa', 'Faixa'], ['fone', 'Fone'], ['oculos', 'Óculos redondo'], ['quadrado', 'Óculos quadrado'], ['escuro', 'Óculos escuros']];
 const LOCKED = [['ouro', 'Moletom dourado'], ['neon', 'Tênis neon'], ['coroa', 'Coroa'], ['aura', 'Aura']];
-const EXCL = { bone: ['gorro', 'faixa', 'coroa'], gorro: ['bone', 'faixa', 'coroa'], faixa: ['bone', 'gorro'], coroa: ['bone', 'gorro'], oculos: ['escuro'], escuro: ['oculos'] };
+const EXCL = { bone: ['gorro', 'faixa', 'coroa'], gorro: ['bone', 'faixa', 'coroa'], faixa: ['bone', 'gorro'], coroa: ['bone', 'gorro'], oculos: ['escuro', 'quadrado'], quadrado: ['oculos', 'escuro'], escuro: ['oculos', 'quadrado'] };
 const DEF = { skin: 3, hair: 'franja', hairColor: 1, eyes: 'brilho', eyeColor: 0, mouth: 'sorriso', barba: 'sem', sardas: false, pants: 0, shoe: 0, sole: 0, acc: {} };
 
 export default function AvatarPage() {

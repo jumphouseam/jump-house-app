@@ -3,10 +3,12 @@ import * as THREE from 'three';
 // Camisas especiais. Quem pode usar cada uma é decidido no banco.
 export const CAMISAS = {
   pastores: { nome: 'Pastores Jump', cor: '#6A1FC0', moletom: true, costas: ['PASTORES', 'JUMP'], logo: 'img/logo.png', lw: 330, ly: 60 },
-  apostolo: { nome: 'Apóstolo', cor: '#F7F3EA', linha: 'APÓSTOLO', tinta: '#5B16A0', textos: [['APÓSTOLO', 190, 170, '#5B16A0'], ['RENÉ TERRA NOVA', 330, 110, '#A8780A'], ['JUMP HOUSE', 440, 80, '#5B16A0']] },
-  newlife: { nome: 'ATZ New Life', cor: '#121114', linha: 'ATZ NEW LIFE', logo: 'img/camisa_newlife.webp', lw: 580, ly: 20 },
-  atualizei: { nome: 'Atualizei', cor: '#121114', linha: 'ATUALIZEI', logo: 'img/camisa_atualizei.webp', lw: 790, ly: 130 }
+  apostolo: { nome: 'Atualizei Big Boys', cor: '#040405', preta: true, costas: ['BIG', 'BOYS'], grande: true, logo: 'img/camisa_atualizei.webp', lw: 800, ly: 120 },
+  newlife: { nome: 'ATZ New Life', cor: '#040405', preta: true, linha: 'ATZ NEW LIFE', logo: 'img/camisa_newlife.webp', lw: 580, ly: 20 },
+  atualizei: { nome: 'Atualizei', cor: '#040405', preta: true, linha: 'ATUALIZEI', logo: 'img/camisa_atualizei.webp', lw: 800, ly: 120 }
 };
+// Moletom dos administradores: mesmo desenho do moletom dos pastores, na cor da administração.
+const MOLETOM_ADM = { cor: '#F2D52E', moletom: true, costas: ['ADM', 'JUMP'], tintaCostas: ['#3A0F78', '#3A0F78'], logo: 'img/logo.png', tinge: '#3A0F78', lw: 330, ly: 60 };
 export default class AvatarScene {
   constructor(canvas, state, team, w = 390, h = 350) {
     this.cv = canvas; this.state = state; this.w = w; this.h = h;
@@ -90,7 +92,7 @@ export default class AvatarScene {
     this.teamM = team;
     this.badgeTex = this.makeBadge(); const bdg = A(new T.PlaneGeometry(0.3, 0.3), new T.MeshStandardMaterial({ map: this.badgeTex, transparent: true, roughness: 0.7 }), 0, 1.3, 0.318); bdg.castShadow = false; this.bdgM = bdg;
     this.nameCv = document.createElement('canvas'); this.nameCv.width = 512; this.nameCv.height = 200; this.nameTex = new T.CanvasTexture(this.nameCv); this.nameTex.encoding = T.sRGBEncoding;
-    const nm = A(new T.PlaneGeometry(0.56, 0.22), new T.MeshStandardMaterial({ map: this.nameTex, transparent: true, roughness: 0.7 }), 0, 1.38, -0.315); nm.rotation.y = Math.PI; nm.castShadow = false;
+    const nm = A(new T.PlaneGeometry(0.56, 0.22), new T.MeshStandardMaterial({ map: this.nameTex, transparent: true, roughness: 0.7 }), 0, 1.38, -0.315); nm.rotation.y = Math.PI; nm.castShadow = false; this.nmM = nm;
     // Camiseta: manga curta, braço de fora, gola e estampa curva no peito.
     const cam = this.cam3 = new T.Group(); B.add(cam); const Q = (g, mt, x, y, z) => this.add(g, mt, x, y, z, cam);
     [-1, 1].forEach((s) => { const br = Q(new T.CapsuleGeometry(0.092, 0.4, 10, 22), this.skinM, 0.505 * s, 1.17, 0.02); br.rotation.z = 0.24 * s; const mg = Q(new T.CylinderGeometry(0.13, 0.168, 0.25, 28), team, 0.44 * s, 1.385, 0.01); mg.rotation.z = 0.3 * s; const bh = Q(new T.TorusGeometry(0.158, 0.014, 8, 28), team, 0.475 * s, 1.27, 0.01); bh.rotation.set(Math.PI / 2, 0.3 * s, 0); });
@@ -108,7 +110,7 @@ export default class AvatarScene {
     const T = this.T, st = this.state, H = this.headG;
     if (this.extraG) { this.root.remove(this.extraG); }
     [this.hairG, this.eyeG, this.accG, this.faceG].forEach((g) => { if (g) { H.remove(g); g.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } });
-    const CM = CAMISAS[st.camisa]; const capuz = !CM || Boolean(CM.moletom); this.mol.forEach((o) => { o.visible = capuz; }); this.det.forEach((o) => { o.visible = !CM; }); this.cam3.visible = !capuz; this.estM.visible = Boolean(CM); this.estM.position.z = capuz ? 0.004 : 0; if (this.bdgM) this.bdgM.visible = !CM; this.teamDM.color.set(CM ? new T.Color(CM.cor).multiplyScalar(0.72) : this.tcd); this.estampa(st.camisa); this.linhaCam = CM?.linha; this.CM = CM; this.drawName((st.nome || 'SEU NOME').toUpperCase()); const ac0 = st.acc; this.teamM.color.set(CM ? CM.cor : ac0.ouro ? '#E8B83A' : this.tcs); this.teamM.metalness = ac0.ouro ? 0.45 : 0; this.teamM.roughness = ac0.ouro ? 0.35 : 0.82;
+    const CM = CAMISAS[st.camisa] || (this.teamName === 'Administração' && !st.acc.ouro ? MOLETOM_ADM : null); const capuz = !CM || Boolean(CM.moletom); this.mol.forEach((o) => { o.visible = capuz; }); this.det.forEach((o) => { o.visible = !CM; }); this.cam3.visible = !capuz; this.estM.visible = Boolean(CM); this.estM.position.z = capuz ? 0.004 : 0; if (this.bdgM) this.bdgM.visible = !CM; this.teamDM.color.set(CM ? new T.Color(CM.cor).multiplyScalar(0.72) : this.tcd); this.estampa(CM); this.linhaCam = CM?.linha; this.CM = CM; if (this.nmM) { const e = CM?.costas ? (capuz ? 1.2 : 1.35) : 1; this.nmM.scale.set(e, e, 1); this.nmM.position.y = CM?.costas ? (capuz ? 1.25 : 1.33) : 1.38; } this.drawName((st.nome || 'SEU NOME').toUpperCase()); const ac0 = st.acc; this.teamM.color.set(CM ? CM.cor : ac0.ouro ? '#E8B83A' : this.tcs); this.teamM.metalness = ac0.ouro ? 0.45 : 0; this.teamM.roughness = CM?.preta ? 1 : ac0.ouro ? 0.35 : 0.82; [this.teamM, this.teamDM].forEach((m) => { m.sheen = CM?.preta ? 0 : 0.25; m.specularIntensity = CM?.preta ? 0.25 : 1; m.needsUpdate = true; });
     this.skinM.color.set(this.SK[st.skin]); this.pantsM.color.set(this.PC[st.pants]); this.shoeM.color.set(ac0.neon ? '#B8F03A' : this.SC[st.shoe]); this.shoeM.emissive = new T.Color(ac0.neon ? 0x4a7a00 : 0x000000); this.soleM.color.set(this.SO[st.sole]);
     const hm = this.m(this.HC[st.hairColor], { roughness: 0.62, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new T.Color(this.HC[st.hairColor]).lerp(new T.Color(0xffffff), 0.45), side: T.DoubleSide });
     const G = this.hairG = new T.Group(); H.add(G);
@@ -239,6 +241,13 @@ export default class AvatarScene {
     if (ac.faixa) { const f = B(new T.TorusGeometry(0.7, 0.07, 10, 48), tm, 0, 0.3, -0.02); f.rotation.x = Math.PI / 2 - 0.35; f.scale.set(1, 1, 0.6); }
     if (ac.fone) { const hb = B(new T.TorusGeometry(0.74, 0.05, 10, 40, Math.PI), dkm, 0, 0.02, -0.02); [-1, 1].forEach((s) => { const cup = B(new T.CylinderGeometry(0.18, 0.18, 0.12, 24), this.m(0xf5f04e, { roughness: 0.3 }), 0.72 * s, -0.04, -0.02); cup.rotation.z = Math.PI / 2; }); }
     if (ac.oculos || ac.escuro) { const fr = ac.escuro ? dkm : this.m(0x8a5a2b, { roughness: 0.3 }); const lens = ac.escuro ? new T.MeshPhysicalMaterial({ color: 0x140a20, roughness: 0.05, metalness: 0.4, clearcoat: 1 }) : new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0, depthWrite: false }); [-1, 1].forEach((s) => { B(new T.TorusGeometry(0.19, 0.025, 8, 28), fr, 0.25 * s, 0, 0.68); B(new T.CircleGeometry(0.18, 28), lens, 0.25 * s, 0, 0.685).renderOrder = 3; const arm = B(new T.CylinderGeometry(0.015, 0.015, 0.5, 6), fr, 0.44 * s, 0, 0.4); arm.rotation.x = Math.PI / 2; }); B(new T.BoxGeometry(0.1, 0.025, 0.025), fr, 0, 0.03, 0.69); }
+    if (ac.quadrado) {
+      const fr = this.m(0x17131c, { roughness: 0.25, clearcoat: 0.8 }), lens = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0, depthWrite: false });
+      const q = (F, l, h, r) => { F.moveTo(-l + r, -h); F.lineTo(l - r, -h); F.quadraticCurveTo(l, -h, l, -h + r); F.lineTo(l, h - r); F.quadraticCurveTo(l, h, l - r, h); F.lineTo(-l + r, h); F.quadraticCurveTo(-l, h, -l, h - r); F.lineTo(-l, -h + r); F.quadraticCurveTo(-l, -h, -l + r, -h); return F; };
+      const ar = q(new T.Shape(), 0.215, 0.185, 0.06); ar.holes.push(q(new T.Path(), 0.178, 0.148, 0.04)); const ga = new T.ExtrudeGeometry(ar, { depth: 0.03, bevelEnabled: true, bevelSize: 0.007, bevelThickness: 0.007, bevelSegments: 2, curveSegments: 8 }), gl = new T.ShapeGeometry(q(new T.Shape(), 0.18, 0.15, 0.04));
+      [-1, 1].forEach((s) => { B(ga, fr, 0.25 * s, 0, 0.665).rotation.y = 0.1 * s; const l = B(gl, lens, 0.25 * s, 0, 0.685); l.rotation.y = 0.1 * s; l.renderOrder = 3; const arm = B(new T.BoxGeometry(0.028, 0.045, 0.62), fr, 0.592 * s, 0.08, 0.36); arm.rotation.y = -0.36 * s; });
+      B(new T.BoxGeometry(0.09, 0.035, 0.035), fr, 0, 0.04, 0.69);
+    }
     const gold = this.m(0xf2c230, { roughness: 0.2, metalness: 0.9, clearcoat: 1 }), gem = this.m(0xe0402f, { roughness: 0.05, clearcoat: 1 });
     if (ac.coroa) { const cr = new T.Group(); cr.position.set(0, 0.68, -0.05); cr.rotation.x = -0.15; C.add(cr); this.add(new T.CylinderGeometry(0.36, 0.33, 0.16, 32, 1, true), gold, 0, 0, 0, cr).material.side = T.DoubleSide; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; this.add(new T.ConeGeometry(0.07, 0.2, 12), gold, Math.cos(a) * 0.34, 0.17, Math.sin(a) * 0.32, cr); this.add(new T.SphereGeometry(0.035, 10, 10), gold, Math.cos(a) * 0.34, 0.28, Math.sin(a) * 0.32, cr); this.add(new T.SphereGeometry(0.035, 10, 10), gem, Math.cos(a + 0.5) * 0.36, 0, Math.sin(a + 0.5) * 0.34, cr); } }
     const X = this.extraG = new T.Group(); this.root.add(X);
@@ -246,10 +255,10 @@ export default class AvatarScene {
     if (ac.trofeu) { const tg = new T.Group(); tg.position.set(0.78, 0.95, 0.12); X.add(tg); const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new T.Vector2(0.06 + Math.sin(t * Math.PI * 0.5) * 0.16, t * 0.3)); } this.add(new T.LatheGeometry(pts, 32), gold, 0, 0.18, 0, tg).material.side = T.DoubleSide; this.add(new T.CylinderGeometry(0.03, 0.03, 0.14, 12), gold, 0, 0.11, 0, tg); this.add(new T.CylinderGeometry(0.1, 0.12, 0.06, 24), gold, 0, 0.02, 0, tg); [-1, 1].forEach((s2) => { const h = this.add(new T.TorusGeometry(0.07, 0.018, 8, 16, Math.PI), gold, 0.2 * s2, 0.36, 0, tg); h.rotation.z = -Math.PI / 2 * s2; }); }
   }
   // Estampa do peito de cada camisa
-  estampa(k) {
-    if (this.estK === k) return; this.estK = k; const C = CAMISAS[k], c = this.estCv.getContext('2d'); c.clearRect(0, 0, 810, 600); if (!C) { this.estTex.needsUpdate = true; return; }
+  estampa(C) {
+    const k = C || null; if (this.estK === k) return; this.estK = k; const c = this.estCv.getContext('2d'); c.clearRect(0, 0, 810, 600); if (!C) { this.estTex.needsUpdate = true; return; }
     const F = 'Unbounded, Arial Black, sans-serif', T2 = (t, y, px, cor) => { let f = px; c.font = `900 ${f}px ${F}`; while (c.measureText(t).width > 740 && f > 30) { f -= 4; c.font = `900 ${f}px ${F}`; } c.fillStyle = cor; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 405, y); };
-    const pinta = (img) => { if (this.estK !== k) return; c.clearRect(0, 0, 810, 600); if (img) { const w = C.lw, h = w * img.height / img.width; c.drawImage(img, 405 - w / 2, C.ly, w, h); } (C.textos || []).forEach((t) => T2(...t)); this.estTex.needsUpdate = true; };
+    const pinta = (img) => { if (this.estK !== k) return; c.clearRect(0, 0, 810, 600); if (img) { const w = C.lw, h = w * img.height / img.width; c.drawImage(img, 405 - w / 2, C.ly, w, h); if (C.tinge) { c.globalCompositeOperation = 'source-in'; c.fillStyle = C.tinge; c.fillRect(0, 0, 810, 600); c.globalCompositeOperation = 'source-over'; } } (C.textos || []).forEach((t) => T2(...t)); this.estTex.needsUpdate = true; };
     const vai = () => { if (!C.logo) return pinta(null); const i = new Image(); i.onload = () => pinta(i); i.onerror = () => pinta(null); i.src = C.logo; }; vai(); document.fonts?.load?.(`900 60px Unbounded`).then(() => vai()).catch(() => {});
   }
   // Desenha o olho num quadrado de 256 px. s = -1 ou 1 diz o lado, pra espelhar.
@@ -280,7 +289,7 @@ export default class AvatarScene {
   drawName(nome) {
     const ctx = this.nameCv.getContext('2d'); ctx.clearRect(0, 0, 512, 200);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    if (this.CM?.costas) { this.CM.costas.forEach((t, k) => { let f = 84; ctx.font = `900 ${f}px Unbounded, Arial Black, sans-serif`; while (ctx.measureText(t).width > 480 && f > 40) { f -= 4; ctx.font = `900 ${f}px Unbounded, Arial Black, sans-serif`; } ctx.fillStyle = k ? '#FFFFFF' : '#F5F04E'; ctx.fillText(t, 256, 58 + k * 88); }); this.nameTex.needsUpdate = true; return; }
+    if (this.CM?.costas) { this.CM.costas.forEach((t, k) => { let f = this.CM.grande || t.length < 5 ? 100 : 84; ctx.font = `900 ${f}px Unbounded, Arial Black, sans-serif`; while (ctx.measureText(t).width > 480 && f > 40) { f -= 4; ctx.font = `900 ${f}px Unbounded, Arial Black, sans-serif`; } ctx.fillStyle = this.CM.tintaCostas?.[k] || (k ? '#FFFFFF' : '#F5F04E'); ctx.fillText(t, 256, 54 + k * 88); }); this.nameTex.needsUpdate = true; return; }
     let fs = 96; ctx.font = '900 ' + fs + 'px Unbounded, Arial Black, sans-serif'; while (ctx.measureText(nome).width > 470 && fs > 40) { fs -= 4; ctx.font = '900 ' + fs + 'px Unbounded, Arial Black, sans-serif'; }
     ctx.lineWidth = 14; ctx.strokeStyle = '#2A0B52'; ctx.strokeText(nome, 256, 82); ctx.fillStyle = '#F5F04E'; ctx.fillText(nome, 256, 82);
     ctx.font = '800 40px Arial, sans-serif'; ctx.fillStyle = '#2A0B52'; ctx.fillStyle = this.linhaCam ? (this.CM.tinta || '#F5F04E') : '#2A0B52'; ctx.fillText(this.linhaCam || this.linha || 'EQUIPE ' + this.teamName.toUpperCase(), 256, 166);
