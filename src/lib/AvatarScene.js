@@ -3,6 +3,7 @@ import * as THREE from 'three';
 // Camisas especiais. Quem pode usar cada uma é decidido no banco.
 export const CAMISAS = {
   pastores: { nome: 'Pastores Jump', cor: '#6A1FC0', moletom: true, costas: ['PASTORES', 'JUMP'], logo: 'img/logo.png', lw: 330, ly: 60 },
+  jaqueta: { nome: 'Jaqueta Atualizei', cor: '#08080A', preta: true, moletom: true, jaqueta: true, costas: ['BIG', 'BOSS'], tintaCostas: ['#F2C14A', '#F2C14A'], logo: 'img/jaqueta_a.webp' },
   apostolo: { nome: 'Atualizei Big Boss', cor: '#040405', preta: true, costas: ['BIG', 'BOSS'], grande: true, logo: 'img/camisa_atualizei.webp', lw: 800, ly: 120 },
   newlife: { nome: 'ATZ New Life', cor: '#040405', preta: true, linha: 'ATZ NEW LIFE', logo: 'img/camisa_newlife.webp', lw: 580, ly: 20 },
   atualizei: { nome: 'Atualizei', cor: '#040405', preta: true, linha: 'ATUALIZEI', logo: 'img/camisa_atualizei.webp', lw: 800, ly: 120 }
@@ -90,6 +91,8 @@ export default class AvatarScene {
     mlt(A(new T.CylinderGeometry(0.41, 0.41, 0.12, 32), teamD, 0, 0.98, 0)).scale.set(1.0, 1, 0.8);
     dt(A(new T.BoxGeometry(0.44, 0.17, 0.06), teamD, 0, 1.1, 0.29));
     this.teamM = team;
+    // Manga da jaqueta: ATUALIZEI descendo pelo braço, letra por letra.
+    { const g = new T.CylinderGeometry(0.1385, 0.1385, 0.5, 20, 1, true, -1.0, 1.3), t = this.mangaTex = new T.CanvasTexture(Object.assign(document.createElement('canvas'), { width: 232, height: 765 })); t.encoding = T.sRGBEncoding; t.anisotropy = 8; const m = this.mangaM = A(g, new T.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.6 }), -0.485, 1.2, 0.02); m.rotation.z = -0.24; m.castShadow = false; m.visible = false; }
     this.badgeTex = this.makeBadge(); const bdg = A(new T.PlaneGeometry(0.3, 0.3), new T.MeshStandardMaterial({ map: this.badgeTex, transparent: true, roughness: 0.7 }), 0, 1.3, 0.318); bdg.castShadow = false; this.bdgM = bdg;
     this.nameCv = document.createElement('canvas'); this.nameCv.width = 512; this.nameCv.height = 200; this.nameTex = new T.CanvasTexture(this.nameCv); this.nameTex.encoding = T.sRGBEncoding;
     const nm = A(new T.PlaneGeometry(0.56, 0.22), new T.MeshStandardMaterial({ map: this.nameTex, transparent: true, roughness: 0.7 }), 0, 1.38, -0.315); nm.rotation.y = Math.PI; nm.castShadow = false; this.nmM = nm;
@@ -110,7 +113,7 @@ export default class AvatarScene {
     const T = this.T, st = this.state.acc?.bonefull ? { ...this.state, acc: { ...this.state.acc, bone: true } } : this.state, H = this.headG;
     if (this.extraG) { this.root.remove(this.extraG); }
     [this.hairG, this.eyeG, this.accG, this.faceG].forEach((g) => { if (g) { H.remove(g); g.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } });
-    const CM = CAMISAS[st.camisa] || (this.teamName === 'Administração' && !st.acc.ouro ? MOLETOM_ADM : null); const capuz = !CM || Boolean(CM.moletom); this.mol.forEach((o) => { o.visible = capuz; }); this.det.forEach((o) => { o.visible = !CM; }); this.cam3.visible = !capuz; this.estM.visible = Boolean(CM); this.estM.position.z = capuz ? 0.004 : 0; if (this.bdgM) this.bdgM.visible = !CM; this.teamDM.color.set(CM ? new T.Color(CM.cor).multiplyScalar(0.72) : this.tcd); this.estampa(CM); this.linhaCam = CM?.linha; this.CM = CM; if (this.nmM) { const e = CM?.costas ? (capuz ? 1.2 : 1.35) : 1; this.nmM.scale.set(e, e, 1); this.nmM.position.y = CM?.costas ? (capuz ? 1.25 : 1.33) : 1.38; } this.drawName((st.nome || 'SEU NOME').toUpperCase()); const ac0 = st.acc; this.teamM.color.set(CM ? CM.cor : ac0.ouro ? '#E8B83A' : this.tcs); this.teamM.metalness = ac0.ouro ? 0.45 : 0; this.teamM.roughness = CM?.preta ? 1 : ac0.ouro ? 0.35 : 0.82; [this.teamM, this.teamDM].forEach((m) => { m.sheen = CM?.preta ? 0 : 0.25; m.specularIntensity = CM?.preta ? 0.25 : 1; m.needsUpdate = true; });
+    const CM = CAMISAS[st.camisa] || (this.teamName === 'Administração' && !st.acc.ouro ? MOLETOM_ADM : null); const capuz = !CM || Boolean(CM.moletom); this.mol.forEach((o) => { o.visible = capuz; }); this.det.forEach((o) => { o.visible = !CM; }); this.cam3.visible = !capuz; this.estM.visible = Boolean(CM); this.estM.position.z = capuz ? 0.004 : 0; if (this.bdgM) this.bdgM.visible = !CM; this.teamDM.color.set(CM ? new T.Color(CM.cor).multiplyScalar(0.72) : this.tcd); this.estampa(CM); this.mangaM.visible = Boolean(CM?.jaqueta); if (CM?.jaqueta && !this.mangaOk) { this.mangaOk = true; const im = new Image(); im.onload = () => { this.mangaTex.image.getContext('2d').drawImage(im, 26, 0, 180, 765); this.mangaTex.needsUpdate = true; }; im.src = 'img/jaqueta_manga.webp'; } this.linhaCam = CM?.linha; this.CM = CM; if (this.nmM) { const e = CM?.costas ? (capuz ? 1.2 : 1.35) : 1; this.nmM.scale.set(e, e, 1); this.nmM.position.y = CM?.costas ? (capuz ? 1.25 : 1.33) : 1.38; } this.drawName((st.nome || 'SEU NOME').toUpperCase()); const ac0 = st.acc; this.teamM.color.set(CM ? CM.cor : ac0.ouro ? '#E8B83A' : this.tcs); this.teamM.metalness = ac0.ouro ? 0.45 : 0; this.teamM.roughness = CM?.preta ? 1 : ac0.ouro ? 0.35 : 0.82; [this.teamM, this.teamDM].forEach((m) => { m.sheen = CM?.preta ? 0 : 0.25; m.specularIntensity = CM?.preta ? 0.25 : 1; m.needsUpdate = true; });
     this.skinM.color.set(this.SK[st.skin]); this.pantsM.color.set(this.PC[st.pants]); this.shoeM.color.set(ac0.neon ? '#B8F03A' : this.SC[st.shoe]); this.shoeM.emissive = new T.Color(ac0.neon ? 0x4a7a00 : 0x000000); this.soleM.color.set(this.SO[st.sole]);
     const hm = this.m(this.HC[st.hairColor], { roughness: 0.62, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new T.Color(this.HC[st.hairColor]).lerp(new T.Color(0xffffff), 0.45), side: T.DoubleSide });
     const G = this.hairG = new T.Group(); H.add(G);
@@ -258,8 +261,19 @@ export default class AvatarScene {
   estampa(C) {
     const k = C || null; if (this.estK === k) return; this.estK = k; const c = this.estCv.getContext('2d'); c.clearRect(0, 0, 810, 600); if (!C) { this.estTex.needsUpdate = true; return; }
     const F = 'Unbounded, Arial Black, sans-serif', T2 = (t, y, px, cor) => { let f = px; c.font = `900 ${f}px ${F}`; while (c.measureText(t).width > 740 && f > 30) { f -= 4; c.font = `900 ${f}px ${F}`; } c.fillStyle = cor; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 405, y); };
-    const pinta = (img) => { if (this.estK !== k) return; c.clearRect(0, 0, 810, 600); if (img) { const w = C.lw, h = w * img.height / img.width; c.drawImage(img, 405 - w / 2, C.ly, w, h); if (C.tinge) { c.globalCompositeOperation = 'source-in'; c.fillStyle = C.tinge; c.fillRect(0, 0, 810, 600); c.globalCompositeOperation = 'source-over'; } } (C.textos || []).forEach((t) => T2(...t)); this.estTex.needsUpdate = true; };
+    const pinta = (img) => { if (this.estK !== k) return; c.clearRect(0, 0, 810, 600); if (C.jaqueta) { this.frenteJaqueta(c, img); this.estTex.needsUpdate = true; return; } if (img) { const w = C.lw, h = w * img.height / img.width; c.drawImage(img, 405 - w / 2, C.ly, w, h); if (C.tinge) { c.globalCompositeOperation = 'source-in'; c.fillStyle = C.tinge; c.fillRect(0, 0, 810, 600); c.globalCompositeOperation = 'source-over'; } } (C.textos || []).forEach((t) => T2(...t)); this.estTex.needsUpdate = true; };
     const vai = () => { if (!C.logo) return pinta(null); const i = new Image(); i.onload = () => pinta(i); i.onerror = () => pinta(null); i.src = C.logo; }; vai(); document.fonts?.load?.(`900 60px Unbounded`).then(() => vai()).catch(() => {});
+  }
+  // Jaqueta aberta em cima, com zíper, a camiseta do A por baixo e o emblema dourado no peito.
+  frenteJaqueta(c, a) {
+    c.lineJoin = c.lineCap = 'round';
+    c.beginPath(); c.moveTo(150, -10); c.quadraticCurveTo(270, 220, 405, 470); c.quadraticCurveTo(540, 220, 660, -10); c.closePath(); c.save(); c.fillStyle = '#030304'; c.fill(); c.clip();
+    if (a) c.drawImage(a, 405 - 165, 40, 330, 330 * a.height / a.width); c.restore();
+    c.strokeStyle = '#2B2A30'; c.lineWidth = 26; c.beginPath(); c.moveTo(150, -10); c.quadraticCurveTo(270, 220, 405, 470); c.quadraticCurveTo(540, 220, 660, -10); c.stroke();
+    c.strokeStyle = '#A9A6AE'; c.lineWidth = 6; c.setLineDash([5, 9]); c.beginPath(); c.moveTo(150, -10); c.quadraticCurveTo(270, 220, 405, 470); c.quadraticCurveTo(540, 220, 660, -10); c.stroke();
+    c.setLineDash([]); c.strokeStyle = '#2B2A30'; c.lineWidth = 22; c.beginPath(); c.moveTo(405, 470); c.lineTo(405, 600); c.stroke(); c.setLineDash([5, 9]); c.strokeStyle = '#A9A6AE'; c.lineWidth = 6; c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#C9C6CE'; c.fillRect(395, 462, 20, 46);
+    c.strokeStyle = '#E3AE3C'; c.fillStyle = '#0A090B'; c.lineWidth = 9; c.beginPath(); c.arc(715, 200, 62, 0, Math.PI * 2); c.fill(); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(715, 200, 49, 0, Math.PI * 2); c.stroke(); if (a) c.drawImage(a, 715 - 37, 200 - 36, 74, 74 * a.height / a.width);
   }
   // Desenha o olho num quadrado de 256 px. s = -1 ou 1 diz o lado, pra espelhar.
   olho(tipo, cor, s) {

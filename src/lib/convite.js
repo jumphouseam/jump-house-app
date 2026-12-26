@@ -5,9 +5,9 @@ export const guardarConvite = (c) => { try { localStorage.setItem(K, c); ['jh_co
 export const largarConvite = () => { try { localStorage.removeItem(K); } catch (e) {} };
 const BASE = { skin: 3, hairColor: 0, eyes: 'normal', mouth: 'sorriso', acc: {} };
 export const PESSOAS = {
-  rene: { tag: 'Ap. Renê Terra Nova', nome: 'Renê Terra Nova', oi: 'SEJA BEM-VINDO,', quem: 'BIG BOSS!', chama: 'Apóstolo', avatar: { ...BASE, skin: 4, hair: 'curto', hairColor: 1, barba: 'curta', camisa: 'apostolo' },
+  rene: { tag: 'Ap. Renê Terra Nova', nome: 'Renê Terra Nova', oi: 'SEJA BEM-VINDO,', quem: 'BIG BOSS!', chama: 'Apóstolo', avatar: { ...BASE, skin: 4, hair: 'curto', hairColor: 1, barba: 'curta', camisa: 'jaqueta' },
     msg: 'Obrigado por fazer parte dessa história. É uma honra ter o senhor aqui com a gente na Jump House.',
-    mimos: [['👕', 'Uma camisa que só o senhor tem', 'A do Atualizei, com BIG BOSS nas costas'], ['🧍', 'Um boneco 3D pra deixar com a sua cara', 'Cabelo, barba, óculos, tudo do seu jeito'], ['🔑', 'As portas da casa abertas', 'Acesso à administração já liberado']], fim: 'BORA, BIG BOSS!' },
+    mimos: [['🧥', 'Uma jaqueta que só o senhor tem', 'A do Atualizei, com o nome na manga e BIG BOSS nas costas'], ['🔥', 'Tudo do Atualizei liberado', 'As camisas e o boné também são seus'], ['🧍', 'Um boneco 3D pra deixar com a sua cara', 'Cabelo, barba, óculos, tudo do seu jeito'], ['🔑', 'As portas da casa abertas', 'Acesso à administração já liberado']], fim: 'BORA, BIG BOSS!' },
   helcio: { tag: 'Pastor Helcio Maia Neto', nome: 'Helcio da Silva Maia Neto', oi: 'SEJA BEM-VINDO,', quem: 'MEU PASTOR!', chama: 'Pastor', avatar: { ...BASE, hair: 'social', camisa: 'pastores' },
     msg: 'Obrigado por cuidar de cada um de nós e por sonhar a Jump House com a gente. Essa casa também é sua.',
     mimos: [['💜', 'O moletom roxo dos pastores', 'Só o senhor e a pastora Larissa têm'], ['🧍', 'Um boneco 3D pra deixar com a sua cara', 'Cabelo, barba, óculos, tudo do seu jeito'], ['🔑', 'As portas da casa abertas', 'Acesso à administração já liberado']], fim: 'BORA, PASTOR!' },

@@ -51,7 +51,8 @@ begin
 end $$;
 -- Camisas do avatar: as especiais são dadas pelo administrador geral. Quem fez o Atualizei New Life (ou o Full) ganha as duas camisas pretas.
 create function public.camisas_de(p_user uuid) returns text[] language sql stable security definer set search_path to 'public' as $$
-  select array_remove(array[(select camisa from perfil_extra where user_id = p.id)] || case when p.did_new_life or p.did_full then array['newlife','atualizei'] else '{}'::text[] end || case when p.did_full then array['bonefull'] else '{}'::text[] end, null) from profiles p where p.id = p_user $$;
+  -- O apóstolo Renê, fundador do Atualizei, tem a jaqueta só dele e tudo do Atualizei.
+  select case when exists (select 1 from perfil_extra where user_id = p.id and camisa = 'apostolo') then array['jaqueta','apostolo','newlife','atualizei','bonefull'] else array_remove(array[(select camisa from perfil_extra where user_id = p.id)] || case when p.did_new_life or p.did_full then array['newlife','atualizei'] else '{}'::text[] end || case when p.did_full then array['bonefull'] else '{}'::text[] end, null) end from profiles p where p.id = p_user $$;
 create function public.minhas_camisas() returns text[] language sql stable security definer set search_path to 'public' as $$ select coalesce(camisas_de(auth.uid()), '{}') $$;
 create function public.definir_camisa(p_user uuid, p_camisa text) returns void language plpgsql security definer set search_path to 'public' as $$
 begin

@@ -26,7 +26,7 @@ export default function AvatarPage() {
   const cv = useRef(null); const sc = useRef(null);
   const [st, setSt] = useState({ ...DEF, ...(profile.avatar || {}), nome: profile.full_name.split(' ')[0] });
   const [tab, setTab] = useState('cabelo'); const [unlocked, setUnlocked] = useState({}); const [saved, setSaved] = useState(false); const [cams, setCams] = useState([]); const [full, setFull] = useState(false); const [prova, setProva] = useState(null);
-  useEffect(() => { supabase.rpc('minhas_camisas').then(({ data }) => { const l = (data || []).filter((k) => CAMISAS[k]); setCams(l); setFull((data || []).includes('bonefull')); const esp = l.find((k) => ['pastores', 'apostolo'].includes(k)); if (esp) setSt((o) => (o.camisa ? o : { ...o, camisa: esp })); }); }, [user.id]);
+  useEffect(() => { supabase.rpc('minhas_camisas').then(({ data }) => { const l = (data || []).filter((k) => CAMISAS[k]); setCams(l); setFull((data || []).includes('bonefull')); const esp = l.find((k) => ['pastores', 'jaqueta', 'apostolo'].includes(k)); if (esp) setSt((o) => (o.camisa ? o : { ...o, camisa: esp })); }); }, [user.id]);
   useEffect(() => { sc.current = new AvatarScene(cv.current, st, T); return () => sc.current.dispose(); }, []);
   useEffect(() => { sc.current && sc.current.set(st); setSaved(false); setProva(null); }, [st]);
   // Item bloqueado: aparece no boneco por uns segundos, só pra ver. Não entra no avatar salvo.
