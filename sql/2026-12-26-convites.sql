@@ -74,3 +74,4 @@ end $$;
 revoke all on function public.ver_convite(text), public.aceitar_convite(text,text,text,text), public.novo_convite(text) from public, anon, authenticated;
 grant execute on function public.ver_convite(text) to anon, authenticated; grant execute on function public.aceitar_convite(text,text,text,text), public.novo_convite(text) to authenticated;
 commit;
+-- Depois: convite 'sac' (pastor do SAC). Entra como Administrador e na sac_equipe, sem cargo no perfil. Ver migração convite_do_sac.

@@ -14,4 +14,8 @@ export const PESSOAS = {
   larissa: { tag: 'Pastora Larissa Terra Nova Maia', nome: 'Larissa Terra Nova Maia', oi: 'SEJA BEM-VINDA,', quem: 'MINHA PASTORA!', chama: 'Pastora', avatar: { ...BASE, skin: 2, hair: 'ondulado', hairColor: 1, eyes: 'cilios', camisa: 'pastores' },
     msg: 'Obrigado por cuidar de cada um de nós e por sonhar a Jump House com a gente. Essa casa também é sua.',
     mimos: [['💜', 'O moletom roxo dos pastores', 'Só a senhora e o pastor Helcio têm'], ['🧍', 'Um boneco 3D pra deixar com a sua cara', 'Cabelo, olhos, acessórios, tudo do seu jeito'], ['🔑', 'As portas da casa abertas', 'Acesso à administração já liberado']], fim: 'BORA, PASTORA!' },
+  // Quem cuida do SAC. A função no SAC nunca aparece pros jovens, então aqui não tem cargo nem roupa especial.
+  sac: { tag: 'Equipe do SAC', nome: '', oi: 'SEJA BEM-VINDO,', quem: 'PASTOR!', chama: 'Pastor', avatar: { ...BASE, hair: 'social' }, generico: true, sigilo: ['O que eu ler no SAC fica só entre mim e a equipe do SAC', 'Se alguém correr perigo, aviso a equipe na hora e ajudo a pessoa a buscar socorro'],
+    msg: 'Obrigado por aceitar cuidar do coração dos nossos jovens. No SAC, eles escrevem sem dizer o nome, e a sua resposta pode mudar o dia de alguém.',
+    mimos: [['💬', 'O SAC já está liberado', 'As mensagens chegam no painel, no botão SAC'], ['🔔', 'Liga os avisos do app', 'Assim o celular avisa quando alguém escrever'], ['🔑', 'As portas da casa abertas', 'Acesso à administração já liberado']], fim: 'BORA, PASTOR!' },
 };

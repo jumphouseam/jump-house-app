@@ -171,7 +171,7 @@ function Cargos({ equipe }) {
   return <div className="card stack"><b>Função no perfil</b><span className="muted">Diz pra galera quem é cada um da administração. Ex.: Líder da mídia.</span>{equipe.map((p) => <div key={p.id} className="stack" style={{ gap: 6 }}><label htmlFor={'cg' + p.id}><b style={{ fontSize: 15 }}>{p.full_name || 'Sem nome'}</b></label><div className="row"><input id={'cg' + p.id} className="field" style={{ flex: 1, minWidth: 0 }} maxLength={40} value={v[p.id] ?? ''} onChange={(e) => { setMsg(''); setV({ ...v, [p.id]: e.target.value }); }} /><button className="chip on" onClick={() => salva(p.id)}>Salvar</button></div><Extras3 p={p} /></div>)}{msg && <span role="status">{msg}</span>}</div>;
 }
 // Todos os links de entrada num lugar só
-const DONO = { rene: 'Ap. Renê', helcio: 'Pr. Helcio', larissa: 'Pra. Larissa' };
+const DONO = { rene: 'Ap. Renê', helcio: 'Pr. Helcio', larissa: 'Pra. Larissa', sac: 'Pastor do SAC' };
 function Links({ geral }) {
   const base = window.location.origin + import.meta.env.BASE_URL; const [cv, setCv] = useState([]); const [ok, setOk] = useState(''); const [conf, setConf] = useState('');
   const load = () => supabase.from('convites_vip').select('*').then(({ data }) => setCv(data || [])); useEffect(() => { if (geral) load(); }, [geral]);
@@ -184,7 +184,7 @@ function Links({ geral }) {
     <L k="convite" t="Convite de cada jovem" d="Cada um tem o seu, na tela inicial do app. Quem entra por ele cai na mesma equipe. Quem convidou só pontua quando o convidado faz check-in." />
     <L k="adm" t="Administradores" d="Você aprova cada pedido aqui embaixo." u={base + '?adm=1'} />
     <L k="lider" t="Líderes" d="Vivem a experiência do jovem antes de todo mundo." u={base + '?lider=1'} />
-    {['rene', 'helcio', 'larissa'].map((q) => cv.find((c) => c.quem === q)).filter(Boolean).map((c) => { const passou = new Date(c.vence_em) < new Date(); return <L key={c.quem} k={c.quem} t={DONO[c.quem]} d={c.usado_em ? 'Já entrou. ✓' : passou ? 'Venceu. Gera um novo.' : 'Só pra essa pessoa. Vale uma vez e já libera o acesso, então manda só pra ela.'} u={!c.usado_em && !passou && `${base}?v=${c.codigo}`}><button className="chip" onClick={() => novo(c.quem)}>{conf === c.quem ? 'Toque de novo: o antigo para de valer' : 'Gerar outro'}</button><button className="chip" onClick={() => email(c.quem)}>{mail === c.quem ? 'Enviado pro teu e-mail' : 'Ver o e-mail dele'.replace('dele', c.quem === 'larissa' ? 'dela' : 'dele')}</button></L>; })}
+    {['rene', 'helcio', 'larissa', 'sac'].map((q) => cv.find((c) => c.quem === q)).filter(Boolean).map((c) => { const passou = new Date(c.vence_em) < new Date(); return <L key={c.quem} k={c.quem} t={DONO[c.quem]} d={c.usado_em ? 'Já entrou. ✓' : passou ? 'Venceu. Gera um novo.' : 'Só pra essa pessoa. Vale uma vez e já libera o acesso, então manda só pra ela.'} u={!c.usado_em && !passou && `${base}?v=${c.codigo}`}><button className="chip" onClick={() => novo(c.quem)}>{conf === c.quem ? 'Toque de novo: o antigo para de valer' : 'Gerar outro'}</button>{c.quem !== 'sac' && <button className="chip" onClick={() => email(c.quem)}>{mail === c.quem ? 'Enviado pro teu e-mail' : 'Ver o e-mail dele'.replace('dele', c.quem === 'larissa' ? 'dela' : 'dele')}</button>}</L>; })}
   </div>;
 }
 function Adms() {
