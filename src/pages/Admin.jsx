@@ -193,6 +193,13 @@ function Eventos() {
 }
 function AbaHistorico() { return <Historico campos={CAMPOS} />; }
 const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['squads', 'Squads e escalas', Squads], ['grupos', 'WhatsApp', Grupos], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
+// Lembra a administração de escrever mais antes de acabar.
+function DevosAcabando({ abrir }) {
+  const [d, setD] = useState(null);
+  useEffect(() => { supabase.from('devotionals').select('dev_date').order('dev_date', { ascending: false }).limit(1).then(({ data }) => { const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' }); setD(Math.round((new Date((data?.[0]?.dev_date || '2000-01-01') + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5)); }); }, []);
+  if (d === null || d > 10) return null;
+  return <button className="card" style={{ marginTop: 10, width: '100%', textAlign: 'left', color: '#fff', borderColor: '#F39A1E', background: 'rgba(243,154,30,.16)' }} onClick={abrir}><b style={{ color: '#FFB547' }}>📖 {d < 0 ? 'Os devocionais acabaram' : d === 0 ? 'Hoje é o último devocional' : `Devocionais acabam em ${d} dia${d === 1 ? '' : 's'}`}</b><br /><span style={{ fontSize: 14 }}>Toca aqui pra escrever os próximos.</span></button>;
+}
 export default function Admin() {
   const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false); const sac = useSac();
   useEffect(() => { supabase.rpc('pode_auditar').then(({ data }) => setAud(data === true)); }, []);
@@ -203,6 +210,7 @@ export default function Admin() {
   return <div className="screen plain"><div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/eventos" className="chip" style={{ textDecoration: 'none' }}>Eventos</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
     {staff && <p className="muted" style={{ marginTop: 6 }}>Olá, {profile.full_name?.split(' ')[0]}! Painel da administração da Jump House.</p>}
     {sac.sou && t !== 'sac' && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setT('sac')}>{sac.n ? `SAC: ${sac.n} ESPERANDO RESPOSTA` : 'ABRIR O SAC'}</button>}
+    {staff && <DevosAcabando abrir={() => setT('devos')} />}
     {staff && <MinhaEscala uid={profile.id} />}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}
     <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && k === 'adms') && (k !== 'historico' || aud) && (k !== 'sac' || sac.sou)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && !['squads', 'sac'].includes(t) && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads', 'sac'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
