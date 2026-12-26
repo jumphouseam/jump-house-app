@@ -86,6 +86,7 @@ export const mockSupabase = {
     }
     if (name === 'approve_celula') { const c = db.checkins.find((x) => x.id === a.p_checkin); if (c) { c.status = a.p_ok ? 'ok' : 'rejeitado'; if (a.p_ok) give(c.user_id, 20, 'celula'); save(); } return { data: null }; }
     const eu = db.profiles.find((x) => x.id === me);
+    if (name === 'pode_auditar') return { data: true, error: null };
     if (name === 'assinar_termos') { const id = (Date.now() - new Date(a.p_nasc)) / 31557600000; if (id < 12) return { error: { message: 'menor_de_12' } }; Object.assign(eu, { full_name: a.p_nome, birth_date: a.p_nasc, aut_status: id < 18 ? 'pendente' : 'ok', aut_religioso: a.p_religioso, aut_checkin: a.p_checkin, guardian: a.p_resp }); save(); return { data: { status: eu.aut_status }, error: null }; }
     if (name === 'meu_link_responsavel') return { data: '11111111-1111-4111-8111-111111111111', error: null };
     if (name === 'ver_autorizacao') { const m = db.profiles.find((x) => x.aut_status === 'pendente'); return { data: m ? { nome: m.full_name.split(' ')[0], religioso: m.aut_religioso, checkin: m.aut_checkin } : null, error: null }; }
