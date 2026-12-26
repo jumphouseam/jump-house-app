@@ -17,7 +17,7 @@ export default function Pontos() {
         <span className="tag">Tabela de pontos</span>
         <h1 className="h1">Quanto vale <span style={{ color: '#F5F04E' }}>cada passo</span></h1>
         <p className="muted" style={{ margin: 0, fontSize: 15 }}>Tudo o que você faz soma pra você e pra sua equipe.</p>
-        <Item i="📸" t="Presença na Jump House" d="Check-in com selfie, todo sábado, 19h30" v={`+${fmt(p.presenca_jump)}`} />
+        <Item i="📸" t="Presença na Jump House" d="Check-in com selfie, no sábado, das 19h15 às 20h30" v={`+${fmt(p.presenca_jump)}`} />
         <Item i="⛪" t="Culto de domingo" d="Check-in com selfie, das 17h às 19h" v={`+${fmt(p.presenca_domingo)}`} />
         <Item i="⚡" t="Encontro especial" d="Quando a liderança abre um check-in extra" v={`+${fmt(p.presenca_evento)}`} />
         <Item i="📖" t="Devocional do dia" d="Acertando todas as perguntas" v={`+${fmt(p.devocional)}`} />
