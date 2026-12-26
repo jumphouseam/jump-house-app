@@ -22,7 +22,7 @@ import Acamp from './pages/Acamp.jsx';
 import Codigo from './pages/Codigo.jsx';
 import Eventos from './pages/Eventos.jsx';
 import Pontos from './pages/Pontos.jsx';
-import Autorizar, { EsperandoResponsavel } from './pages/Autorizar.jsx';
+import Autorizar, { EsperandoResponsavel, PedirResponsavel } from './pages/Autorizar.jsx';
 import { noPrazo } from './lib/prazo.js';
 import PedirAvisos from './components/PedirAvisos.jsx';
 import Admin from './pages/Admin.jsx';
@@ -96,6 +96,7 @@ function Gate() {
   if (!previa && profile.aut_status !== 'ok' && !noPrazo(profile)) return <Cadastro />;
   if (!profile.team_id || !profile.whatsapp || !profile.full_name) return <Cadastro />;
   if (!profile.onboarding_done && loc.pathname !== '/admin') return <Onboarding />;
+  if (!previa && noPrazo(profile) && localStorage.getItem('jh_pediu_resp') !== uid) return <PedirResponsavel profile={profile} onFim={() => { localStorage.setItem('jh_pediu_resp', uid); pulou((x) => x + 1); }} />;
   return (
     <>{previa ? <BarraPrevia /> : <PedirAvisos />}<Routes>
       <Route path="/sac" element={<Sac />} />

@@ -37,9 +37,16 @@ function useLink(profile) {
 export function AvisoResponsavel({ profile, refresh }) {
   const { tk, link, href } = useLink(profile); const [cop, setCop] = useState(false); const n = faltam(profile);
   useEffect(() => { const volta = () => { if (document.visibilityState === 'visible') refresh(); }; document.addEventListener('visibilitychange', volta); return () => document.removeEventListener('visibilitychange', volta); }, []);
-  return <div className="card stack" style={{ marginTop: 12, gap: 10, borderColor: '#F39A1E' }}><b style={{ fontSize: 17 }}>Falta a assinatura do seu responsável</b><span style={{ fontSize: 15, lineHeight: 1.5 }}>{n === 1 ? <>Hoje é o <b style={{ color: '#F5F04E' }}>último dia</b>.</> : <>Você tem <b style={{ color: '#F5F04E' }}>{n} dias</b>.</>} Se não assinar até lá, o app trava até ele ou ela autorizar.</span>
+  return <div className="card stack" style={{ marginTop: 12, gap: 10, borderColor: '#F39A1E' }}><b style={{ fontSize: 17 }}>Manda pro seu responsável assinar</b><span style={{ fontSize: 15, lineHeight: 1.5 }}>{n === 1 ? <>Hoje é o <b style={{ color: '#F5F04E' }}>último dia</b>.</> : <>Você tem <b style={{ color: '#F5F04E' }}>{n} dias</b>.</>} Se seu pai, sua mãe ou responsável não assinar até lá, o app trava.</span>
     <div className="row" style={{ gap: 8 }}><a className="btn" aria-disabled={!tk} href={href} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', flex: 1.3, height: 50, fontSize: 13, padding: '0 8px' }}>MANDAR NO ZAP</a>
       <button className="btn ghost" disabled={!tk} style={{ flex: 1, height: 50, fontSize: 13, padding: '0 8px' }} onClick={() => navigator.clipboard.writeText(link).then(() => setCop(true))}>{cop ? 'Copiado!' : 'Copiar link'}</button></div></div>;
+}
+// Logo depois do cadastro: pede pra mandar o link na hora.
+export function PedirResponsavel({ profile, onFim }) {
+  const { tk, link, href } = useLink(profile); const [cop, setCop] = useState(false); const [foi, setFoi] = useState(false); const n = faltam(profile);
+  return <div className="screen plain" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14, minHeight: '100dvh' }}><span className="tag kick">Tá quase tudo pronto</span><h1 className="h1" style={{ fontSize: 28, lineHeight: 1.1 }}>Manda pro seu <span style={{ color: '#F5F04E' }}>pai, mãe ou responsável</span> assinar</h1><p style={{ fontSize: 16, lineHeight: 1.6, margin: 0 }}>Você tem menos de 18 anos, então ele ou ela precisa autorizar. É só abrir o link e assinar, sem baixar nada.</p><p className="card" style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>Você já pode usar o app. Mas tem <b style={{ color: '#F5F04E' }}>{n === 1 ? 'só mais 1 dia' : `${n} dias`}</b> pra isso: sem a assinatura, ele trava.</p>
+    <a className="btn" aria-disabled={!tk} href={href} onClick={() => setFoi(true)} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>MANDAR NO WHATSAPP</a>
+    <button className="btn ghost" disabled={!tk} onClick={() => navigator.clipboard.writeText(link).then(() => { setCop(true); setFoi(true); })}>{cop ? 'Link copiado!' : 'Copiar o link'}</button><button className={foi ? 'btn' : ''} onClick={onFim} style={foi ? undefined : { background: 'none', border: 0, color: '#E2D6FA', padding: 12, textDecoration: 'underline' }}>{foi ? 'JÁ MANDEI, BORA PRO APP' : 'Mandar depois'}</button></div>;
 }
 export function EsperandoResponsavel({ profile, refresh, signOut }) {
   const { tk, link, href } = useLink(profile); const [cop, setCop] = useState(false);
