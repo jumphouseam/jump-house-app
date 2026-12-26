@@ -148,23 +148,17 @@ export default class AvatarScene {
       [-1, 1].forEach((s) => { const b = fa(new T.CapsuleGeometry(cheia ? 0.036 : 0.026, 0.11, 6, 12), bm, 0.075 * s, -0.185, 0.632); b.rotation.z = PI / 2 + 0.28 * s; });
     }
     const E = this.eyeG = new T.Group(); E.position.set(0, 0, 0.575); E.scale.setScalar(1); H.add(E);
-    const wh = this.m(0xffffff, { roughness: 0.15, clearcoat: 1 }), iris = this.m(this.EC[st.eyeColor], { roughness: 0.2, clearcoat: 1 }), dk = this.m(0x120a0a, { roughness: 0.3 }), shine = new T.MeshBasicMaterial({ color: 0xffffff }), lash = this.m(0x1a1010, { roughness: 0.6 });
+    const lash = this.m(0x1a1010, { roughness: 0.6 });
     [-1, 1].forEach((s) => {
-      const x = 0.25 * s, ey = st.eyes;
-      if (ey === 'feliz') { this.add(new T.TorusGeometry(0.1, 0.028, 8, 20, Math.PI), lash, x, 0, 0.04, E); }
+      const x = 0.24 * s, ey = st.eyes;
+      if (ey === 'feliz') { const f = this.add(new T.TorusGeometry(0.088, 0.024, 10, 28, Math.PI), lash, x, -0.03, 0.045, E); f.castShadow = false; }
       else {
-        const sy = ey === 'serio' ? 0.72 : 1.14, k = ey === 'brilho' ? 0.86 : 0.76;
-        this.add(new T.SphereGeometry(0.17 * k, 32, 32), wh, x, 0, 0, E).scale.set(1, sy, 0.42);
-        this.add(new T.SphereGeometry(0.125 * k, 32, 32), iris, x, -0.01, 0.035, E).scale.set(1, sy * 0.95, 0.4);
-        this.add(new T.SphereGeometry(0.062 * k, 20, 20), dk, x, -0.01, 0.065, E).scale.set(1, sy * 0.95, 0.4);
-        this.add(new T.SphereGeometry(0.04 * k, 12, 12), shine, x + 0.036, 0.045, 0.085, E).scale.z = 0.4;
-        this.add(new T.SphereGeometry(0.018 * k, 10, 10), shine, x - 0.03, -0.045, 0.085, E).scale.z = 0.4;
-        const lid = this.add(new T.TorusGeometry(0.17 * k, 0.021, 10, 32, Math.PI), lash, x, 0.0, 0.02, E); lid.scale.set(1, sy, 1);
-        if (ey === 'serio') lid.rotation.z = -0.15 * s;
-        if (ey === 'brilho') { const l = this.add(new T.ConeGeometry(0.03, 0.09, 8), lash, x + 0.17 * k * s, 0.12, 0.02, E); l.rotation.z = -1.1 * s; }
+        // Olho pintado no rosto, seguindo a curva da cabeça. Sem bola branca saltada.
+        const g = new T.PlaneGeometry(0.36, 0.36, 18, 18), ps = g.attributes.position;
+        for (let k = 0; k < ps.count; k++) { const X = ps.getX(k) + x, Y = ps.getY(k) - 0.02; ps.setXYZ(k, X, Y, 0.95 * Math.sqrt(Math.max(0, 0.4624 - X * X - (Y / 0.95) * (Y / 0.95))) + 0.008 - 0.575); }
+        const o = new T.Mesh(g, new T.MeshBasicMaterial({ map: this.olho(ey, st.eyeColor, s), transparent: true, depthWrite: false })); o.renderOrder = 1; E.add(o);
       }
-      E.children.forEach((o) => { o.castShadow = false; o.receiveShadow = false; });
-      const br = this.add(new T.CapsuleGeometry(0.022, 0.15, 6, 12), bm, x, ey === 'serio' ? 0.17 : 0.235, 0.035, E);
+      const br = this.add(new T.CapsuleGeometry(0.02, 0.13, 6, 12), bm, x, ey === 'serio' ? 0.115 : 0.17, 0.05, E); br.castShadow = false;
       br.rotation.z = Math.PI / 2 + (ey === 'serio' ? 0.22 * s : -0.1 * s);
     });
     const C = this.accG = new T.Group(); H.add(C); const ac = st.acc;
@@ -178,12 +172,30 @@ export default class AvatarScene {
     if (ac.gorro) { const g = B(new T.SphereGeometry(0.77, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.48), tm, 0, 0.05, -0.04); g.rotation.x = -0.2; const fb = B(new T.TorusGeometry(0.72, 0.1, 12, 48), this.fab(this.tcd), 0, 0.1, 0.02); fb.rotation.x = Math.PI / 2 - 0.2; B(new T.SphereGeometry(0.16, 16, 16), this.fab(0xf4eedc), 0, 0.85, -0.18); }
     if (ac.faixa) { const f = B(new T.TorusGeometry(0.7, 0.07, 10, 48), tm, 0, 0.3, -0.02); f.rotation.x = Math.PI / 2 - 0.35; f.scale.set(1, 1, 0.6); }
     if (ac.fone) { const hb = B(new T.TorusGeometry(0.74, 0.05, 10, 40, Math.PI), dkm, 0, 0.02, -0.02); [-1, 1].forEach((s) => { const cup = B(new T.CylinderGeometry(0.18, 0.18, 0.12, 24), this.m(0xf5f04e, { roughness: 0.3 }), 0.72 * s, -0.04, -0.02); cup.rotation.z = Math.PI / 2; }); }
-    if (ac.oculos || ac.escuro) { const fr = ac.escuro ? dkm : this.m(0x8a5a2b, { roughness: 0.3 }); const lens = ac.escuro ? new T.MeshPhysicalMaterial({ color: 0x140a20, roughness: 0.05, metalness: 0.4, clearcoat: 1 }) : new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0 }); [-1, 1].forEach((s) => { B(new T.TorusGeometry(0.19, 0.025, 8, 28), fr, 0.25 * s, 0, 0.68); B(new T.CircleGeometry(0.18, 28), lens, 0.25 * s, 0, 0.685); const arm = B(new T.CylinderGeometry(0.015, 0.015, 0.5, 6), fr, 0.44 * s, 0, 0.4); arm.rotation.x = Math.PI / 2; }); B(new T.BoxGeometry(0.1, 0.025, 0.025), fr, 0, 0.03, 0.69); }
+    if (ac.oculos || ac.escuro) { const fr = ac.escuro ? dkm : this.m(0x8a5a2b, { roughness: 0.3 }); const lens = ac.escuro ? new T.MeshPhysicalMaterial({ color: 0x140a20, roughness: 0.05, metalness: 0.4, clearcoat: 1 }) : new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0, depthWrite: false }); [-1, 1].forEach((s) => { B(new T.TorusGeometry(0.19, 0.025, 8, 28), fr, 0.25 * s, 0, 0.68); B(new T.CircleGeometry(0.18, 28), lens, 0.25 * s, 0, 0.685).renderOrder = 3; const arm = B(new T.CylinderGeometry(0.015, 0.015, 0.5, 6), fr, 0.44 * s, 0, 0.4); arm.rotation.x = Math.PI / 2; }); B(new T.BoxGeometry(0.1, 0.025, 0.025), fr, 0, 0.03, 0.69); }
     const gold = this.m(0xf2c230, { roughness: 0.2, metalness: 0.9, clearcoat: 1 }), gem = this.m(0xe0402f, { roughness: 0.05, clearcoat: 1 });
     if (ac.coroa) { const cr = new T.Group(); cr.position.set(0, 0.68, -0.05); cr.rotation.x = -0.15; C.add(cr); this.add(new T.CylinderGeometry(0.36, 0.33, 0.16, 32, 1, true), gold, 0, 0, 0, cr).material.side = T.DoubleSide; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; this.add(new T.ConeGeometry(0.07, 0.2, 12), gold, Math.cos(a) * 0.34, 0.17, Math.sin(a) * 0.32, cr); this.add(new T.SphereGeometry(0.035, 10, 10), gold, Math.cos(a) * 0.34, 0.28, Math.sin(a) * 0.32, cr); this.add(new T.SphereGeometry(0.035, 10, 10), gem, Math.cos(a + 0.5) * 0.36, 0, Math.sin(a + 0.5) * 0.34, cr); } }
     const X = this.extraG = new T.Group(); this.root.add(X);
     if (ac.aura) { const am = new T.MeshBasicMaterial({ color: 0xf5f04e, transparent: true, opacity: 0.85 }); const r1 = this.add(new T.TorusGeometry(1.0, 0.025, 8, 80), am, 0, 0.25, 0, X); r1.rotation.x = Math.PI / 2; const r2 = this.add(new T.TorusGeometry(0.75, 0.02, 8, 80), am, 0, 2.95, 0, X); r2.rotation.x = Math.PI / 2; const glow = this.add(new T.SphereGeometry(1.25, 32, 32), new T.MeshBasicMaterial({ color: 0xf5f04e, transparent: true, opacity: 0.09, depthWrite: false }), 0, 1.5, 0, X); glow.scale.set(0.95, 1.35, 0.95); glow.castShadow = false; for (let i = 0; i < 14; i++) { const a = i * 2.4; this.add(new T.SphereGeometry(0.03, 8, 8), am, Math.cos(a) * 0.95, 0.4 + (i / 14) * 2.4, Math.sin(a) * 0.95, X).castShadow = false; } }
     if (ac.trofeu) { const tg = new T.Group(); tg.position.set(0.78, 0.95, 0.12); X.add(tg); const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new T.Vector2(0.06 + Math.sin(t * Math.PI * 0.5) * 0.16, t * 0.3)); } this.add(new T.LatheGeometry(pts, 32), gold, 0, 0.18, 0, tg).material.side = T.DoubleSide; this.add(new T.CylinderGeometry(0.03, 0.03, 0.14, 12), gold, 0, 0.11, 0, tg); this.add(new T.CylinderGeometry(0.1, 0.12, 0.06, 24), gold, 0, 0.02, 0, tg); [-1, 1].forEach((s2) => { const h = this.add(new T.TorusGeometry(0.07, 0.018, 8, 16, Math.PI), gold, 0.2 * s2, 0.36, 0, tg); h.rotation.z = -Math.PI / 2 * s2; }); }
+  }
+  // Desenha o olho num quadrado de 256 px. s = -1 ou 1 diz o lado, pra espelhar.
+  olho(tipo, cor, s) {
+    const escuro = this.state.skin >= 6 && this.state.skin <= 10, K = `${tipo}-${cor}-${s}-${escuro}`; this.olhos = this.olhos || {}; if (this.olhos[K]) return this.olhos[K];
+    const T = this.T, cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'), iris = this.EC[cor] || this.EC[0], preto = '#1A1012';
+    const oval = (x, y, a, b, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, Math.PI * 2); c.fill(); };
+    c.translate(128, 128); c.scale(s * 1.14, 1.14); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (tipo === 'normal' || tipo === 'serio') {
+      const h = tipo === 'serio' ? 27 : 40; const forma = () => { c.beginPath(); c.moveTo(-62, 8); c.quadraticCurveTo(-30, -h - 14, 14, -h - 8); c.quadraticCurveTo(54, -h, 64, -4); c.quadraticCurveTo(46, 40, 2, 42); c.quadraticCurveTo(-42, 40, -62, 8); c.closePath(); };
+      forma(); c.fillStyle = '#fff'; c.fill(); c.save(); c.clip(); c.fillStyle = 'rgba(60,40,90,.16)'; c.fillRect(-80, -70, 160, 36 + (40 - h)); oval(0, 0, 36, 40, iris); oval(0, 2, 20, 23, preto); oval(13 * s, -14, 10, 10, '#fff'); c.restore();
+      c.strokeStyle = preto; c.lineWidth = 13; c.beginPath(); c.moveTo(-63, 9); c.quadraticCurveTo(-30, -h - 14, 14, -h - 8); c.quadraticCurveTo(54, -h, 68, -8); c.stroke();
+    } else {
+      if (escuro) oval(0, 6, 52, 70, 'rgba(255,240,225,.42)');
+      oval(0, 6, 46, 64, preto); c.save(); c.beginPath(); c.ellipse(0, 6, 40, 58, 0, 0, Math.PI * 2); c.clip(); const g = c.createLinearGradient(0, -10, 0, 66); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, iris); c.fillStyle = g; c.fillRect(-50, -60, 100, 130); c.restore();
+      oval(14 * s, -20, 15, 18, '#fff'); oval(-13 * s, 32, 7, 8, 'rgba(255,255,255,.8)');
+      if (tipo === 'cilios') { c.strokeStyle = preto; c.lineWidth = 10; [[30, -40, 58, -62], [41, -20, 74, -34], [45, 0, 78, -6]].forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo((a + d) / 2 + 2, (b + e) / 2 + 4, d, e); c.stroke(); }); }
+    }
+    const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return (this.olhos[K] = t);
   }
   makeBadge() {
     const T = this.T, cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const ctx = cv.getContext('2d');
