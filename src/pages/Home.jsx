@@ -14,7 +14,7 @@ import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
 import Confetti from '../components/Confetti.jsx';
 
-const MSG = { fora_do_local_evento: 'Você precisa estar no local do encontro pra fazer esse check-in.', sem_equipe: 'Termina o cadastro e escolhe sua equipe primeiro.', fora_do_horario: 'O check-in abre no sábado, das 19h às 22h30.', fora_do_local: 'Você precisa estar na igreja (MIR Sede) pra fazer o check-in.', local_nao_configurado: 'O local da igreja ainda não foi configurado pelos admins.', ja_fez_hoje: 'Você já fez o check-in de hoje! Bora pra cima!', sem_selfie: 'Falta a selfie.' };
+const MSG = { fora_do_local_evento: 'Você precisa estar no local do encontro pra fazer esse check-in.', sem_equipe: 'Termina o cadastro e escolhe sua equipe primeiro.', fora_do_horario: 'O check-in abre no sábado, das 19h às 22h30, e no domingo, das 17h às 19h.', fora_do_local: 'Você precisa estar na igreja (MIR Sede) pra fazer o check-in.', local_nao_configurado: 'O local da igreja ainda não foi configurado pelos admins.', ja_fez_hoje: 'Você já fez o check-in de hoje! Bora pra cima!', sem_selfie: 'Falta a selfie.' };
 
 export default function Home() {
   const { user, profile, previa, refresh } = useAuth(); const [pede, setPede] = useState(false); const T = TEAMS[profile.team_id];
@@ -28,7 +28,7 @@ export default function Home() {
   const hoje = new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/Manaus' });
   useEffect(() => {
     if (previa) { setFeitos([]); return; }
-    supabase.from('checkins').select('kind').eq('user_id', user.id).eq('event_date', hoje).in('kind', ['jump', 'evento']).then(({ data }) => setFeitos((data || []).map((c) => c.kind)));
+    supabase.from('checkins').select('kind').eq('user_id', user.id).eq('event_date', hoje).in('kind', ['jump', 'evento', 'domingo']).then(({ data }) => setFeitos((data || []).map((c) => c.kind)));
   }, [user.id, hoje, previa]);
   // placar ao vivo: atualiza sozinho a cada 20 segundos
   useEffect(() => {
@@ -47,8 +47,9 @@ export default function Home() {
       setFeed((data || []).map((p) => ({ who: (m[p.user_id]?.full_name || 'Alguém').split(' ')[0], team: m[p.user_id]?.team_id, what: REASONS[p.reason] || 'ganhou pontos', pts: '+' + Number(p.amount) })));
     });
   }, [user.id]);
-  const ev2 = eventoAberto(cfg, now); const ev3 = ev2 ? null : eventoMaisTarde(cfg, now); const vale = ev2 || ev3 ? pt.presenca_evento : pt.presenca_jump;
-  const tipo = ev2 ? 'evento' : 'jump'; const feito = Boolean(feitos?.includes(tipo) || (feitos?.length && !ev2)); const marca = () => setFeitos((x) => [...(x || []), tipo]);
+  const domingo = new Date(now).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Manaus' }) === 'Sun';
+  const ev2 = eventoAberto(cfg, now); const ev3 = ev2 ? null : eventoMaisTarde(cfg, now); const vale = ev2 || ev3 ? pt.presenca_evento : domingo ? pt.presenca_domingo : pt.presenca_jump;
+  const tipo = ev2 ? 'evento' : domingo ? 'domingo' : 'jump'; const feito = Boolean(feitos?.includes(tipo) || (feitos?.length && !ev2)); const marca = () => setFeitos((x) => [...(x || []), tipo]);
   const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
   const maxT = Math.max(1, ...teams.map((t) => Number(t.total)));
   const ev = feed.length ? feed[k % feed.length] : null;
@@ -117,7 +118,7 @@ export default function Home() {
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#7BE08A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E3A18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l5 5L20 7" /></svg></span>
         <span><b style={{ fontFamily: 'Unbounded', fontSize: 15 }}>CHECK-IN REALIZADO</b><br /><span style={{ fontSize: 13 }}>Sua presença de hoje já tá contada</span></span></div> : <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => (previa || profile.aut_checkin ? setCk('cam') : setPede(true))} disabled={Boolean(ck) || feitos === null}>
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#5B16A0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F04E" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3.5" /></svg></span>
-        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : ev3 ? `${ev3.nome} · abre hoje, ${hora(ev3.inicio)}` : 'Selfie + localização · Sábado, 19h30'}</span></span><span>+{fmt(vale)}</span>
+        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : ev3 ? `${ev3.nome} · abre hoje, ${hora(ev3.inicio)}` : domingo ? 'Culto de domingo · das 17h às 19h' : 'Selfie + localização · Sábado, 19h30'}</span></span><span>+{fmt(vale)}</span>
       </button>}
 
       {profile.is_cell_leader && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setCk('cel')} disabled={Boolean(ck)}>CÉLULA DA SEMANA REALIZADA · +{fmt(pt.celula)}</button>}

@@ -6,7 +6,7 @@ import { ITENS } from '../lib/extras.js';
 const M = {
   ...ITENS,
   exemplo: ['🎬', 'Pontos de demonstração'],
-  presenca_jump: ['📸', 'Presença na Jump House'], presenca_evento: ['⚡', 'Encontro especial'], devocional: ['📖', 'Devocional'], celula: ['🏠', 'Célula realizada'], prova: ['🏆', 'Provas do Acamp Games'],
+  presenca_jump: ['📸', 'Presença na Jump House'], presenca_evento: ['⚡', 'Encontro especial'], presenca_domingo: ['⛪', 'Culto de domingo'], devocional: ['📖', 'Devocional'], celula: ['🏠', 'Célula realizada'], prova: ['🏆', 'Provas do Acamp Games'],
   nova_vida_g1: ['🔥', 'Nova vida: convidou'], nova_vida_g2: ['🔥', 'Nova vida: convidado do convidado'], nova_vida_g3: ['🔥', 'Nova vida: 3ª geração'],
   presenca_g1: ['🤝', 'Presença de quem convidou'], presenca_g2: ['🤝', 'Presença: 2ª geração'], presenca_g3: ['🤝', 'Presença: 3ª geração']
 };

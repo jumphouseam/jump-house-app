@@ -71,7 +71,7 @@ function Devos() {
     <button className="btn" disabled={!d.dev_date || !d.title} onClick={save}>SALVAR DEVOCIONAL</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
-const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_evento', 'Encontro especial'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração'], ...EXTRAS.map(([k, , n]) => [k, 'Extra: ' + n]), ...PENAS.map(([k, , n]) => [k, 'Penalidade: ' + n])];
+const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_domingo', 'Culto de domingo'], ['presenca_evento', 'Encontro especial'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração'], ...EXTRAS.map(([k, , n]) => [k, 'Extra: ' + n]), ...PENAS.map(([k, , n]) => [k, 'Penalidade: ' + n])];
 function Valores() {
   const { s, reload } = useConfig(); const [v, setV] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { if (s && !v) setV({ ...PADRAO, ...(s.pontos || {}) }); }, [s, v]);
@@ -108,7 +108,7 @@ function Config() {
   const [s, setS] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { supabase.from('settings').select('*').eq('id', 1).single().then(({ data }) => setS(data)); }, []);
   const here = () => navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.from('settings').update({ church_lat: p.coords.latitude, church_lng: p.coords.longitude }).eq('id', 1); setMsg(error ? 'Erro ao salvar.' : 'Local da igreja salvo!'); setS({ ...s, church_lat: p.coords.latitude, church_lng: p.coords.longitude }); }, () => setMsg('Libere a localização.'), { enableHighAccuracy: true });
-  return <div className="stack"><Especial /><b style={{ marginTop: 10 }}>Check-in de sábado</b><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
+  return <div className="stack"><Especial /><b style={{ marginTop: 10 }}>Check-in de sábado</b><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local. O check-in de domingo, das 17h às 19h, usa o mesmo lugar.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
 }
 function Jovens() {
   const [ver, setVer] = useState(null);
