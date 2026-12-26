@@ -51,7 +51,7 @@ begin
 end $$;
 -- Camisas do avatar: as especiais são dadas pelo administrador geral. Quem fez o Atualizei New Life (ou o Full) ganha as duas camisas pretas.
 create function public.camisas_de(p_user uuid) returns text[] language sql stable security definer set search_path to 'public' as $$
-  select array_remove(array[(select camisa from perfil_extra where user_id = p.id)] || case when p.did_new_life or p.did_full then array['newlife','atualizei'] else '{}'::text[] end, null) from profiles p where p.id = p_user $$;
+  select array_remove(array[(select camisa from perfil_extra where user_id = p.id)] || case when p.did_new_life or p.did_full then array['newlife','atualizei'] else '{}'::text[] end || case when p.did_full then array['bonefull'] else '{}'::text[] end, null) from profiles p where p.id = p_user $$;
 create function public.minhas_camisas() returns text[] language sql stable security definer set search_path to 'public' as $$ select coalesce(camisas_de(auth.uid()), '{}') $$;
 create function public.definir_camisa(p_user uuid, p_camisa text) returns void language plpgsql security definer set search_path to 'public' as $$
 begin
@@ -60,11 +60,13 @@ begin
   perform auditar('dados', 'Mudou a camisa especial', (select full_name from profiles where id = p_user), null, p_camisa);
 end $$;
 create function public.camisa_de(p_user uuid) returns text language plpgsql stable security definer set search_path to 'public' as $$ begin if not is_staff() then raise exception 'negado'; end if; return (select camisa from perfil_extra where user_id = p_user); end $$;
--- Tira do avatar a camisa que a pessoa não tem direito de usar.
+-- Quem fez o Full ganha também o boné do Full (chave bonefull).
+-- Tira do avatar a camisa e o boné que a pessoa não tem direito de usar.
 create function public.avatar_valido(p_user uuid, p_avatar jsonb) returns jsonb language sql stable security definer set search_path to 'public' as $$
-  select case when coalesce(p_avatar ->> 'camisa', '') = 'equipe' then p_avatar
-    when p_avatar ->> 'camisa' = any (coalesce(camisas_de(p_user), '{}')) then p_avatar
-    else (coalesce(p_avatar, '{}'::jsonb) - 'camisa') || coalesce((select jsonb_build_object('camisa', camisa) from perfil_extra where user_id = p_user and camisa is not null), '{}'::jsonb) end $$;
+  select case when coalesce(a ->> 'camisa', '') = 'equipe' then a
+    when a ->> 'camisa' = any (array_remove(coalesce(camisas_de(p_user), '{}'), 'bonefull')) then a
+    else (coalesce(a, '{}'::jsonb) - 'camisa') || coalesce((select jsonb_build_object('camisa', camisa) from perfil_extra where user_id = p_user and camisa is not null), '{}'::jsonb) end
+  from (select case when 'bonefull' = any (coalesce(camisas_de(p_user), '{}')) then p_avatar else p_avatar #- '{acc,bonefull}' end a) x $$;
 -- A pastora Larissa ainda não tem conta: quando for aprovada na administração, já entra com o moletom e a função.
 create function public.pastora_chegou() returns trigger language plpgsql security definer set search_path to 'public' as $$
 begin

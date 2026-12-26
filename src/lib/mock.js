@@ -108,7 +108,7 @@ export const mockSupabase = {
     const Px = (id) => db.profiles.find((x) => x.id === id), sm = db.squad_membros || (db.squad_membros = []), md = db.medalhas || (db.medalhas = []), mp = db.medalha_pessoas || (db.medalha_pessoas = []), pe = db.perfil_extra || (db.perfil_extra = {}), sqs = db.squads || (db.squads = []);
     if (name === 'definir_lider') { const x = sm.find((y) => y.squad_id === a.p_squad && y.user_id === a.p_user); if (x) x.lider = a.p_on; save(); return { data: null, error: null }; }
     if (name === 'dar_medalha') { if (a.p_on) mp.push({ medalha_id: a.p_medalha, user_id: a.p_user, dado_por: me, em: new Date().toISOString() }); else db.medalha_pessoas = mp.filter((x) => !(x.medalha_id === a.p_medalha && x.user_id === a.p_user)); save(); return { data: null, error: null }; }
-    if (name === 'minhas_camisas') { const p = Px(me); return { data: [pe[me]?.camisa, ...(p?.did_new_life || p?.did_full ? ['newlife', 'atualizei'] : [])].filter(Boolean), error: null }; }
+    if (name === 'minhas_camisas') { const p = Px(me); return { data: [pe[me]?.camisa, ...(p?.did_new_life || p?.did_full ? ['newlife', 'atualizei'] : []), p?.did_full && 'bonefull'].filter(Boolean), error: null }; }
     if (name === 'camisa_de') return { data: pe[a.p_user]?.camisa || null, error: null };
     if (name === 'definir_camisa') { pe[a.p_user] = { ...pe[a.p_user], camisa: a.p_camisa }; save(); return { data: null, error: null }; }
     if (name === 'definir_cargo') { pe[a.p_user] = { ...pe[a.p_user], cargo: a.p_cargo }; save(); return { data: null, error: null }; }
