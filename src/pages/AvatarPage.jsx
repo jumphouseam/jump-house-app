@@ -11,11 +11,15 @@ const EC = ['#4A2C1A', '#6E4421', '#2F6FD6', '#3C8F4A', '#7A4FD0', '#7D8A99', '#
 const PC = ['#231A3A', '#141414', '#3B4A6B', '#6B7A8F', '#D9CBB0', '#4E5B31', '#5A3A22', '#F4EEDC'];
 const SC = ['#F7F3EA', '#141414', '#F5F04E', '#5B16A0', '#E0402F', '#2E6BE0', '#7DB043', '#F39A1E'];
 const SO = ['#2A0B52', '#F7F3EA', '#141414', '#F5F04E', '#E0402F', '#F39A1E'];
-const HAIRS = [['franja', 'Franja'], ['curto', 'Curto'], ['espetado', 'Espetado'], ['raspado', 'Raspado'], ['cacheado', 'Cacheado'], ['blackpower', 'Black power'], ['liso', 'Liso longo'], ['lisomedio', 'Liso médio'], ['longo', 'Longo'], ['chanel', 'Chanel'], ['rabo', 'Rabo'], ['coque', 'Coque'], ['trancas', 'Tranças'], ['moicano', 'Moicano']];
+const HAIRS = [
+  ['Curtos', [['curto', 'Curto'], ['degrade', 'Degradê'], ['social', 'Social'], ['topete', 'Topete'], ['franja', 'Franja'], ['espetado', 'Espetado'], ['raspado', 'Raspado'], ['moicano', 'Moicano'], ['cacheado', 'Cacheado'], ['blackpower', 'Black power']]],
+  ['Médios e longos', [['chanel', 'Chanel'], ['mullet', 'Mullet'], ['liso', 'Liso longo'], ['lisomedio', 'Liso médio'], ['lisofranja', 'Liso e franja'], ['longo', 'Volumoso'], ['ondulado', 'Ondulado'], ['cachoslongos', 'Cachos']]],
+  ['Presos, tranças e dreads', [['rabo', 'Rabo'], ['coque', 'Coque'], ['samurai', 'Samurai'], ['chiquinhas', 'Chiquinhas'], ['puff', 'Puff'], ['trancalado', 'Trança'], ['trancas', 'Trancinhas'], ['dreads', 'Dreads']]]
+];
 const ITEMS = [['bone', 'Boné'], ['gorro', 'Gorro'], ['faixa', 'Faixa'], ['fone', 'Fone'], ['oculos', 'Óculos'], ['escuro', 'Óculos escuros']];
 const LOCKED = [['ouro', 'Moletom dourado'], ['neon', 'Tênis neon'], ['coroa', 'Coroa'], ['aura', 'Aura']];
 const EXCL = { bone: ['gorro', 'faixa', 'coroa'], gorro: ['bone', 'faixa', 'coroa'], faixa: ['bone', 'gorro'], coroa: ['bone', 'gorro'], oculos: ['escuro'], escuro: ['oculos'] };
-const DEF = { skin: 3, hair: 'franja', hairColor: 1, eyes: 'brilho', eyeColor: 0, mouth: 'sorriso', barba: 'sem', blush: true, sardas: false, pants: 0, shoe: 0, sole: 0, acc: {} };
+const DEF = { skin: 3, hair: 'franja', hairColor: 1, eyes: 'brilho', eyeColor: 0, mouth: 'sorriso', barba: 'sem', sardas: false, pants: 0, shoe: 0, sole: 0, acc: {} };
 
 export default function AvatarPage() {
   const { user, profile, refresh, previa } = useAuth(); const T = TEAMS[profile.team_id];
@@ -38,9 +42,9 @@ export default function AvatarPage() {
       <div className="card" style={{ padding: 4, display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 3 }}>{[['pele', 'Pele'], ['cabelo', 'Cabelo'], ['olhos', 'Olhos'], ['rosto', 'Rosto'], ['estilo', 'Estilo'], ['itens', 'Itens']].map(([k, l]) => <button key={k} onClick={() => setTab(k)} style={{ height: 38, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 11, background: tab === k ? '#F5F04E' : 'transparent', color: tab === k ? '#1A0B2E' : '#D9D3BE' }}>{l}</button>)}</div>
       <div className="card stack" style={{ marginTop: 10 }}>
         {tab === 'pele' && <Sw list={SK} k="skin" />}
-        {tab === 'cabelo' && <><Ch list={HAIRS} k="hair" /><Sw list={HC} k="hairColor" /></>}
+        {tab === 'cabelo' && <>{HAIRS.map(([t, l]) => <React.Fragment key={t}><span className="muted">{t}</span><Ch list={l} k="hair" /></React.Fragment>)}<span className="muted">Cor do cabelo</span><Sw list={HC} k="hairColor" /></>}
         {tab === 'olhos' && <><Ch list={[['brilho', 'Brilho'], ['cilios', 'Cílios'], ['normal', 'Normal'], ['feliz', 'Feliz'], ['serio', 'Sério']]} k="eyes" cols={5} /><span className="muted">Cor dos olhos</span><Sw list={EC} k="eyeColor" /></>}
-        {tab === 'rosto' && <><span className="muted">Boca</span><Ch list={[['sorriso', 'Sorriso'], ['risada', 'Risada'], ['neutro', 'Neutro'], ['lingua', 'Língua']]} k="mouth" /><span className="muted">Barba</span><Ch list={[['sem', 'Sem'], ['bigode', 'Bigode'], ['cavanhaque', 'Cavanhaque'], ['curta', 'Barba'], ['cheia', 'Barbona']]} k="barba" cols={5} /><div className="row"><button className={'chip' + (st.blush ? ' on' : '')} style={{ flex: 1 }} onClick={() => up('blush', !st.blush)}>Bochechas</button><button className={'chip' + (st.sardas ? ' on' : '')} style={{ flex: 1 }} onClick={() => up('sardas', !st.sardas)}>Sardas</button></div></>}
+        {tab === 'rosto' && <><span className="muted">Boca</span><Ch list={[['sorriso', 'Sorriso'], ['risada', 'Risada'], ['neutro', 'Neutro'], ['lingua', 'Língua']]} k="mouth" /><span className="muted">Barba</span><Ch list={[['sem', 'Sem'], ['bigode', 'Bigode'], ['cavanhaque', 'Cavanhaque'], ['curta', 'Barba'], ['cheia', 'Barbona']]} k="barba" cols={5} /><button className={'chip' + (st.sardas ? ' on' : '')} style={{ height: 44 }} onClick={() => up('sardas', !st.sardas)}>Sardas</button></>}
         {tab === 'estilo' && <><span className="muted">Calça</span><Sw list={PC} k="pants" /><span className="muted">Tênis</span><Sw list={SC} k="shoe" /><span className="muted">Sola</span><Sw list={SO} k="sole" /></>}
         {tab === 'itens' && <div className="grid3">{ITEMS.map(([k, l]) => <button key={k} className={'chip' + (st.acc[k] ? ' on' : '')} style={{ height: 44, borderRadius: 14 }} onClick={() => toggle(k)}>{l}</button>)}{LOCKED.map(([k, l]) => <button key={k} className={'chip' + (st.acc[k] ? ' on' : '')} disabled={!unlocked[k]} style={{ height: 44, borderRadius: 14, opacity: unlocked[k] ? 1 : 0.5 }} onClick={() => toggle(k)}>{unlocked[k] ? l : '🔒 ' + l}</button>)}</div>}
       </div>

@@ -10,7 +10,7 @@ export const MODALIDADES = [
   { id: 'promax', i: '⚡', nome: 'Circuito Pro Max', cats: [], time: 'Quantidade a definir', regras: ['As regras ainda vão ser divulgadas pela organização'] },
   { id: 'velocross', i: '🚲', nome: 'Velocross', cats: [], time: '4 jogadores', regras: ['Corrida de velocípede', 'Revezamento entre os 4 jogadores'] },
   { id: 'fifa', i: '🎮', nome: 'Futebol no videogame', cats: [], time: '2 jogadores, misto (homem e mulher)', regras: ['Partida de 10 minutos', 'Quem joga futebol de campo não pode jogar videogame'] },
-  { id: 'freefire', i: '📱', nome: 'Free Fire', cats: [], time: 'Quantidade a definir', regras: ['As regras ainda vão ser divulgadas pela organização'] },
+  { id: 'freefire', i: '📱', nome: 'Free Fire', cats: [], time: '4 jogadores', regras: ['Modo Contra Squad, 4 contra 4', 'As outras regras ainda vão ser divulgadas pela organização'] },
   { id: 'grito', i: '📣', nome: 'Grito de guerra', cats: [], time: 'A equipe toda', regras: ['Os juízes dão nota de 10 a 50', 'As notas definem a colocação'] },
   { id: 'mascote', i: '🐆', nome: 'Entrada do mascote', cats: [], time: 'Apresentação da equipe', regras: ['Até 2 minutos de apresentação', 'Os juízes dão nota de 10 a 50', 'As notas definem a colocação'] }
 ];
