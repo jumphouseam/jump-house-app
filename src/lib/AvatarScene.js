@@ -147,7 +147,6 @@ export default class AvatarScene {
     if (st.mouth === 'risada') { const mo = fa(new T.SphereGeometry(0.1, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), dark, 0, -0.22, 0.585); mo.scale.set(1.1, 1, 0.5); fa(new T.SphereGeometry(0.05, 12, 12), tongue, 0, -0.29, 0.6).scale.set(1.2, 0.6, 0.6); }
     if (st.mouth === 'neutro') { const mo = fa(new T.CapsuleGeometry(0.014, 0.09, 4, 8), lip, 0, -0.25, 0.6); mo.rotation.z = Math.PI / 2; }
     if (st.mouth === 'lingua') { const mo = fa(new T.TorusGeometry(0.07, 0.018, 8, 20, Math.PI), lip, 0, -0.24, 0.6); mo.rotation.z = Math.PI; fa(new T.SphereGeometry(0.045, 12, 12), tongue, 0.02, -0.31, 0.6).scale.set(1, 1.2, 0.5); }
-    if (st.blush) { const bl = new T.MeshStandardMaterial({ color: 0xff7a8a, transparent: true, opacity: 0.35, roughness: 1 }); [-1, 1].forEach((s) => fa(new T.SphereGeometry(0.085, 12, 12), bl, 0.37 * s, -0.17, 0.53).scale.z = 0.3); }
     if (st.sardas) { const fm = this.m(0x8a4a2a, { roughness: 1 }); [[-0.3, -0.1], [-0.22, -0.14], [-0.36, -0.16], [0.3, -0.1], [0.22, -0.14], [0.36, -0.16], [-0.27, -0.2], [0.27, -0.2]].forEach(([x, y]) => fa(new T.SphereGeometry(0.012, 6, 6), fm, x, y, 0.6 - Math.abs(x) * 0.25)); }
     const bm = this.m(this.HC[st.hairColor], { roughness: 0.9 });
     if (st.barba === 'bigode') { [-1, 1].forEach((s) => { const b = fa(new T.CapsuleGeometry(0.03, 0.1, 4, 8), bm, 0.06 * s, -0.19, 0.615); b.rotation.z = Math.PI / 2 + 0.25 * s; }); }
