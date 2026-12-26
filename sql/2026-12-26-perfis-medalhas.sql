@@ -49,9 +49,9 @@ begin
   insert into perfil_extra (user_id, cargo) values (p_user, nullif(trim(p_cargo), '')) on conflict (user_id) do update set cargo = excluded.cargo;
   perform auditar('dados', 'Mudou a função no perfil', (select full_name from profiles where id = p_user), null, nullif(trim(p_cargo), ''));
 end $$;
--- Camisas do avatar: as especiais são dadas pelo administrador geral; New Life e Full, por quem fez cada etapa.
+-- Camisas do avatar: as especiais são dadas pelo administrador geral. Quem fez o Atualizei New Life (ou o Full) ganha as duas camisas pretas.
 create function public.camisas_de(p_user uuid) returns text[] language sql stable security definer set search_path to 'public' as $$
-  select array_remove(array[(select camisa from perfil_extra where user_id = p.id), case when p.did_new_life then 'newlife' end, case when p.did_full then 'full' end], null) from profiles p where p.id = p_user $$;
+  select array_remove(array[(select camisa from perfil_extra where user_id = p.id)] || case when p.did_new_life or p.did_full then array['newlife','atualizei'] else '{}'::text[] end, null) from profiles p where p.id = p_user $$;
 create function public.minhas_camisas() returns text[] language sql stable security definer set search_path to 'public' as $$ select coalesce(camisas_de(auth.uid()), '{}') $$;
 create function public.definir_camisa(p_user uuid, p_camisa text) returns void language plpgsql security definer set search_path to 'public' as $$
 begin
@@ -62,7 +62,17 @@ end $$;
 create function public.camisa_de(p_user uuid) returns text language plpgsql stable security definer set search_path to 'public' as $$ begin if not is_staff() then raise exception 'negado'; end if; return (select camisa from perfil_extra where user_id = p_user); end $$;
 -- Tira do avatar a camisa que a pessoa não tem direito de usar.
 create function public.avatar_valido(p_user uuid, p_avatar jsonb) returns jsonb language sql stable security definer set search_path to 'public' as $$
-  select case when p_avatar ->> 'camisa' is null or p_avatar ->> 'camisa' = any (coalesce(camisas_de(p_user), '{}')) then coalesce(p_avatar, '{}'::jsonb) else p_avatar - 'camisa' end $$;
+  select case when coalesce(p_avatar ->> 'camisa', '') = 'equipe' then p_avatar
+    when p_avatar ->> 'camisa' = any (coalesce(camisas_de(p_user), '{}')) then p_avatar
+    else (coalesce(p_avatar, '{}'::jsonb) - 'camisa') || coalesce((select jsonb_build_object('camisa', camisa) from perfil_extra where user_id = p_user and camisa is not null), '{}'::jsonb) end $$;
+-- A pastora Larissa ainda não tem conta: quando for aprovada na administração, já entra com o moletom e a função.
+create function public.pastora_chegou() returns trigger language plpgsql security definer set search_path to 'public' as $$
+begin
+  if new.role in ('admin','observador') and old.role = 'jovem' and new.full_name ilike 'larissa terra nova%' then
+    insert into perfil_extra (user_id, cargo, camisa) values (new.id, 'Pastora da rede Jump', 'pastores') on conflict (user_id) do nothing; end if;
+  return null;
+end $$;
+create trigger pastora after update of role on public.profiles for each row execute function pastora_chegou();
 -- Foto de perfil visível pra todos: só pra administração. Jovem aparece com o avatar.
 create function public.minha_foto(p_caminho text) returns void language plpgsql security definer set search_path to 'public' as $$
 begin
@@ -108,6 +118,6 @@ create policy perfil_apagar on storage.objects for delete to authenticated using
 
 insert into public.perfil_extra (user_id, cargo) select id, case id when '8c256823-e1fd-48f2-a204-e4749ab15c09' then 'Líder da rede Jump' else 'Administrador do app' end from public.profiles where id in ('cb77e521-fed4-45b5-9adb-56d3a07cc2f1','8c256823-e1fd-48f2-a204-e4749ab15c09') on conflict do nothing;
 update public.perfil_extra set camisa = 'pastores' where user_id = '8c256823-e1fd-48f2-a204-e4749ab15c09';
-revoke all on function public.camisa_de(uuid), public.camisas_de(uuid), public.minhas_camisas(), public.definir_camisa(uuid,text), public.avatar_valido(uuid,jsonb), public.icone_squad(text), public.selo_do_squad(), public.lidera(bigint), public.definir_lider(bigint,uuid,boolean), public.dar_medalha(bigint,uuid,boolean), public.definir_cargo(uuid,text), public.minha_foto(text), public.ver_perfil(uuid), public.quem_faz(), public.meus_squads() from public, anon, authenticated;
+revoke all on function public.pastora_chegou(), public.camisa_de(uuid), public.camisas_de(uuid), public.minhas_camisas(), public.definir_camisa(uuid,text), public.avatar_valido(uuid,jsonb), public.icone_squad(text), public.selo_do_squad(), public.lidera(bigint), public.definir_lider(bigint,uuid,boolean), public.dar_medalha(bigint,uuid,boolean), public.definir_cargo(uuid,text), public.minha_foto(text), public.ver_perfil(uuid), public.quem_faz(), public.meus_squads() from public, anon, authenticated;
 grant execute on function public.camisa_de(uuid), public.minhas_camisas(), public.definir_camisa(uuid,text), public.definir_lider(bigint,uuid,boolean), public.dar_medalha(bigint,uuid,boolean), public.definir_cargo(uuid,text), public.minha_foto(text), public.ver_perfil(uuid), public.quem_faz(), public.meus_squads() to authenticated;
 commit;
