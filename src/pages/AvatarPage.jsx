@@ -32,7 +32,7 @@ export default function AvatarPage() {
   useEffect(() => { sc.current && sc.current.set(st); setSaved(false); setProva(null); }, [st]);
   // Item bloqueado: aparece no boneco por uns segundos, só pra ver. Não entra no avatar salvo.
   useEffect(() => { if (!prova || !sc.current) return; const { item, camisa } = prova; sc.current.set(camisa ? { ...st, camisa } : { ...st, acc: { ...st.acc, ...Object.fromEntries((EXCL[item] || []).map((x) => [x, false])), [item]: true } }); const t = setTimeout(() => { sc.current?.set(st); setProva(null); }, 6000); return () => clearTimeout(t); }, [prova]);
-  const Dica = () => prova && <p role="status" style={{ margin: 0, fontSize: 15 }}><b>🔒 {prova.camisa ? `Camisa ${CAMISAS[prova.camisa].nome}` : 'Boné Atualizei'}.</b> {prova.camisa ? 'Faz o Atualizei New Life e ela é tua.' : 'Faz o Atualizei Full e ele é teu.'} Já fez? Fala com a liderança pra liberar.</p>;
+  const Dica = () => prova && <p role="status" style={{ margin: 0, fontSize: 15 }}><b>🔒 {prova.camisa ? `Camisa ${CAMISAS[prova.camisa].nome}` : 'Boné Atualizei'}.</b> {prova.camisa ? `Faz o Atualizei ${prova.camisa === 'atualizei' ? 'Full' : 'New Life'} e ela é tua.` : 'Faz o Atualizei Full e ele é teu.'} Já fez? Fala com a liderança pra liberar.</p>;
   const trancadas = ['newlife', 'atualizei'].filter((k) => !cams.includes(k));
   useEffect(() => { supabase.from('profiles').select('avatar').eq('id', user.id).maybeSingle().then(({ data }) => setUnlocked(data?.avatar?.unlocked || {})); }, [user.id]);
   const up = (k, v) => setSt((o) => ({ ...o, [k]: v }));
