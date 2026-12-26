@@ -5,6 +5,7 @@ import { TEAMS } from '../lib/data.js';
 import Camera from '../components/Camera.jsx';
 import EscolheBairro from '../components/EscolheBairro.jsx';
 import { Caixa, Assina, assinou, VERSAO, Lgpd } from '../components/Assinatura.jsx';
+import { noPrazo } from '../lib/prazo.js';
 import LinksTermos from '../components/Termos.jsx';
 import Confetti from '../components/Confetti.jsx';
 
@@ -40,7 +41,7 @@ export default function Cadastro() {
   const lid = !adm && !vip && localStorage.getItem('jh_vip') === 'lider';
   const conv = !adm && !vip && !lid && inv === true && inviter;
   const finalTeam = conv ? inviter.team_id : team;
-  const ok = profile?.aut_status === 'ok'; const rel = profile?.aut_religioso;
+  const ok = profile?.aut_status === 'ok' || noPrazo(profile); const rel = profile?.aut_religioso;
   const fe = rel ? ['celula', 'caminhada'].concat(f.wantLeader ? ['lider'] : []) : [];
   const resto = ['whats'].concat(!vip && !lid ? ['convite'] : [], ['sexo', 'bairro', 'foto', 'equipe'], vip ? ['boss'] : lid ? ['bemlider'] : [], fe);
   // Primeiro a assinatura. O resto dos dados só é pedido depois que ela vale (e, se for menor, depois do responsável).
@@ -162,7 +163,7 @@ export default function Cadastro() {
           <Caixa v={f.terms} set={set('terms')} t="Li e aceito os Termos e a Política" obrig>Inclui a minha foto de cadastro, que só a administração vê.</Caixa>
           <Caixa v={f.autRel} set={set('autRel')} t="Autorizo os dados da minha caminhada na igreja" obrig>Célula, líder, New Life e Full. A lei trata como dado religioso, por isso a autorização é separada.</Caixa>
           <Caixa v={f.autCk} set={set('autCk')} t="Autorizo a selfie e a localização no check-in" obrig>Só na hora de marcar presença, pra confirmar que você está na igreja.</Caixa>
-          {isMinor && <div className="card stack"><b>Seu responsável</b><span className="muted">Você tem menos de 18 anos, então seu pai, sua mãe ou seu responsável também precisa assinar. Vamos te dar um link pra mandar no WhatsApp.</span>
+          {isMinor && <div className="card stack"><b>Seu responsável</b><span className="muted">Você tem menos de 18 anos, então seu pai, sua mãe ou seu responsável também precisa assinar. Você já entra hoje e tem 7 dias pra isso. O link pra mandar no WhatsApp fica na tela inicial.</span>
             <label className="lbl" htmlFor="rn">Nome do responsável</label><input id="rn" className="field" autoComplete="off" value={f.respNome} onChange={set('respNome')} placeholder="Nome e sobrenome" />
             <label className="lbl" htmlFor="rz">WhatsApp do responsável</label><input id="rz" className="field" type="tel" inputMode="tel" autoComplete="off" value={f.respZap} onChange={set('respZap')} placeholder="(92) 9 0000-0000" /></div>}
           {Assina({ v: f.ass, set: set('ass'), nome: f.full_name.trim() })}</>}</>}

@@ -9,6 +9,8 @@ import { VERSAO } from '../components/Assinatura.jsx';
 import { MinhaEscala } from '../components/Squads.jsx';
 import { GrupoDaEquipe } from '../components/Grupos.jsx';
 import { BotaoSac } from './Sac.jsx';
+import { AvisoResponsavel } from './Autorizar.jsx';
+import { noPrazo } from '../lib/prazo.js';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
@@ -37,6 +39,7 @@ export default function Home() {
     const load = () => supabase.from('ranking_equipes').select('*').order('total', { ascending: false }).then(({ data }) => data && setTeams(data));
     load(); const t = setInterval(load, 20000); return () => clearInterval(t);
   }, [party]);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   useEffect(() => {
     supabase.from('ranking_individual').select('total').eq('id', user.id).maybeSingle().then(({ data }) => setMyPts(Number(data?.total || 0)));
     supabase.from('aniversariantes_hoje').select('*').then(({ data }) => setBdays(data || []));
@@ -97,6 +100,7 @@ export default function Home() {
         <span style={{ padding: '8px 12px', borderRadius: 999, background: '#1A0B2E', border: '1.5px solid #F5F04E', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 14, color: '#F5F04E' }}>★ {myPts.toLocaleString('pt-BR')}</span>
       </div>
 
+      {!previa && noPrazo(profile) && <AvisoResponsavel profile={profile} refresh={refresh} />}
       <BotaoSac />
       <div style={{ height: 38, marginTop: 12 }} aria-live="polite">{ev && <div key={k} className="fade row" style={{ height: 38, borderRadius: 999, background: 'rgba(20,8,40,.72)', border: '1px solid rgba(245,240,78,.35)', padding: '0 6px', gap: 10 }}><span style={{ width: 26, height: 26, borderRadius: '50%', background: TEAMS[ev.team]?.texto || '#F5F04E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 12, color: '#12082A' }}>{ev.who[0]}</span><span style={{ flex: 1, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><b>{ev.who}</b> {ev.what}</span><span style={{ padding: '5px 9px', borderRadius: 999, background: '#F5F04E', color: '#12082A', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 10 }}>{ev.pts}</span></div>}</div>
 

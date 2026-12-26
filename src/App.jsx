@@ -23,6 +23,7 @@ import Codigo from './pages/Codigo.jsx';
 import Eventos from './pages/Eventos.jsx';
 import Pontos from './pages/Pontos.jsx';
 import Autorizar, { EsperandoResponsavel } from './pages/Autorizar.jsx';
+import { noPrazo } from './lib/prazo.js';
 import PedirAvisos from './components/PedirAvisos.jsx';
 import Admin from './pages/Admin.jsx';
 
@@ -91,8 +92,8 @@ function Gate() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></>
   );
-  if (!previa && profile.aut_status === 'pendente') return <EsperandoResponsavel profile={profile} refresh={refresh} signOut={signOut} />;
-  if (!previa && profile.aut_status !== 'ok') return <Cadastro />;
+  if (!previa && profile.aut_status === 'pendente' && !noPrazo(profile)) return <EsperandoResponsavel profile={profile} refresh={refresh} signOut={signOut} />;
+  if (!previa && profile.aut_status !== 'ok' && !noPrazo(profile)) return <Cadastro />;
   if (!profile.team_id || !profile.whatsapp || !profile.full_name) return <Cadastro />;
   if (!profile.onboarding_done && loc.pathname !== '/admin') return <Onboarding />;
   return (
