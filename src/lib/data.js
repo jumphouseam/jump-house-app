@@ -38,3 +38,5 @@ export const PRIZES = [
 ];
 // Medalhas ficam pra próxima atualização. Pra ligar tudo de volta: true.
 export const TEM_MEDALHAS = false;
+// Squads e escalas também ficam pra próxima atualização.
+export const TEM_SQUADS = false;

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
-import { TEAMS, CAMP, REASONS } from '../lib/data.js';
+import { TEAMS, CAMP, REASONS, TEM_SQUADS } from '../lib/data.js';
 import { useConfig, eventoAberto, eventoMaisTarde, fmt, hora } from '../lib/pontos.js';
 import ProximoEvento from '../components/ProximoEvento.jsx';
 import { VERSAO } from '../components/Assinatura.jsx';
@@ -111,7 +111,7 @@ export default function Home() {
       </div>
 
       <LigarAvisos />
-      {!previa && <MinhaEscala uid={user.id} />}
+      {TEM_SQUADS && !previa && <MinhaEscala uid={user.id} />}
       <GrupoDaEquipe team={profile.team_id} />
       <Link to="/acamp" className="btn purple" style={{ marginTop: 10, height: 50, fontSize: 13 }}>VER MODALIDADES E REGRAS</Link>
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import MeuEspaco from '../components/MeuEspaco.jsx';
 import { useAuth } from '../lib/auth.jsx';
-import { TEAMS, TEM_MEDALHAS } from '../lib/data.js';
+import { TEAMS, TEM_MEDALHAS, TEM_SQUADS } from '../lib/data.js';
 import Extrato from '../components/Extrato.jsx';
 import Squads, { MinhaEscala } from '../components/Squads.jsx';
 import Medalhas from '../components/Medalhas.jsx';
@@ -238,7 +238,7 @@ function Eventos() {
     {(list || []).map((e) => <div key={e.id} className="card stack" style={{ gap: 8 }}><b>{e.titulo}</b><span className="muted">{quando(e)}</span><div className="row"><button className="chip" onClick={() => abre(e)}>Editar</button><button className="chip" onClick={() => apaga(e.id)}>{del === e.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div></div>)}{list?.length === 0 && <p className="muted">Nenhum evento marcado.</p>}</div>;
 }
 function AbaHistorico() { return <Historico campos={CAMPOS} />; }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ['squads', 'Squads e escalas', Squads], ...(TEM_MEDALHAS ? [['medalhas', 'Medalhas', Medalhas]] : []), ['grupos', 'WhatsApp', Grupos], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ...(TEM_SQUADS ? [['squads', 'Squads e escalas', Squads]] : []), ...(TEM_MEDALHAS ? [['medalhas', 'Medalhas', Medalhas]] : []), ['grupos', 'WhatsApp', Grupos], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
 // Lembra a administração de escrever mais antes de acabar.
 function DevosAcabando({ abrir }) {
   const [d, setD] = useState(null);
@@ -256,7 +256,7 @@ export default function Admin() {
   return <div className="screen plain">{staff && <MeuEspaco />}<div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/eventos" className="chip" style={{ textDecoration: 'none' }}>Eventos</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><Link to="/perfil" className="chip on" style={{ textDecoration: 'none' }}>Meu perfil</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
     {sac.sou && t !== 'sac' && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setT('sac')}>{sac.n ? `SAC: ${sac.n} ESPERANDO RESPOSTA` : 'ABRIR O SAC'}</button>}
     {staff && <DevosAcabando abrir={() => setT('devos')} />}
-    {staff && <MinhaEscala uid={profile.id} />}
+    {TEM_SQUADS && staff && <MinhaEscala uid={profile.id} />}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}
     <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && k === 'adms') && (k !== 'historico' || aud) && (k !== 'sac' || sac.sou)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && !['squads', 'sac'].includes(t) && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads', 'sac'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
 }
