@@ -77,7 +77,7 @@ create function public.quem_faz() returns jsonb language plpgsql stable security
 begin
   if not exists (select 1 from profiles where id = auth.uid() and (team_id is not null or role in ('admin','observador'))) then raise exception 'negado'; end if;
   return jsonb_build_object(
-    'adm', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.full_name, 'cargo', e.cargo, 'foto', e.foto) order by (e.cargo is null), p.role, p.full_name) from profiles p left join perfil_extra e on e.user_id = p.id where p.role in ('admin','observador') and p.full_name is not null), '[]'),
+    'adm', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.full_name, 'cargo', e.cargo, 'foto', e.foto, 'avatar', coalesce(p.avatar, '{}'::jsonb)) order by (e.cargo is null), p.role, p.full_name) from profiles p left join perfil_extra e on e.user_id = p.id where p.role in ('admin','observador') and p.full_name is not null), '[]'),
     'squads', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'nome', s.nome, 'icone', s.icone, 'pessoas', (select count(*) from squad_membros where squad_id = s.id), 'lideres', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.full_name) order by p.full_name) from squad_membros m join profiles p on p.id = m.user_id where m.squad_id = s.id and m.lider and (p.role in ('admin','observador') or p.aut_religioso)), '[]')) order by s.nome) from squads s), '[]'));
 end $$;
 -- O que o líder vê: os squads dele, as pessoas e as medalhas do squad.

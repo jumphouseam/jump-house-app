@@ -8,6 +8,14 @@ export default class AvatarScene {
     this.mascot = team.img; this.teamName = team.name; this.linha = team.linha; this.rotY = -0.35; this.drag = null;
     this.init();
   }
+  // Uma imagem só do rosto, sem deixar nada rodando.
+  static async foto(state, team, lado = 160) {
+    const cv = document.createElement('canvas'), a = new AvatarScene(cv, state, team, lado, lado); cancelAnimationFrame(a.raf); a.dead = true;
+    await new Promise((ok) => setTimeout(ok, 350));
+    a.cam.fov = 15; a.cam.position.set(0, 2.25, 9.2); a.cam.lookAt(0, 2.17, 0); a.cam.updateProjectionMatrix(); a.root.rotation.y = -0.3; a.root.updateMatrixWorld(true);
+    if (a.corte) a.corte.copy(a.corteL).applyMatrix4(a.headG.matrixWorld);
+    a.r.render(a.sc, a.cam); const u = cv.toDataURL('image/png'); a.r.dispose(); a.r.forceContextLoss(); return u;
+  }
   set(state) { this.state = state; this.rebuild(); }
   dispose() { this.dead = true; if (this.raf) cancelAnimationFrame(this.raf); if (this.r) this.r.dispose(); }
   init() {
