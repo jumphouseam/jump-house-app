@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import Camera from '../components/Camera.jsx';
+import EscolheBairro from '../components/EscolheBairro.jsx';
 import { Caixa, Assina, assinou, VERSAO } from '../components/Assinatura.jsx';
 import LinksTermos from '../components/Termos.jsx';
 import Confetti from '../components/Confetti.jsx';
@@ -98,7 +99,7 @@ export default function Cadastro() {
         {cur === 'nasc' && <><span className="tag kick">Sobre você</span><h1 className="h1" style={{ fontSize: 26 }}>Quando você nasceu?</h1><label className="lbl" htmlFor="b">Data de nascimento</label><input id="b" className="field" inputMode="numeric" value={f.birth} onChange={(e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 8); if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4); else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2); set('birth')(v); }} placeholder="DD/MM/AAAA" /><p className="muted">No seu aniversário a Jump House inteira vai celebrar você!</p></>}
         {cur === 'sexo' && <><span className="tag kick">Sobre você</span><h1 className="h1" style={{ fontSize: 26 }}>Qual é o seu sexo?</h1><p className="muted">A gente usa pra montar as provas masculinas e femininas do Acamp. Só a administração vê.</p>
           <div className="row">{[['feminino', 'Feminino'], ['masculino', 'Masculino']].map(([v, l]) => <button key={v} aria-pressed={f.sexo === v} className={'chip' + (f.sexo === v ? ' on' : '')} style={{ flex: 1, height: 60, fontSize: 16 }} onClick={() => set('sexo')(v)}>{l}</button>)}</div></>}
-        {cur === 'bairro' && <><span className="tag kick">De onde você é</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu bairro?</h1><label className="lbl" htmlFor="ba">Só o bairro aparece no ranking</label><input id="ba" className="field" value={f.bairro} onChange={set('bairro')} placeholder="Ex.: Ponta Negra" /></>}
+        {cur === 'bairro' && <><span className="tag kick">De onde você é</span><h1 className="h1" style={{ fontSize: 26 }}>Qual o seu bairro?</h1><label className="lbl" htmlFor="ba">Só o bairro aparece no ranking</label><EscolheBairro id="ba" v={f.bairro} set={set('bairro')} /></>}
         {cur === 'foto' && <><span className="tag kick">Foto de perfil</span><h1 className="h1" style={{ fontSize: 26 }}>Sorria pra câmera!</h1>
           {selfie ? <div className="stack" style={{ alignItems: 'center' }}><img src={selfie.url} alt="Sua foto" style={{ width: 220, height: 220, borderRadius: '50%', border: '4px solid #F5F04E', objectFit: 'cover' }} /><button className="btn ghost" onClick={() => setSelfie(null)}>Tirar de novo</button></div>
             : <Camera onShot={(blob, url) => setSelfie({ blob, url })} />}
@@ -129,7 +130,7 @@ export default function Cadastro() {
           <div className="card stack"><b>Você está fazendo célula?</b><YN v={f.leadsCell} set={set('leadsCell')} /></div>
           {f.leadsCell && <><span className="lbl">Há quanto tempo você faz célula?</span><div className="row" style={{ flexWrap: 'wrap' }}>{TEMPOS.map((t) => <button key={t} className={'chip' + (f.cellSince === t ? ' on' : '')} onClick={() => set('cellSince')(t)}>{t}</button>)}</div>
           <span className="lbl">Qual dia da semana ela acontece?</span><div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 6 }}>{DIAS.map((d) => <button key={d} className={'chip' + (f.cellDay === d ? ' on' : '')} style={{ padding: 0, borderRadius: 12 }} onClick={() => set('cellDay')(d)}>{d}</button>)}</div>
-          <label className="lbl" htmlFor="cb">Em qual bairro é a sua célula?</label><input id="cb" className="field" value={f.cellBairro} onChange={set('cellBairro')} placeholder="Ex.: Tarumã" /></>}
+          <label className="lbl" htmlFor="cb">Em qual bairro é a sua célula?</label><EscolheBairro id="cb" v={f.cellBairro} set={set('cellBairro')} /></>}
           <p className="muted">Um líder da Jump House vai confirmar seu cadastro como líder.</p></>}
         {cur === 'boss' && T && <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
           <Confetti /><span className="tag kick">Coordenador da rede</span>
