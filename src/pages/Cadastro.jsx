@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import Camera from '../components/Camera.jsx';
 import EscolheBairro from '../components/EscolheBairro.jsx';
-import { Caixa, Assina, assinou, VERSAO } from '../components/Assinatura.jsx';
+import { Caixa, Assina, assinou, VERSAO, Lgpd } from '../components/Assinatura.jsx';
 import LinksTermos from '../components/Termos.jsx';
 import Confetti from '../components/Confetti.jsx';
 
@@ -50,7 +50,7 @@ export default function Cadastro() {
     nome: f.full_name.trim().split(' ').length >= 2, whats: f.whatsapp.replace(/\D/g, '').length >= 10, convite: inv === false || (inv === true && inviter),
     nasc: (() => { const m = f.birth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && +m[2] < 13 && +m[3] > 1920 && d < new Date(); })(), sexo: Boolean(f.sexo), bairro: f.bairro.trim().length > 1, foto: Boolean(selfie), equipe: Boolean(finalTeam),
     boss: true, bemlider: true, celula: f.inCell === false || (f.inCell === true && f.disc.trim().length > 1), caminhada: f.nl !== null && f.full !== null && f.wantLeader !== null, lider: f.leadsCell === false || (f.leadsCell === true && f.cellBairro && f.cellSince && f.cellDay),
-    termos: f.terms && assinou(f.ass, f.full_name) && !(menor12 && !adm) && (adm || !isMinor || (f.respNome.trim().length > 2 && f.respZap.replace(/\D/g, '').length >= 10))
+    termos: f.terms && (adm || (f.autRel && f.autCk)) && assinou(f.ass, f.full_name) && !(menor12 && !adm) && (adm || !isMinor || (f.respNome.trim().length > 2 && f.respZap.replace(/\D/g, '').length >= 10))
   }[cur];
 
   const save = async () => {
@@ -158,9 +158,10 @@ export default function Cadastro() {
         {cur === 'termos' && !adm && <><span className="tag kick">Termos e privacidade</span><h1 className="h1" style={{ fontSize: 26 }}>Antes de continuar, lê e assina</h1>
           {menor12 ? <p className="card" style={{ fontSize: 16, lineHeight: 1.6 }}>O app é pra quem tem 12 anos ou mais. Fala com a liderança da Jump House: você continua muito bem-vindo nos encontros!</p> : <>
           <p style={{ margin: 0, fontSize: 16 }}>Toque pra ler: <LinksTermos meio=" · " /></p>
+          <Lgpd />
           <Caixa v={f.terms} set={set('terms')} t="Li e aceito os Termos e a Política" obrig>Inclui a minha foto de cadastro, que só a administração vê.</Caixa>
-          <Caixa v={f.autRel} set={set('autRel')} t="Autorizo os dados da minha caminhada na igreja">Célula, líder, New Life e Full. A lei trata como dado religioso, então você escolhe.</Caixa>
-          <Caixa v={f.autCk} set={set('autCk')} t="Autorizo a selfie e a localização no check-in">Só na hora de marcar presença. Sem isso, o check-in não funciona.</Caixa>
+          <Caixa v={f.autRel} set={set('autRel')} t="Autorizo os dados da minha caminhada na igreja" obrig>Célula, líder, New Life e Full. A lei trata como dado religioso, por isso a autorização é separada.</Caixa>
+          <Caixa v={f.autCk} set={set('autCk')} t="Autorizo a selfie e a localização no check-in" obrig>Só na hora de marcar presença, pra confirmar que você está na igreja.</Caixa>
           {isMinor && <div className="card stack"><b>Seu responsável</b><span className="muted">Você tem menos de 18 anos, então seu pai, sua mãe ou seu responsável também precisa assinar. Vamos te dar um link pra mandar no WhatsApp.</span>
             <label className="lbl" htmlFor="rn">Nome do responsável</label><input id="rn" className="field" autoComplete="off" value={f.respNome} onChange={set('respNome')} placeholder="Nome e sobrenome" />
             <label className="lbl" htmlFor="rz">WhatsApp do responsável</label><input id="rz" className="field" type="tel" inputMode="tel" autoComplete="off" value={f.respZap} onChange={set('respZap')} placeholder="(92) 9 0000-0000" /></div>}

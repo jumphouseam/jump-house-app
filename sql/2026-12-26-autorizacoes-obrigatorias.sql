@@ -1,0 +1,1 @@
+-- 26/12/2026: assinar_termos e autorizar_menor só aceitam com as três autorizações marcadas (erro falta_autorizacao). Aplicado no banco.

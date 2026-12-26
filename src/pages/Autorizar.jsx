@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
-import { Caixa, Assina, VERSAO } from '../components/Assinatura.jsx';
+import { Caixa, Assina, Lgpd, VERSAO } from '../components/Assinatura.jsx';
 import LinksTermos from '../components/Termos.jsx';
 // Página que o responsável abre pelo link. Não precisa de conta.
 export default function Autorizar() {
@@ -17,12 +17,13 @@ export default function Autorizar() {
     <h1 className="h1" style={{ fontSize: 26, lineHeight: 1.15 }}>{d.nome} quer usar o app da Jump House</h1>
     <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6 }}>A Jump House é a rede de jovens do MIR Sede, em Manaus. No aplicativo, o jovem participa de uma equipe, marca presença, lê o devocional e soma pontos. Por ter menos de 18 anos, precisa da sua autorização.</p>
     <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6 }}>Os outros usuários veem o nome, o bairro, a equipe, os pontos e o dia do aniversário. O telefone, as fotos e as respostas ficam só com a administração. Leia: <LinksTermos meio=" · " /></p>
+    <Lgpd resp />
     <Caixa v={uso} set={setUso} t="Autorizo o uso do aplicativo" obrig>Cadastro, foto de identificação, equipe, pontos, devocional e avisos.</Caixa>
-    {d.religioso && <Caixa v={rel} set={setRel} t="Autorizo os dados da caminhada na igreja">Se participa de célula, quem é o líder e se fez o New Life e o Full. A lei trata como dado religioso.</Caixa>}
-    <Caixa v={ck} set={setCk} t="Autorizo a selfie e a localização no check-in">Usadas só na hora de confirmar a presença.</Caixa>
+    <Caixa v={rel} set={setRel} t="Autorizo os dados da caminhada na igreja" obrig>Se participa de célula, quem é o líder e se fez o New Life e o Full. A lei trata como dado religioso, por isso a autorização é separada.</Caixa>
+    <Caixa v={ck} set={setCk} t="Autorizo a selfie e a localização no check-in" obrig>Usadas só na hora de confirmar a presença.</Caixa>
     <span className="lbl">Você é</span><div className="row">{['Mãe', 'Pai', 'Responsável legal'].map((x) => <button key={x} className={'chip' + (quem === x ? ' on' : '')} style={{ flex: 1, height: 48 }} onClick={() => setQuem(x)}>{x}</button>)}</div>
     {Assina({ v: nome, set: setNome, dica: 'Seu nome e sobrenome' })}
-    <button className="btn" disabled={!uso || !quem || nome.trim().split(' ').length < 2 || busy} onClick={vai}>{busy ? 'REGISTRANDO...' : 'ASSINAR E AUTORIZAR'}</button>{err && <p role="alert">{err}</p>}
+    <button className="btn" disabled={!uso || !rel || !ck || !quem || nome.trim().split(' ').length < 2 || busy} onClick={vai}>{busy ? 'REGISTRANDO...' : 'ASSINAR E AUTORIZAR'}</button>{err && <p role="alert">{err}</p>}
   </> });
 }
 export function EsperandoResponsavel({ profile, refresh, signOut }) {
