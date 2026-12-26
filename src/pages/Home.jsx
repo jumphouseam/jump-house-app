@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, CAMP, REASONS, TEM_SQUADS } from '../lib/data.js';
-import { useConfig, eventoAberto, eventoMaisTarde, fmt, hora } from '../lib/pontos.js';
+import { useConfig, fmt } from '../lib/pontos.js';
 import ProximoEvento from '../components/ProximoEvento.jsx';
 import { VERSAO } from '../components/Assinatura.jsx';
 import { MinhaEscala } from '../components/Squads.jsx';
@@ -52,8 +52,8 @@ export default function Home() {
     });
   }, [user.id]);
   const domingo = new Date(now).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Manaus' }) === 'Sun';
-  const ev2 = eventoAberto(cfg, now); const ev3 = ev2 ? null : eventoMaisTarde(cfg, now); const vale = ev2 || ev3 ? pt.presenca_evento : domingo ? pt.presenca_domingo : pt.presenca_jump;
-  const tipo = ev2 ? 'evento' : domingo ? 'domingo' : 'jump'; const feito = Boolean(feitos?.includes(tipo) || (feitos?.length && !ev2)); const marca = () => setFeitos((x) => [...(x || []), tipo]);
+  const vale = domingo ? pt.presenca_domingo : pt.presenca_jump;
+  const tipo = domingo ? 'domingo' : 'jump'; const feito = Boolean(feitos?.length); const marca = () => setFeitos((x) => [...(x || []), tipo]);
   const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
   const maxT = Math.max(1, ...teams.map((t) => Number(t.total)));
   const ev = feed.length ? feed[k % feed.length] : null;
@@ -68,7 +68,7 @@ export default function Home() {
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
       const { data, error } = await supabase.rpc('checkin_jump', { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_selfie: up.error ? null : path });
       setCk(null);
-      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { marca(); setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else { if (data === 'ja_fez_hoje') marca(); setMsg(data === 'fora_do_horario' && ev3 ? `O check-in abre hoje, às ${hora(ev3.inicio)}.` : MSG[data] || data); }
+      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { marca(); setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else { if (data === 'ja_fez_hoje') marca(); setMsg(MSG[data] || data); }
     }, () => { setCk(null); setMsg('Libere a localização pra fazer o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 });
   };
   const doCelula = (blob) => {
@@ -123,7 +123,7 @@ export default function Home() {
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#7BE08A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E3A18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l5 5L20 7" /></svg></span>
         <span><b style={{ fontFamily: 'Unbounded', fontSize: 15 }}>CHECK-IN REALIZADO</b><br /><span style={{ fontSize: 13 }}>Sua presença de hoje já tá contada</span></span></div> : <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => (previa || profile.aut_checkin ? setCk('cam') : setPede(true))} disabled={Boolean(ck) || feitos === null}>
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#5B16A0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F04E" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3.5" /></svg></span>
-        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : ev2 ? 'CHECK-IN ABERTO!' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{ev2 ? `${ev2.nome} · até ${hora(ev2.fim)}` : ev3 ? `${ev3.nome} · abre hoje, ${hora(ev3.inicio)}` : domingo ? 'Culto de domingo · das 17h às 19h' : 'Selfie + localização · Sábado, 19h15 às 20h30'}</span></span><span>+{fmt(vale)}</span>
+        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{domingo ? 'Culto de domingo · das 17h às 19h' : 'Selfie + localização · Sábado, 19h15 às 20h30'}</span></span><span>+{fmt(vale)}</span>
       </button>}
 
       <div className="grid2" style={{ marginTop: 10, gap: 8 }} aria-label="Dias de check-in">{[['Sábado', 'Jump House', '19h15 às 20h30', pt.presenca_jump, 'Sat'], ['Domingo', 'Culto', '17h às 19h', pt.presenca_domingo, 'Sun']].map(([d, n, h, v, k2]) => { const e = new Date(now).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Manaus' }) === k2; return <div key={d} style={{ borderRadius: 18, padding: '10px 12px', background: 'rgba(20,8,40,.72)', border: e ? '2px solid #F5F04E' : '1px solid rgba(201,184,240,.35)' }}><div className="row" style={{ justifyContent: 'space-between' }}><b style={{ fontSize: 15 }}>{d}{e ? ' (hoje)' : ''}</b><b style={{ color: '#F5F04E', fontSize: 16 }}>+{fmt(v)}</b></div><span className="muted" style={{ fontSize: 13 }}>{n}, {h}</span></div>; })}</div>

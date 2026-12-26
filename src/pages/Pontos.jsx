@@ -19,7 +19,6 @@ export default function Pontos() {
         <p className="muted" style={{ margin: 0, fontSize: 15 }}>Tudo o que você faz soma pra você e pra sua equipe.</p>
         <Item i="📸" t="Presença na Jump House" d="Check-in com selfie, no sábado, das 19h15 às 20h30" v={`+${fmt(p.presenca_jump)}`} />
         <Item i="⛪" t="Culto de domingo" d="Check-in com selfie, das 17h às 19h" v={`+${fmt(p.presenca_domingo)}`} />
-        <Item i="⚡" t="Encontro especial" d="Quando a liderança abre um check-in extra" v={`+${fmt(p.presenca_evento)}`} />
         <Item i="📖" t="Devocional do dia" d="Acertando todas as perguntas. Abre depois do primeiro check-in" v={`+${fmt(p.devocional)}`} />
         <Item i="🏠" t="Célula realizada" d="Só pro líder, 1 por semana, com aprovação" v={`+${fmt(p.celula)}`} />
         <Link to="/acamp" className="card" style={{ textDecoration: 'none', color: '#FFFDF6', borderColor: 'rgba(245,240,78,.5)' }}><div className="row" style={{ gap: 14 }}><span style={{ fontSize: 28 }} aria-hidden="true">🏆</span><span style={{ flex: 1 }}><b>Provas do Acamp Games</b><br /><span className="muted" style={{ fontSize: 13 }}>Os pontos vão direto pra equipe</span></span><span className="tag" style={{ fontSize: 14 }}>REGRAS ›</span></div><div className="row" style={{ marginTop: 12, justifyContent: 'space-between' }}>{[1, 2, 3, 4].map((n) => <span key={n} style={{ textAlign: 'center' }}><span className="muted" style={{ fontSize: 12 }}>{n}º lugar</span><br /><b style={{ fontFamily: 'Unbounded', color: '#F5F04E' }}>+{fmt(p['podio_' + n])}</b></span>)}</div></Link>

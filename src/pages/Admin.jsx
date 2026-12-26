@@ -15,7 +15,7 @@ import { EXTRAS, PENAS } from '../lib/extras.js';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import { useEventos, quando } from '../lib/eventos.js';
 import { MODALIDADES } from '../lib/acamp.js';
-import { PADRAO, eventoAberto, eventoFuturo, hora, useConfig } from '../lib/pontos.js';
+import { PADRAO, hora, useConfig } from '../lib/pontos.js';
 
 function Leaders() {
   const [list, setList] = useState([]);
@@ -83,7 +83,7 @@ function Devos() {
     <button className="btn" disabled={!d.dev_date || !d.title} onClick={save}>SALVAR DEVOCIONAL</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
-const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_domingo', 'Culto de domingo'], ['presenca_evento', 'Encontro especial'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração'], ...EXTRAS.map(([k, , n]) => [k, 'Extra: ' + n]), ...PENAS.map(([k, , n]) => [k, 'Penalidade: ' + n])];
+const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_domingo', 'Culto de domingo'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração'], ...EXTRAS.map(([k, , n]) => [k, 'Extra: ' + n]), ...PENAS.map(([k, , n]) => [k, 'Penalidade: ' + n])];
 function Valores() {
   const { s, reload } = useConfig(); const [v, setV] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { if (s && !v) setV({ ...PADRAO, ...(s.pontos || {}) }); }, [s, v]);
@@ -94,16 +94,6 @@ function Valores() {
   return <div className="stack"><p className="muted">O que você mudar aqui aparece na hora pros jovens. Vale dos próximos pontos em diante: o que já foi ganho não muda.</p>
     {CAMPOS.map(([k, l]) => <label key={k} className="row" style={{ justifyContent: 'space-between' }}><b style={{ flex: 1, fontSize: 14 }}>{l}</b><input className="field" style={{ width: 96, textAlign: 'center', padding: 0 }} inputMode="decimal" value={v[k]} onChange={(e) => { setMsg(''); setV({ ...v, [k]: e.target.value }); }} /></label>)}
     <button className="btn" disabled={!ok} onClick={save}>SALVAR PONTUAÇÃO</button>{msg && <p className="muted">{msg}</p>}<p className="muted">Os resultados do Acamp são lançados na aba Provas.</p></div>;
-}
-function Especial() {
-  const { s, reload } = useConfig(15000); const ev = eventoAberto(s); const fut = eventoFuturo(s); const [nome, setNome] = useState('Encontro de Líderes'); const [h, setH] = useState(3); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
-  const abrir = () => { setBusy(true); setMsg('Pegando sua localização...'); navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.rpc('abrir_evento', { p_nome: nome, p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_horas: h }); setMsg(error ? 'Não deu pra abrir.' : 'Check-in aberto! O botão da galera muda sozinho em até 20 segundos.'); setBusy(false); reload(); }, () => { setBusy(false); setMsg('Libere a localização pra abrir o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 }); };
-  const fechar = async () => { const { error } = await supabase.rpc('fechar_evento'); setMsg(error ? 'Não deu pra fechar.' : 'Check-in especial fechado.'); reload(); };
-  return <div className="card stack" style={{ borderColor: '#F5F04E' }}><b>Check-in especial</b>
-    {ev ? <><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>ABERTO</b>: {ev.nome}, até {hora(ev.fim)}. Vale a até {ev.raio} m do local.</p><button className="btn ghost" onClick={fechar}>FECHAR CHECK-IN</button></>
-      : fut ? <><p className="muted" style={{ margin: 0 }}><b style={{ color: '#F5F04E' }}>AGENDADO</b>: {fut.nome}, dia {new Date(fut.inicio).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Manaus' })}, das {hora(fut.inicio)} às {hora(fut.fim)}{fut.local ? `, no ${fut.local}` : ''}. Abre e fecha sozinho.</p><button className="btn ghost" onClick={fechar}>CANCELAR AGENDAMENTO</button></>
-      : <><p className="muted" style={{ margin: 0 }}>Pra qualquer dia e lugar. Chegue no local e toque em abrir: vale a até 300 m de onde você estiver.</p><input className="field" aria-label="Nome do encontro" value={nome} maxLength={40} onChange={(e) => setNome(e.target.value)} /><div className="row">{[1, 2, 3, 5].map((x) => <button key={x} className={'chip' + (h === x ? ' on' : '')} style={{ flex: 1 }} onClick={() => setH(x)}>{x}h</button>)}</div><button className="btn" disabled={busy} onClick={abrir}>ABRIR CHECK-IN AQUI</button></>}
-    {msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}</div>;
 }
 // Avisos que saem sozinhos. Desligar serve pra semana sem culto, por exemplo.
 function Automaticos() {
@@ -128,7 +118,7 @@ function Config() {
   const [s, setS] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { supabase.from('settings').select('*').eq('id', 1).single().then(({ data }) => setS(data)); }, []);
   const here = () => navigator.geolocation.getCurrentPosition(async (p) => { const { error } = await supabase.from('settings').update({ church_lat: p.coords.latitude, church_lng: p.coords.longitude }).eq('id', 1); setMsg(error ? 'Erro ao salvar.' : 'Local da igreja salvo!'); setS({ ...s, church_lat: p.coords.latitude, church_lng: p.coords.longitude }); }, () => setMsg('Libere a localização.'), { enableHighAccuracy: true });
-  return <div className="stack"><Especial /><b style={{ marginTop: 10 }}>Check-in da semana</b><div className="card" style={{ fontSize: 15, lineHeight: 1.7 }}><b>Sábado, Jump House</b>: 19h15 às 20h30<br /><b>Domingo, culto</b>: 17h às 19h<br /><span className="muted">Abre e fecha sozinho, no mesmo lugar.</span></div><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
+  return <div className="stack"><b>Check-in da semana</b><div className="card" style={{ fontSize: 15, lineHeight: 1.7 }}><b>Sábado, Jump House</b>: 19h15 às 20h30<br /><b>Domingo, culto</b>: 17h às 19h<br /><span className="muted">Abre e fecha sozinho, no mesmo lugar.</span></div><p className="muted">Local do check-in: {s?.church_lat ? `${s.church_lat.toFixed(5)}, ${s.church_lng.toFixed(5)} (raio ${s.church_radius_m} m)` : 'ainda não definido'}</p><p className="muted">Vá até o centro do templo da MIR Sede e toque no botão abaixo pra gravar o local.</p><button className="btn" onClick={here}>USAR MINHA LOCALIZAÇÃO ATUAL</button>{msg && <p className="muted">{msg}</p>}</div>;
 }
 function Jovens() {
   const { profile: eu } = useAuth(); const [busca, setBusca] = useState(''); const [erro, setErro] = useState('');
