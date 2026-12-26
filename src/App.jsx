@@ -14,6 +14,7 @@ import Premios from './pages/Premios.jsx';
 const AvatarPage = lazy(() => import('./pages/AvatarPage.jsx'));
 import Sobre from './pages/Sobre.jsx';
 import Devocional from './pages/Devocional.jsx';
+import Perfil from './pages/Perfil.jsx';
 import Sac from './pages/Sac.jsx';
 import Acamp from './pages/Acamp.jsx';
 import Codigo from './pages/Codigo.jsx';
@@ -73,6 +74,9 @@ function Gate() {
   if (staff) return (
     <><PedirAvisos /><Routes>
       <Route path="/" element={<Admin />} />
+      <Route path="/perfil" element={<Perfil />} />
+      <Route path="/perfil/:id" element={<Perfil />} />
+      <Route path="/avatar" element={<Suspense fallback={<div className="screen" />}><AvatarPage /></Suspense>} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/jump" element={<Sobre />} />
       <Route path="/eventos" element={<Eventos />} />
@@ -87,6 +91,8 @@ function Gate() {
   return (
     <>{previa ? <BarraPrevia /> : <PedirAvisos />}<Routes>
       <Route path="/sac" element={<Sac />} />
+      <Route path="/perfil" element={<Perfil />} />
+      <Route path="/perfil/:id" element={<Perfil />} />
       <Route path="/" element={<Home />} />
       <Route path="/ranking" element={<Ranking />} />
       <Route path="/premios" element={<Premios />} />

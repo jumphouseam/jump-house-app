@@ -12,9 +12,9 @@ const items = [['/', 'Início', I.home], ['/ranking', 'Ranking', I.rank], ['/eve
 export default function Nav() {
   const { profile } = useAuth();
   const staff = ['admin', 'observador'].includes(profile?.role) && profile?.wants_admin && !profile?.team_id;
-  const list = staff ? [['/', 'Painel', I.home], ['/ranking', 'Ranking', I.rank], ['/eventos', 'Eventos', I.eventos], ['/acamp', 'Acamp', I.acamp], ['/jump', 'Jump House', I.info]] : items;
+  const list = staff ? [['/', 'Painel', I.home], ['/ranking', 'Ranking', I.rank], ['/eventos', 'Eventos', I.eventos], ['/acamp', 'Acamp', I.acamp], ['/jump', 'Jump', I.info], ['/perfil', 'Perfil', I.avatar]] : items;
   return (
-    <nav className="nav" aria-label="Menu principal" style={staff ? { gridTemplateColumns: 'repeat(5,1fr)' } : undefined}>
+    <nav className="nav" aria-label="Menu principal" style={staff ? { gridTemplateColumns: 'repeat(6,1fr)' } : undefined}>
       {list.map(([to, label, d]) => (
         <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'on' : '')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>

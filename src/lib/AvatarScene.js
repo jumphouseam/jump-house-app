@@ -5,7 +5,7 @@ export default class AvatarScene {
     this.cv = canvas; this.state = state; this.w = w; this.h = h;
     this.tc = parseInt(team.color.slice(1), 16); this.tcs = team.color;
     const c = new THREE.Color(team.color); c.multiplyScalar(0.8); this.tcd = c.getHex();
-    this.mascot = team.img; this.teamName = team.name; this.rotY = -0.35; this.drag = null;
+    this.mascot = team.img; this.teamName = team.name; this.linha = team.linha; this.rotY = -0.35; this.drag = null;
     this.init();
   }
   set(state) { this.state = state; this.rebuild(); }
@@ -254,7 +254,7 @@ export default class AvatarScene {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     let fs = 96; ctx.font = '900 ' + fs + 'px Unbounded, Arial Black, sans-serif'; while (ctx.measureText(nome).width > 470 && fs > 40) { fs -= 4; ctx.font = '900 ' + fs + 'px Unbounded, Arial Black, sans-serif'; }
     ctx.lineWidth = 14; ctx.strokeStyle = '#2A0B52'; ctx.strokeText(nome, 256, 82); ctx.fillStyle = '#F5F04E'; ctx.fillText(nome, 256, 82);
-    ctx.font = '800 40px Arial, sans-serif'; ctx.fillStyle = '#2A0B52'; ctx.fillText('EQUIPE ' + this.teamName.toUpperCase(), 256, 166);
+    ctx.font = '800 40px Arial, sans-serif'; ctx.fillStyle = '#2A0B52'; ctx.fillStyle = this.linha ? '#F5F04E' : '#2A0B52'; ctx.fillText(this.linha || 'EQUIPE ' + this.teamName.toUpperCase(), 256, 166);
     this.nameTex.needsUpdate = true;
   }
   get SK() { return ['#FBE2CF', '#F3D2B8', '#EBC09D', '#DDA77E', '#C98B5E', '#B47548', '#9A5F38', '#7E4A2A', '#653920', '#4D2A17', '#3B1F11', '#F0C9A8']; }

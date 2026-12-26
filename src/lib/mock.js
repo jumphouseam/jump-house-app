@@ -104,6 +104,14 @@ export const mockSupabase = {
     if (name === 'sac_conversa') return { data: S.find((c) => c.id === a.p_id)?.msgs || null, error: null };
     if (name === 'sac_responder') { const c = S.find((x) => x.id === a.p_id); c.msgs.push({ id: Date.now(), de: 'equipe', nome: db.profiles.find((p) => p.id === me)?.full_name, texto: a.p_texto, hora: hh.toISOString() }); c.espera = false; c.nova = true; save(); return { data: null, error: null }; }
     if (name === 'sac_encerrar') { Object.assign(S.find((x) => x.id === a.p_id), { encerrada: true, espera: false }); save(); return { data: null, error: null }; }
+    const Px = (id) => db.profiles.find((x) => x.id === id), sm = db.squad_membros || (db.squad_membros = []), md = db.medalhas || (db.medalhas = []), mp = db.medalha_pessoas || (db.medalha_pessoas = []), pe = db.perfil_extra || (db.perfil_extra = {}), sqs = db.squads || (db.squads = []);
+    if (name === 'definir_lider') { const x = sm.find((y) => y.squad_id === a.p_squad && y.user_id === a.p_user); if (x) x.lider = a.p_on; save(); return { data: null, error: null }; }
+    if (name === 'dar_medalha') { if (a.p_on) mp.push({ medalha_id: a.p_medalha, user_id: a.p_user, dado_por: me, em: new Date().toISOString() }); else db.medalha_pessoas = mp.filter((x) => !(x.medalha_id === a.p_medalha && x.user_id === a.p_user)); save(); return { data: null, error: null }; }
+    if (name === 'definir_cargo') { pe[a.p_user] = { ...pe[a.p_user], cargo: a.p_cargo }; save(); return { data: null, error: null }; }
+    if (name === 'minha_foto') { pe[me] = { ...pe[me], foto: a.p_caminho }; save(); return { data: null, error: null }; }
+    if (name === 'ver_perfil') { const p = Px(a.p_id); if (!p) return { data: null, error: null }; const adm = p.role !== 'jovem' && !p.team_id; return { data: { id: p.id, nome: p.full_name, equipe: p.team_id || null, avatar: p.avatar || {}, adm, pontos: db.points.filter((x) => x.user_id === p.id).reduce((s, x) => s + Number(x.amount), 0), cargo: pe[p.id]?.cargo || null, foto: pe[p.id]?.foto || null, lider_celula: Boolean(p.is_cell_leader), escondido: false, squads: sm.filter((x) => x.user_id === p.id).map((x) => ({ ...sqs.find((s) => s.id === x.squad_id), lider: Boolean(x.lider) })), medalhas: mp.filter((x) => x.user_id === p.id).map((x) => ({ ...md.find((d) => d.id === x.medalha_id), em: x.em, por: Px(x.dado_por)?.full_name })) }, error: null }; }
+    if (name === 'quem_faz') return { data: { adm: db.profiles.filter((p) => ['admin', 'observador'].includes(p.role) && !p.team_id && p.full_name).map((p) => ({ id: p.id, nome: p.full_name, cargo: pe[p.id]?.cargo, foto: pe[p.id]?.foto })), squads: sqs.map((s) => ({ ...s, pessoas: sm.filter((x) => x.squad_id === s.id).length, lideres: sm.filter((x) => x.squad_id === s.id && x.lider).map((x) => ({ id: x.user_id, nome: Px(x.user_id)?.full_name })) })) }, error: null };
+    if (name === 'meus_squads') return { data: sm.filter((x) => x.user_id === me && x.lider).map((x) => { const s = sqs.find((y) => y.id === x.squad_id), ds = md.filter((d) => d.squad_id === s.id); return { ...s, medalhas: ds, pessoas: sm.filter((y) => y.squad_id === s.id && y.user_id !== me).map((y) => ({ id: y.user_id, nome: Px(y.user_id).full_name, equipe: Px(y.user_id).team_id, tem: mp.filter((z) => z.user_id === y.user_id && ds.some((d) => d.id === z.medalha_id)).map((z) => z.medalha_id) })) }; }), error: null };
     if (name === 'pode_auditar') return { data: true, error: null };
     if (name === 'assinar_termos') { const id = (Date.now() - new Date(a.p_nasc)) / 31557600000; if (id < 12) return { error: { message: 'menor_de_12' } }; Object.assign(eu, { full_name: a.p_nome, birth_date: a.p_nasc, aut_status: id < 18 ? 'pendente' : 'ok', aut_religioso: a.p_religioso, aut_checkin: a.p_checkin, guardian: a.p_resp }); save(); return { data: { status: eu.aut_status }, error: null }; }
     if (name === 'meu_link_responsavel') return { data: '11111111-1111-4111-8111-111111111111', error: null };
@@ -116,7 +124,7 @@ export const mockSupabase = {
     return { data: null };
   },
   functions: { invoke: async () => ({ data: { demo: true } }) },
-  storage: { from: () => ({ upload: async (p) => ({ data: { path: p }, error: null }), createSignedUrl: async () => ({ data: { signedUrl: null } }) }) }
+  storage: { from: () => ({ upload: async (p, b) => { (window.__fotos = window.__fotos || {})[p] = URL.createObjectURL(b); return { data: { path: p }, error: null }; }, createSignedUrl: async (p) => ({ data: { signedUrl: window.__fotos?.[p] || (/^img\//.test(p) ? p : null) } }) }) }
 };
 function login() {
   const id = 'me-' + uid();

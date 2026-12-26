@@ -1,6 +1,7 @@
 import React from 'react';
 import { TEAMS, LEADERS } from '../lib/data.js';
 import { useAuth } from '../lib/auth.jsx';
+import QuemFaz from '../components/QuemFaz.jsx';
 import Nav from '../components/Nav.jsx';
 const Plate = ({ t, n, purple }) => (
   <div style={{ width: '100%', marginTop: -8, position: 'relative', padding: '8px 6px', borderRadius: 12, background: purple ? '#2A0B52' : '#16261A', border: `2px solid ${purple ? '#F5F04E' : '#CDB98A'}`, textAlign: 'center' }}>
@@ -36,6 +37,7 @@ export default function Sobre() {
             <div className="grid2" style={{ width: '100%' }}>{people.map(([n, img], i) => <div key={n} className="stack" style={{ alignItems: 'center', gap: 0 }}><img className="float" src={img} alt={n} style={{ width: '100%', height: 200, objectFit: 'contain', objectPosition: 'bottom', animationDelay: `${i * 0.8}s` }} /><Plate t="LÍDER" n={n} /></div>)}</div>
           </section>); })}
       </div>
+      <QuemFaz />
       <button className="btn ghost" style={{ marginTop: 24 }} onClick={signOut}>Sair da conta</button>
       <Nav />
     </div>

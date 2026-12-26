@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
-import { TEAMS } from '../lib/data.js';
+import { ADM, TEAMS } from '../lib/data.js';
 import AvatarScene from '../lib/AvatarScene.js';
 import Nav from '../components/Nav.jsx';
 
@@ -22,7 +22,7 @@ const EXCL = { bone: ['gorro', 'faixa', 'coroa'], gorro: ['bone', 'faixa', 'coro
 const DEF = { skin: 3, hair: 'franja', hairColor: 1, eyes: 'brilho', eyeColor: 0, mouth: 'sorriso', barba: 'sem', sardas: false, pants: 0, shoe: 0, sole: 0, acc: {} };
 
 export default function AvatarPage() {
-  const { user, profile, refresh, previa } = useAuth(); const T = TEAMS[profile.team_id];
+  const { user, profile, refresh, previa } = useAuth(); const T = TEAMS[profile.team_id] || ADM;
   const cv = useRef(null); const sc = useRef(null);
   const [st, setSt] = useState({ ...DEF, ...(profile.avatar || {}), nome: profile.full_name.split(' ')[0] });
   const [tab, setTab] = useState('cabelo'); const [unlocked, setUnlocked] = useState({}); const [saved, setSaved] = useState(false);
@@ -37,7 +37,7 @@ export default function AvatarPage() {
   const drag = { onPointerDown: (e) => { sc.current.drag = { x: e.clientX, r: sc.current.rotY }; }, onPointerMove: (e) => { const d = sc.current.drag; if (d) sc.current.rotY = d.r + (e.clientX - d.x) * 0.012; }, onPointerUp: () => { sc.current.drag = null; }, onPointerLeave: () => { sc.current.drag = null; } };
   return (
     <div className="screen">
-      <div className="row" style={{ justifyContent: 'space-between' }}><span><span className="tag" style={{ color: T.texto }}>Equipe {T.name}</span><h1 className="h1" style={{ fontSize: 24 }}>Seu avatar</h1></span><button className="chip on" onClick={save}>{saved ? 'SALVO ✓' : 'SALVAR'}</button></div>
+      <div className="row" style={{ justifyContent: 'space-between' }}><span><span className="tag" style={{ color: T.texto }}>{T === ADM ? T.name : `Equipe ${T.name}`}</span><h1 className="h1" style={{ fontSize: 24 }}>Seu avatar</h1></span><button className="chip on" onClick={save}>{saved ? 'SALVO ✓' : 'SALVAR'}</button></div>
       <canvas ref={cv} width={780} height={700} {...drag} role="img" aria-label="Seu avatar 3D, arraste para girar" style={{ width: '100%', maxWidth: 420, aspectRatio: '390/350', display: 'block', margin: '0 auto', touchAction: 'none' }} />
       <div className="card" style={{ padding: 4, display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 3 }}>{[['pele', 'Pele'], ['cabelo', 'Cabelo'], ['olhos', 'Olhos'], ['rosto', 'Rosto'], ['estilo', 'Estilo'], ['itens', 'Itens']].map(([k, l]) => <button key={k} onClick={() => setTab(k)} style={{ height: 38, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 11, background: tab === k ? '#F5F04E' : 'transparent', color: tab === k ? '#1A0B2E' : '#D9D3BE' }}>{l}</button>)}</div>
       <div className="card stack" style={{ marginTop: 10 }}>

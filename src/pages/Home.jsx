@@ -89,9 +89,9 @@ export default function Home() {
       {ck === 'cam' && <div className="overlay"><h2 className="h2">Selfie do check-in</h2><Camera onShot={(b) => doCheckin(b)} label="FAZER CHECK-IN" /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}
 
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <Link to="/avatar" className="row" style={{ textDecoration: 'none', color: '#FFFDF6' }}>
+        <Link to="/perfil" className="row" aria-label="Abrir meu perfil" style={{ textDecoration: 'none', color: '#FFFDF6' }}>
           <span style={{ width: 48, height: 48, borderRadius: '50%', background: T.grad, border: '2px solid #F5F04E', overflow: 'hidden' }}><img src={T.img} alt="" style={{ width: 80, marginLeft: -16 }} /></span>
-          <span><span className="tag" style={{ color: T.texto, fontSize: 16 }}>Equipe {T.name}</span><br /><b>Fala, {profile.full_name.split(' ')[0]}!</b></span>
+          <span><span className="tag" style={{ color: T.texto, fontSize: 16 }}>Equipe {T.name}</span><br /><b>Fala, {profile.full_name.split(' ')[0]}! ›</b></span>
         </Link>
         <span style={{ padding: '8px 12px', borderRadius: 999, background: '#1A0B2E', border: '1.5px solid #F5F04E', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 14, color: '#F5F04E' }}>★ {myPts.toLocaleString('pt-BR')}</span>
       </div>
