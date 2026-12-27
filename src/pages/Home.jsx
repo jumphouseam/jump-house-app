@@ -15,11 +15,12 @@ import LigarAvisos from '../components/LigarAvisos.jsx';
 import Nav from '../components/Nav.jsx';
 import Camera from '../components/Camera.jsx';
 import Confetti from '../components/Confetti.jsx';
+import PedirLocal, { pegarLocal } from '../components/PedirLocal.jsx';
 
 const MSG = { fora_do_local_evento: 'Você precisa estar no local do encontro pra fazer esse check-in.', sem_equipe: 'Termina o cadastro e escolhe sua equipe primeiro.', fora_do_horario: 'O check-in abre no sábado, das 19h15 às 20h30, e no domingo, das 17h às 19h.', fora_do_local: 'Você precisa estar na igreja (MIR Sede) pra fazer o check-in.', local_nao_configurado: 'O local da igreja ainda não foi configurado pelos admins.', ja_fez_hoje: 'Você já fez o check-in de hoje! Bora pra cima!', sem_selfie: 'Falta a selfie.' };
 
 export default function Home() {
-  const { user, profile, previa, refresh } = useAuth(); const [pede, setPede] = useState(false); const T = TEAMS[profile.team_id];
+  const { user, profile, previa, refresh } = useAuth(); const [pede, setPede] = useState(false); const [local, setLocal] = useState(null); const T = TEAMS[profile.team_id];
   const { s: cfg, p: pt } = useConfig(20000);
   const [won, setWon] = useState(0); const [feitos, setFeitos] = useState(null);
   const [now, setNow] = useState(Date.now()); const [teams, setTeams] = useState([]); const [myPts, setMyPts] = useState(0);
@@ -52,6 +53,10 @@ export default function Home() {
     });
   }, [user.id]);
   const domingo = new Date(now).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Manaus' }) === 'Sun';
+  // O horário vem do banco, pra tela acompanhar quando os admins estendem.
+  const hh = (t, d) => { const [h, m] = (t || d).split(':'); return Number(h) + 'h' + (m === '00' ? '' : m); };
+  const sab = hh(cfg?.checkin_start, '19:15') + ' às ' + hh(cfg?.checkin_end, '20:30'); const dom = hh(cfg?.domingo_inicio, '17:00') + ' às ' + hh(cfg?.domingo_fim, '19:00');
+  const foraDeHora = `O check-in abre no sábado, das ${sab}, e no domingo, das ${dom}.`;
   const vale = domingo ? pt.presenca_domingo : pt.presenca_jump;
   const tipo = domingo ? 'domingo' : 'jump'; const feito = Boolean(feitos?.length); const marca = () => setFeitos((x) => [...(x || []), tipo]);
   const diff = Math.max(0, CAMP - now); const pad = (n) => String(n).padStart(2, '0');
@@ -59,25 +64,29 @@ export default function Home() {
   const ev = feed.length ? feed[k % feed.length] : null;
   const link = `${window.location.origin}${import.meta.env.BASE_URL}c/${profile.invite_code}`;
 
+  // Se a localização falhar, a selfie fica guardada aqui e a tela pede a permissão de novo.
+  const semLocal = (tipoCk, blob) => (motivo) => { setCk(null); setLocal((x) => ({ motivo, blob, tipo: tipoCk, vezes: (x?.vezes || 0) + 1 })); };
   const doCheckin = (blob) => {
     if (previa) { setCk(null); marca(); setWon(Number(vale)); setParty(true); return; }
     setCk('loc');
-    navigator.geolocation.getCurrentPosition(async (pos) => {
+    pegarLocal(async (pos) => {
       setCk('send');
       const path = `${user.id}/checkin-${Date.now()}.jpg`;
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
       const { data, error } = await supabase.rpc('checkin_jump', { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_selfie: up.error ? null : path });
       setCk(null);
-      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { marca(); setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else { if (data === 'ja_fez_hoje') marca(); setMsg(MSG[data] || data); }
-    }, () => { setCk(null); setMsg('Libere a localização pra fazer o check-in.'); }, { enableHighAccuracy: true, timeout: 15000 });
+      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { marca(); setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else if (data === 'fora_do_local') { semLocal('jump', blob)('longe'); return; } else { if (data === 'ja_fez_hoje') marca(); setMsg(data === 'fora_do_horario' ? foraDeHora : MSG[data] || data); }
+      setLocal(null);
+    }, semLocal('jump', blob));
   };
   const doCelula = (blob) => {
-    navigator.geolocation.getCurrentPosition(async (pos) => {
+    setCk('loc');
+    pegarLocal(async (pos) => {
       const path = `${user.id}/celula-${Date.now()}.jpg`;
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
       const { data } = await supabase.rpc('checkin_celula', { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_selfie: up.error ? null : path });
-      setCk(null); setMsg(data === 'enviado_para_aprovacao' ? 'Célula enviada! Assim que um líder aprovar, os pontos caem pra você.' : 'Não deu pra enviar a célula.');
-    }, () => { setCk(null); setMsg('Libere a localização pra enviar a célula.'); });
+      setCk(null); setLocal(null); setMsg(data === 'enviado_para_aprovacao' ? 'Célula enviada! Assim que um líder aprovar, os pontos caem pra você.' : 'Não deu pra enviar a célula.');
+    }, semLocal('cel', blob));
   };
   const share = async () => {
     if (previa) { setMsg('Na prévia o convite não é enviado. Cada jovem tem o próprio link.'); return; }
@@ -90,6 +99,7 @@ export default function Home() {
       {msg && <div className="toast" onClick={() => setMsg('')}>{msg}</div>}
       {party && <div className="overlay" onClick={() => setParty(false)}><Confetti /><span className="tag">Check-in feito</span><h1 className="h1 pop" style={{ fontSize: 54 }}>UHUL!</h1><span className="pop" style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 24, color: '#F5F04E', animationDelay: '.25s' }}>ISSO É JUMP!</span><img className="pop float" src={T.img} alt="" style={{ height: 280 }} /><div className="pop" style={{ padding: '10px 18px', borderRadius: 20, background: '#F5F04E', color: '#1A0B2E', fontFamily: 'Unbounded', fontWeight: 900, fontSize: 34, animationDelay: '.6s' }}>+{fmt(won)}</div><button className="btn" style={{ marginTop: 16 }}>BORA!</button></div>}
       {pede && <div className="overlay" role="dialog" aria-modal="true"><h2 className="h2">Selfie e localização</h2><p style={{ fontSize: 16, lineHeight: 1.5, maxWidth: 320 }}>O check-in usa uma selfie e a sua localização na hora, pra confirmar que você está no lugar. Você não autorizou isso no cadastro.</p><button className="btn" onClick={async () => { const { error } = await supabase.rpc('autorizar_checkin', { p_versao: VERSAO }); setPede(false); if (error) setMsg('Quem autoriza é o seu responsável. Fala com a liderança da Jump House.'); else { await refresh(); setCk('cam'); } }}>AUTORIZO</button><button className="btn ghost" onClick={() => setPede(false)}>Agora não</button></div>}
+      {local && <PedirLocal motivo={local.motivo} vezes={local.vezes} busy={ck === 'loc' || ck === 'send'} onTentar={() => (local.tipo === 'cel' ? doCelula : doCheckin)(local.blob)} onSair={() => setLocal(null)} />}
       {ck === 'cam' && <div className="overlay"><h2 className="h2">Selfie do check-in</h2><Camera onShot={(b) => doCheckin(b)} label="FAZER CHECK-IN" /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}
 
       <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -123,10 +133,10 @@ export default function Home() {
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#7BE08A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0E3A18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 13l5 5L20 7" /></svg></span>
         <span><b style={{ fontFamily: 'Unbounded', fontSize: 15 }}>CHECK-IN REALIZADO</b><br /><span style={{ fontSize: 13 }}>Sua presença de hoje já tá contada</span></span></div> : <button className="btn pulse" style={{ marginTop: 12, height: 66, justifyContent: 'flex-start', padding: '0 18px' }} onClick={() => (previa || profile.aut_checkin ? setCk('cam') : setPede(true))} disabled={Boolean(ck) || feitos === null}>
         <span style={{ width: 40, height: 40, borderRadius: 12, background: '#5B16A0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F04E" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3.5" /></svg></span>
-        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{domingo ? 'Culto de domingo · das 17h às 19h' : 'Selfie + localização · Sábado, 19h15 às 20h30'}</span></span><span>+{fmt(vale)}</span>
+        <span style={{ flex: 1, textAlign: 'left' }}>{ck === 'loc' ? 'PEGANDO LOCALIZAÇÃO...' : ck === 'send' ? 'ENVIANDO...' : 'FAZER CHECK-IN'}<br /><span style={{ fontFamily: 'Sora', fontSize: 12, fontWeight: 600, color: '#3A2A55' }}>{domingo ? `Culto de domingo · das ${dom}` : `Selfie + localização · Sábado, ${sab}`}</span></span><span>+{fmt(vale)}</span>
       </button>}
 
-      <div className="grid2" style={{ marginTop: 10, gap: 8 }} aria-label="Dias de check-in">{[['Sábado', 'Jump House', '19h15 às 20h30', pt.presenca_jump, 'Sat'], ['Domingo', 'Culto', '17h às 19h', pt.presenca_domingo, 'Sun']].map(([d, n, h, v, k2]) => { const e = new Date(now).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Manaus' }) === k2; return <div key={d} style={{ borderRadius: 18, padding: '10px 12px', background: 'rgba(20,8,40,.72)', border: e ? '2px solid #F5F04E' : '1px solid rgba(201,184,240,.35)' }}><div className="row" style={{ justifyContent: 'space-between' }}><b style={{ fontSize: 15 }}>{d}{e ? ' (hoje)' : ''}</b><b style={{ color: '#F5F04E', fontSize: 16 }}>+{fmt(v)}</b></div><span className="muted" style={{ fontSize: 13 }}>{n}, {h}</span></div>; })}</div>
+      <div className="grid2" style={{ marginTop: 10, gap: 8 }} aria-label="Dias de check-in">{[['Sábado', 'Jump House', sab, pt.presenca_jump, 'Sat'], ['Domingo', 'Culto', dom, pt.presenca_domingo, 'Sun']].map(([d, n, h, v, k2]) => { const e = new Date(now).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Manaus' }) === k2; return <div key={d} style={{ borderRadius: 18, padding: '10px 12px', background: 'rgba(20,8,40,.72)', border: e ? '2px solid #F5F04E' : '1px solid rgba(201,184,240,.35)' }}><div className="row" style={{ justifyContent: 'space-between' }}><b style={{ fontSize: 15 }}>{d}{e ? ' (hoje)' : ''}</b><b style={{ color: '#F5F04E', fontSize: 16 }}>+{fmt(v)}</b></div><span className="muted" style={{ fontSize: 13 }}>{n}, {h}</span></div>; })}</div>
 
       {profile.is_cell_leader && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setCk('cel')} disabled={Boolean(ck)}>CÉLULA DA SEMANA REALIZADA · +{fmt(pt.celula)}</button>}
       {ck === 'cel' && <div className="overlay"><h2 className="h2">Selfie em grupo da célula</h2><Camera onShot={(b) => doCelula(b)} label="ENVIAR CÉLULA" /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}
