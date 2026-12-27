@@ -1,6 +1,8 @@
 import React from 'react';
 import { TEAMS, LEADERS } from '../lib/data.js';
 import { useAuth } from '../lib/auth.jsx';
+import { Link } from 'react-router-dom';
+import { useLideres } from '../components/SeloLider.jsx';
 import Nav from '../components/Nav.jsx';
 const Plate = ({ t, n, purple }) => (
   <div style={{ width: '100%', marginTop: -8, position: 'relative', padding: '8px 6px', borderRadius: 12, background: purple ? '#2A0B52' : '#16261A', border: `2px solid ${purple ? '#F5F04E' : '#CDB98A'}`, textAlign: 'center' }}>
@@ -8,7 +10,11 @@ const Plate = ({ t, n, purple }) => (
     <div style={{ fontFamily: 'Big Shoulders Display', fontWeight: 900, fontSize: 18, lineHeight: 1, color: '#F3E7C6', textTransform: 'uppercase' }}>{n}</div>
   </div>
 );
+// Liga a foto do líder ao cadastro dele: mesma equipe e pelo menos um nome igual.
+const partes = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter((x) => x.length > 3);
+const achaPerfil = (lids, team, n) => { const a = partes(n); return lids.filter((l) => l.equipe === team).map((l) => [partes(l.nome).filter((x) => a.includes(x)).length, l.id]).sort((x, y) => y[0] - x[0]).find((x) => x[0] > 0)?.[1]; };
 export default function Sobre() {
+  const [lids] = useLideres();
   const { signOut } = useAuth();
   return (
     <div className="screen">
@@ -35,7 +41,7 @@ export default function Sobre() {
         {LEADERS.map(({ team, people }) => { const T = TEAMS[team]; return (
           <section key={team} className="card stack" style={{ alignItems: 'center', background: `radial-gradient(90% 70% at 50% 35%, ${T.color}88, transparent 75%), rgba(10,26,14,.55)`, borderColor: 'rgba(205,185,138,.35)' }}>
             <img src={T.title} alt={`Equipe ${T.name}`} style={{ height: 44 }} />
-            <div className="grid2" style={{ width: '100%' }}>{people.map(([n, img], i) => <div key={n} className="stack" style={{ alignItems: 'center', gap: 0 }}><img className="float" src={img} alt={n} style={{ width: '100%', height: 200, objectFit: 'contain', objectPosition: 'bottom', animationDelay: `${i * 0.8}s` }} /><Plate t="LÍDER" n={n} /></div>)}</div>
+            <div className="grid2" style={{ width: '100%' }}>{people.map(([n, img], i) => { const pid = achaPerfil(lids, team, n); const Tag = pid ? Link : 'div'; return <Tag key={n} {...(pid ? { to: `/perfil/${pid}`, 'aria-label': `Ver o perfil de ${n}` } : {})} className="stack" style={{ alignItems: 'center', gap: 0, color: 'inherit', textDecoration: 'none' }}><img className="float" src={img} alt={n} style={{ width: '100%', height: 200, objectFit: 'contain', objectPosition: 'bottom', animationDelay: `${i * 0.8}s` }} /><Plate t="LÍDER" n={n} />{pid && <span style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: '#F5F04E' }}>Ver perfil ›</span>}</Tag>; })}</div>
           </section>); })}
       </div>
       <button className="btn ghost" style={{ marginTop: 24 }} onClick={signOut}>Sair da conta</button>

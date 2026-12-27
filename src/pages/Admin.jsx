@@ -1,3 +1,4 @@
+import { CARGO_LIDER, useLideres } from '../components/SeloLider.jsx';
 import { useOcupado } from '../lib/atualiza.js';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -19,12 +20,27 @@ import { useEventos, quando } from '../lib/eventos.js';
 import { MODALIDADES } from '../lib/acamp.js';
 import { PADRAO, hora, useConfig } from '../lib/pontos.js';
 
+function LideresEquipe() {
+  const [lids, load] = useLideres(); const [ps, setPs] = useState([]); const [q, setQ] = useState(''); const [conf, setConf] = useState(null); const [msg, setMsg] = useState('');
+  useEffect(() => { supabase.from('profiles').select('id,full_name,team_id').eq('role', 'jovem').not('team_id', 'is', null).order('full_name').then(({ data }) => setPs(data || [])); }, []);
+  const sem = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const muda = async (p, on) => { if (conf !== p.id) { setConf(p.id); return; } setConf(null); const { error } = await supabase.rpc('definir_cargo', { p_user: p.id, p_cargo: on ? CARGO_LIDER : '' }); setMsg(error ? 'Não deu pra salvar.' : on ? 'Selo entregue!' : 'Selo retirado.'); setQ(''); load(); };
+  const achou = q.trim().length > 1 ? ps.filter((p) => !lids.some((l) => l.id === p.id) && sem(p.full_name).includes(sem(q))).slice(0, 6) : [];
+  return <><h2 className="h2" style={{ margin: 0 }}>Líderes das equipes</h2><p className="muted" style={{ margin: 0 }}>Quem está aqui aparece com o selo dourado no perfil e no ranking.</p>
+    {Object.values(TEAMS).map((t) => <div key={t.id} className="card stack" style={{ gap: 8 }}><b style={{ color: t.texto }}>{t.name}</b>{lids.filter((l) => l.equipe === t.id).map((l) => <div key={l.id} className="row"><Link to={`/perfil/${l.id}`} style={{ flex: 1, color: '#fff', fontWeight: 700 }}>{l.nome}</Link><button className="chip" onClick={() => muda(l, false)}>{conf === l.id ? 'Confirmar' : 'Tirar selo'}</button></div>)}{!lids.some((l) => l.equipe === t.id) && <span className="muted">Ninguém ainda.</span>}</div>)}
+    <input className="field" aria-label="Procurar jovem" placeholder="Digite um nome pra dar o selo" value={q} onChange={(e) => { setQ(e.target.value); setMsg(''); }} />{achou.map((p) => <button key={p.id} className="chip" style={{ height: 'auto', minHeight: 44, textAlign: 'left', borderRadius: 14 }} onClick={() => muda(p, true)}>{conf === p.id ? 'Toque de novo pra confirmar: ' : '+ '}{p.full_name} · {TEAMS[p.team_id]?.name}</button>)}{msg && <p role="status" style={{ margin: 0 }}>{msg}</p>}</>;
+}
 function Leaders() {
   const [list, setList] = useState([]);
-  const load = () => supabase.from('profiles').select('id,full_name,team_id,celula,cell_bairro,cell_since,cell_day,whatsapp').eq('wants_cell_leader', true).eq('is_cell_leader', false).then(({ data }) => setList(data || []));
+  const load = () => supabase.from('profiles').select('id,full_name,team_id,celula,cell_bairro,cell_since,cell_day,whatsapp,leads_cell').eq('wants_cell_leader', true).eq('is_cell_leader', false).then(({ data }) => setList(data || []));
   useEffect(() => { load(); }, []);
   const ok = async (id) => { await supabase.from('profiles').update({ is_cell_leader: true }).eq('id', id); load(); };
-  return <div className="stack">{!list.length && <p className="muted">Nenhum líder esperando aprovação.</p>}{list.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">Equipe {TEAMS[p.team_id]?.name} · Célula {p.celula || '-'} · {p.cell_bairro} · {p.cell_day} · {p.cell_since}</span><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => ok(p.id)}>APROVAR COMO LÍDER</button></div>)}</div>;
+  const [ver, setVer] = useState(false); const [todos, setTodos] = useState(false); const com = list.filter((p) => p.leads_cell), sem = list.length - com.length, mostra = todos ? list : com;
+  return <div className="stack"><LideresEquipe />
+    <h2 className="h2" style={{ marginTop: 14 }}>Líderes de célula</h2><p className="muted" style={{ margin: 0 }}>São os jovens que disseram no cadastro que estão com uma célula aberta. Aprovar libera pra eles o check-in da célula da semana, que vale pontos. Não tem ligação com liderar equipe.</p>
+    {com.length ? <button className="btn ghost" onClick={() => setVer(!ver)}>{ver ? 'Esconder' : `Ver ${com.length} ${com.length === 1 ? 'pedido' : 'pedidos'}`}</button> : <p className="muted">Nenhum pedido esperando.</p>}
+    {sem > 0 && <button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => { setTodos(!todos); setVer(!todos); }}>{todos ? 'Só quem tem célula aberta' : `Mostrar também os ${sem} formados sem célula`}</button>}
+    {ver && mostra.map((p) => <div key={p.id} className="card stack"><b>{p.full_name}</b><span className="muted">Equipe {TEAMS[p.team_id]?.name} · Célula {p.celula || '-'} · {p.cell_bairro} · {p.cell_day} · {p.cell_since}</span><span className="muted">{p.whatsapp}</span><button className="btn" onClick={() => ok(p.id)}>APROVAR COMO LÍDER DE CÉLULA</button></div>)}</div>;
 }
 function Celulas() {
   const [list, setList] = useState([]);

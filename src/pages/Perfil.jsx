@@ -8,6 +8,7 @@ import Medalha, { iconeDoSquad } from '../components/Medalha.jsx';
 import FotoPerfil, { enviarFoto } from '../components/FotoPerfil.jsx';
 import MeusSquads from '../components/MeusSquads.jsx';
 import Extrato from '../components/Extrato.jsx';
+import SeloLider, { CARGO_LIDER } from '../components/SeloLider.jsx';
 import Nav from '../components/Nav.jsx';
 const Boneco = lazy(() => import('../components/Boneco.jsx'));
 const dia = (d) => new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Manaus' });
@@ -31,7 +32,7 @@ export default function Perfil() {
         {p.adm && <FotoPerfil foto={p.foto} nome={p.nome} t={92} />}
         <h1 className="h1" style={{ fontSize: 25, lineHeight: 1.1, margin: 0 }}>{p.nome}</h1>
         <span style={{ padding: '7px 16px', borderRadius: 999, fontWeight: 800, fontSize: 15, background: p.adm ? '#F5F04E' : 'rgba(10,6,20,.65)', color: p.adm ? '#1A0B2E' : T.texto }}>{p.adm ? p.cargo || 'Administração' : `Equipe ${T.name}`}</span>
-        {!p.adm && p.cargo && <b>{p.cargo}</b>}
+        {!p.adm && p.cargo && (p.cargo === CARGO_LIDER ? <SeloLider /> : <b>{p.cargo}</b>)}
       </div>
     </div>
     {eu && p.adm && <><input ref={arq} type="file" accept="image/*" hidden onChange={troca} /><button className="btn ghost" style={{ marginTop: 10 }} disabled={busy} onClick={() => arq.current.click()}>{busy ? 'ENVIANDO...' : p.foto ? 'Trocar foto' : 'Colocar minha foto'}</button><p className="muted" style={{ margin: '6px 4px 0', fontSize: 14 }}>Essa foto aparece pra todo mundo que usa o app.</p></>}{msg && <p role="status">{msg}</p>}
