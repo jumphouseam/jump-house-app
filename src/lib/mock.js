@@ -134,7 +134,7 @@ export const mockSupabase = {
     return { data: null };
   },
   functions: { invoke: async () => ({ data: { demo: true } }) },
-  storage: { from: () => ({ upload: async (p, b) => { (window.__fotos = window.__fotos || {})[p] = URL.createObjectURL(b); return { data: { path: p }, error: null }; }, createSignedUrl: async (p) => ({ data: { signedUrl: window.__fotos?.[p] || (/^img\//.test(p) ? p : null) } }) }) }
+  storage: { from: () => ({ upload: async (p, b) => { (window.__fotos = window.__fotos || {})[p] = URL.createObjectURL(b); return { data: { path: p }, error: null }; }, createSignedUrls: async (ps) => ({ data: ps.map((p) => ({ path: p, signedUrl: window.__fotos?.[p] || (/^img\//.test(p) ? p : null) })) }), createSignedUrl: async (p) => ({ data: { signedUrl: window.__fotos?.[p] || (/^img\//.test(p) ? p : null) } }) }) }
 };
 function login() {
   const id = 'me-' + uid();
