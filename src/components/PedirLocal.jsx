@@ -17,13 +17,14 @@ const TXT = {
   nao_achou: ['Seu celular não achou onde você está', 'Confere se a localização está ligada e chega mais perto de uma porta ou janela.', 'TENTAR DE NOVO'],
   longe: ['O celular diz que você está longe da igreja', 'Se você está no MIR Sede, liga a localização precisa e tenta de novo.', 'TENTAR DE NOVO'],
 };
-export default function PedirLocal({ motivo, vezes, busy, onTentar, onSair }) {
+export default function PedirLocal({ motivo, vezes, busy, onTentar, onSair, onAjuda }) {
   const [abre, setAbre] = useState(false); const [t, d, b] = TXT[motivo] || TXT.negou; const passos = abre || vezes > 1;
   return <div className="overlay" role="dialog" aria-modal="true" aria-label={t} style={{ justifyContent: 'flex-start', overflowY: 'auto', paddingTop: 'calc(env(safe-area-inset-top) + 48px)' }}>
     <span style={{ fontSize: 56 }} aria-hidden="true">📍</span>
     <h2 className="h1" style={{ fontSize: 25, lineHeight: 1.15, margin: 0 }}>{t}</h2>
     <p style={{ fontSize: 17, lineHeight: 1.5, maxWidth: 340, margin: 0 }}>{d}</p>
     <button className="btn pulse" style={{ marginTop: 10, width: '100%', maxWidth: 340, flexShrink: 0 }} disabled={busy} onClick={onTentar}>{busy ? 'PROCURANDO...' : b}</button>
+    {onAjuda && <button className="btn ghost" style={{ width: '100%', maxWidth: 340, flexShrink: 0, borderWidth: 2 }} disabled={busy} onClick={onAjuda}>🆘 ESTOU NA IGREJA, PEDIR AJUDA</button>}
     {passos ? <div className="card" style={{ textAlign: 'left', maxWidth: 340, width: '100%', flexShrink: 0 }}><b style={{ fontSize: 16 }}>Não apareceu a pergunta? Faz assim:</b><ol style={{ margin: '10px 0 0', paddingLeft: 22, fontSize: 16, lineHeight: 1.5 }}>{PASSOS.map((p) => <li key={p} style={{ marginBottom: 8 }}>{p}</li>)}</ol></div>
       : <button className="btn ghost" style={{ width: '100%', maxWidth: 340, flexShrink: 0 }} onClick={() => setAbre(true)}>Não apareceu a pergunta</button>}
     <button className="btn ghost" style={{ width: '100%', maxWidth: 340, flexShrink: 0 }} disabled={busy} onClick={onSair}>Agora não</button>

@@ -89,6 +89,8 @@ export const mockSupabase = {
       if (db.devotional_answers.some((x) => x.user_id === me && x.devotional_id === d.id)) return { error: { message: 'ja' } };
       db.devotional_answers.push({ user_id: me, devotional_id: d.id, score: sc }); if (sc) give(me, sc, 'devocional'); save(); return { data: sc };
     }
+    if (name === 'pedir_ajuda_checkin') { const t = db.ajuda_checkin || (db.ajuda_checkin = []); t.push({ id: Date.now(), user_id: me, kind: 'jump', event_date: today(), foto: a.p_foto, motivo: a.p_motivo, status: 'pendente', created_at: new Date().toISOString() }); save(); return { data: 'enviado', error: null }; }
+    if (name === 'decidir_ajuda_checkin') { const x = db.ajuda_checkin.find((y) => y.id === a.p_id); x.status = a.p_ok ? 'ok' : 'recusado'; if (a.p_ok) { db.checkins.push({ id: Date.now(), user_id: x.user_id, kind: x.kind, event_date: x.event_date, status: 'ok' }); give(x.user_id, 10, 'presenca_jump'); } save(); return { data: 'ok', error: null }; }
     if (name === 'approve_celula') { const c = db.checkins.find((x) => x.id === a.p_checkin); if (c) { c.status = a.p_ok ? 'ok' : 'rejeitado'; if (a.p_ok) give(c.user_id, 20, 'celula'); save(); } return { data: null }; }
     const eu = db.profiles.find((x) => x.id === me);
     if (name === 'responder_escala') { const x = db.escala_pessoas.find((y) => y.escala_id === a.p_escala && y.user_id === me); x.status = a.p_vou ? 'confirmado' : 'recusado'; save(); return { data: null, error: null }; }

@@ -12,6 +12,7 @@ import SacEquipe, { QuemResponde, useSac } from '../components/SacEquipe.jsx';
 import Historico from '../components/Historico.jsx';
 import Extras from '../components/Extras.jsx';
 import { EXTRAS, PENAS } from '../lib/extras.js';
+import { PedidosAjuda, usePedidos } from '../components/AjudaCheckin.jsx';
 import LigarAvisos from '../components/LigarAvisos.jsx';
 import { useEventos, quando } from '../lib/eventos.js';
 import { MODALIDADES } from '../lib/acamp.js';
@@ -237,7 +238,7 @@ function Eventos() {
     {(list || []).map((e) => <div key={e.id} className="card stack" style={{ gap: 8 }}><b>{e.titulo}</b><span className="muted">{quando(e)}</span><div className="row"><button className="chip" onClick={() => abre(e)}>Editar</button><button className="chip" onClick={() => apaga(e.id)}>{del === e.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div></div>)}{list?.length === 0 && <p className="muted">Nenhum evento marcado.</p>}</div>;
 }
 function AbaHistorico() { return <Historico campos={CAMPOS} />; }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ...(TEM_SQUADS ? [['squads', 'Squads e escalas', Squads]] : []), ...(TEM_MEDALHAS ? [['medalhas', 'Medalhas', Medalhas]] : []), ['grupos', 'WhatsApp', Grupos], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ...(TEM_SQUADS ? [['squads', 'Squads e escalas', Squads]] : []), ...(TEM_MEDALHAS ? [['medalhas', 'Medalhas', Medalhas]] : []), ['grupos', 'WhatsApp', Grupos], ['ajuda', 'Ajuda no check-in', PedidosAjuda], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
 // Lembra a administração de escrever mais antes de acabar.
 function DevosAcabando({ abrir }) {
   const [d, setD] = useState(null);
@@ -246,7 +247,7 @@ function DevosAcabando({ abrir }) {
   return <button className="card" style={{ marginTop: 10, width: '100%', textAlign: 'left', color: '#fff', borderColor: '#F39A1E', background: 'rgba(243,154,30,.16)' }} onClick={abrir}><b style={{ color: '#FFB547' }}>📖 {d < 0 ? 'Os devocionais acabaram' : d === 0 ? 'Hoje é o último devocional' : `Devocionais acabam em ${d} dia${d === 1 ? '' : 's'}`}</b><br /><span style={{ fontSize: 14 }}>Toca aqui pra escrever os próximos.</span></button>;
 }
 export default function Admin() {
-  const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false); const sac = useSac();
+  const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false); const sac = useSac(); const pedidos = usePedidos();
   useEffect(() => { supabase.rpc('pode_auditar').then(({ data }) => setAud(data === true)); }, []);
   const staff = !profile.team_id;
   const ro = profile.role === 'observador';
@@ -254,6 +255,7 @@ export default function Admin() {
   const C = TABS.find((x) => x[0] === t)[2];
   return <div className="screen plain">{staff && <MeuEspaco />}<div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}><h1 className="h1" style={{ fontSize: 24 }}>Admin</h1>{staff ? <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Link to="/ranking" className="chip" style={{ textDecoration: 'none' }}>Ranking</Link><Link to="/eventos" className="chip" style={{ textDecoration: 'none' }}>Eventos</Link><Link to="/acamp" className="chip" style={{ textDecoration: 'none' }}>Acamp</Link><Link to="/jump" className="chip" style={{ textDecoration: 'none' }}>Jump House</Link><Link to="/perfil" className="chip on" style={{ textDecoration: 'none' }}>Meu perfil</Link><button className="chip" onClick={() => { localStorage.removeItem('jh_adm'); signOut(); }}>Sair</button></div> : <Link to="/" className="chip on" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Voltar</Link>}</div>
     {sac.sou && t !== 'sac' && <button className="btn purple" style={{ marginTop: 10 }} onClick={() => setT('sac')}>{sac.n ? `SAC: ${sac.n} ESPERANDO RESPOSTA` : 'ABRIR O SAC'}</button>}
+    {pedidos > 0 && t !== 'ajuda' && <button className="btn" style={{ marginTop: 10 }} onClick={() => setT('ajuda')}>🆘 {pedidos} {pedidos === 1 ? 'PEDIDO' : 'PEDIDOS'} DE AJUDA NO CHECK-IN</button>}
     {staff && <DevosAcabando abrir={() => setT('devos')} />}
     {TEM_SQUADS && staff && <MinhaEscala uid={profile.id} />}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}
