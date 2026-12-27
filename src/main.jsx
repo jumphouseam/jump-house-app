@@ -2,7 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 // GitHub Pages: volta da página 404 para a rota certa
-if (new URLSearchParams(location.search).get('adm') === '1') localStorage.setItem('jh_adm', '1');
+const qa = new URLSearchParams(location.search).get('adm'); if (qa === '1' || qa === 'max') { localStorage.setItem('jh_adm', '1'); if (qa === 'max') localStorage.setItem('jh_adm_nome', 'Max'); else localStorage.removeItem('jh_adm_nome'); }
 if (new URLSearchParams(location.search).get('boss') === '1') localStorage.setItem('jh_vip', 'helcio');
 if (new URLSearchParams(location.search).get('lider') === '1') localStorage.setItem('jh_vip', 'lider');
 const qc = new URLSearchParams(location.search).get('c'); if (qc && /^[a-z0-9]{4,16}$/i.test(qc)) localStorage.setItem('jh_convite', qc.toLowerCase());
