@@ -1,3 +1,4 @@
+import { useOcupado } from '../lib/atualiza.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -19,6 +20,7 @@ const TEMPOS = ['Menos de 1 mês', 'Menos de 3 meses', 'Menos de 6 meses', '1 a 
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
 export default function Cadastro() {
+  useOcupado();
   const { user, profile, refresh } = useAuth();
   const [step, setStep] = useState(0);
   const [f, setF] = useState({ full_name: profile?.full_name || '', whatsapp: '', birth: '', bairro: '', celula: '', lider: '', disc: '', nl: null, full: null, wantLeader: null, inCell: null, leadsCell: null, cellBairro: '', cellSince: '', cellDay: '', respNome: '', respZap: '', terms: false, sexo: '', autRel: false, autCk: false, ass: '' });

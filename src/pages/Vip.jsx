@@ -1,3 +1,4 @@
+import { useOcupado } from '../lib/atualiza.js';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
@@ -17,6 +18,7 @@ export function Saudacao({ P, alto = 300 }) {
     <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55 }}>{P.msg}</p></div>;
 }
 export default function Vip({ quem, onFim }) {
+  useOcupado();
   const P = PESSOAS[quem]; const { profile, refresh } = useAuth(); const nav = useNavigate(); const casa = ['admin', 'observador'].includes(profile?.role);
   const [s, setS] = useState(0); const [f, setF] = useState({ nome: profile?.full_name || P.nome, zap: '', ok: false, ass: '' }); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [deu, setDeu] = useState(false);
   useEffect(() => { window.scrollTo(0, 0); }, [s]);

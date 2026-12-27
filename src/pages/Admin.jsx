@@ -1,3 +1,4 @@
+import { useOcupado } from '../lib/atualiza.js';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
@@ -247,6 +248,7 @@ function DevosAcabando({ abrir }) {
   return <button className="card" style={{ marginTop: 10, width: '100%', textAlign: 'left', color: '#fff', borderColor: '#F39A1E', background: 'rgba(243,154,30,.16)' }} onClick={abrir}><b style={{ color: '#FFB547' }}>📖 {d < 0 ? 'Os devocionais acabaram' : d === 0 ? 'Hoje é o último devocional' : `Devocionais acabam em ${d} dia${d === 1 ? '' : 's'}`}</b><br /><span style={{ fontSize: 14 }}>Toca aqui pra escrever os próximos.</span></button>;
 }
 export default function Admin() {
+  useOcupado();
   const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false); const sac = useSac(); const pedidos = usePedidos();
   useEffect(() => { supabase.rpc('pode_auditar').then(({ data }) => setAud(data === true)); }, []);
   const staff = !profile.team_id;

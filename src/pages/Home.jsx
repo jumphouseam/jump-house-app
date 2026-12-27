@@ -21,7 +21,7 @@ import PedirLocal, { pegarLocal } from '../components/PedirLocal.jsx';
 const MSG = { fora_do_local_evento: 'Você precisa estar no local do encontro pra fazer esse check-in.', sem_equipe: 'Termina o cadastro e escolhe sua equipe primeiro.', fora_do_horario: 'O check-in abre no sábado, das 19h15 às 20h30, e no domingo, das 17h às 19h.', fora_do_local: 'Você precisa estar na igreja (MIR Sede) pra fazer o check-in.', local_nao_configurado: 'O local da igreja ainda não foi configurado pelos admins.', ja_fez_hoje: 'Você já fez o check-in de hoje! Bora pra cima!', sem_selfie: 'Falta a selfie.' };
 
 export default function Home() {
-  const { user, profile, previa, refresh } = useAuth(); const [pede, setPede] = useState(false); const [local, setLocal] = useState(null); const T = TEAMS[profile.team_id];
+  const { user, profile, previa, refresh } = useAuth(); const [pede, setPede] = useState(false); const [local, setLocal] = useState(null); const [falhas, setFalhas] = useState(0); const T = TEAMS[profile.team_id];
   const { s: cfg, p: pt } = useConfig(20000);
   const [won, setWon] = useState(0); const [feitos, setFeitos] = useState(null);
   const [now, setNow] = useState(Date.now()); const [teams, setTeams] = useState([]); const [myPts, setMyPts] = useState(0);
@@ -68,7 +68,7 @@ export default function Home() {
   const link = `${window.location.origin}${import.meta.env.BASE_URL}c/${profile.invite_code}`;
 
   // Se a localização falhar, a selfie fica guardada aqui e a tela pede a permissão de novo.
-  const semLocal = (tipoCk, blob) => (motivo) => { setCk(null); setLocal((x) => ({ motivo, blob, tipo: tipoCk, vezes: (x?.vezes || 0) + 1 })); };
+  const semLocal = (tipoCk, blob) => (motivo) => { setCk(null); setFalhas((n) => n + 1); setLocal((x) => ({ motivo, blob, tipo: tipoCk, vezes: (x?.vezes || 0) + 1 })); };
   const doCheckin = (blob) => {
     if (previa) { setCk(null); marca(); setWon(Number(vale)); setParty(true); return; }
     setCk('loc');
@@ -78,7 +78,7 @@ export default function Home() {
       const up = await supabase.storage.from('selfies').upload(path, blob, { contentType: 'image/jpeg' });
       const { data, error } = await supabase.rpc('checkin_jump', { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_selfie: up.error ? null : path });
       setCk(null);
-      if (error) setMsg('Deu um erro. Tenta de novo.'); else if (data === 'ok') { marca(); setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else if (data === 'fora_do_local') { semLocal('jump', blob)('longe'); return; } else { if (data === 'ja_fez_hoje') marca(); setMsg(data === 'fora_do_horario' ? foraDeHora : MSG[data] || data); }
+      if (error || data === 'sem_selfie') { semLocal('jump', blob)('erro'); return; } if (data === 'ok') { marca(); setWon(Number(vale)); setParty(true); setMyPts((x) => x + Number(vale)); } else if (data === 'fora_do_local') { semLocal('jump', blob)('longe'); return; } else { if (data === 'ja_fez_hoje') marca(); setMsg(data === 'fora_do_horario' ? foraDeHora : MSG[data] || data); }
       setLocal(null);
     }, semLocal('jump', blob));
   };
@@ -102,9 +102,9 @@ export default function Home() {
       {msg && <div className="toast" onClick={() => setMsg('')}>{msg}</div>}
       {party && <div className="overlay" onClick={() => setParty(false)}><Confetti /><span className="tag">Check-in feito</span><h1 className="h1 pop" style={{ fontSize: 54 }}>UHUL!</h1><span className="pop" style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 24, color: '#F5F04E', animationDelay: '.25s' }}>ISSO É JUMP!</span><img className="pop float" src={T.img} alt="" style={{ height: 280 }} /><div className="pop" style={{ padding: '10px 18px', borderRadius: 20, background: '#F5F04E', color: '#1A0B2E', fontFamily: 'Unbounded', fontWeight: 900, fontSize: 34, animationDelay: '.6s' }}>+{fmt(won)}</div><button className="btn" style={{ marginTop: 16 }}>BORA!</button></div>}
       {pede && <div className="overlay" role="dialog" aria-modal="true"><h2 className="h2">Selfie e localização</h2><p style={{ fontSize: 16, lineHeight: 1.5, maxWidth: 320 }}>O check-in usa uma selfie e a sua localização na hora, pra confirmar que você está no lugar. Você não autorizou isso no cadastro.</p><button className="btn" onClick={async () => { const { error } = await supabase.rpc('autorizar_checkin', { p_versao: VERSAO }); setPede(false); if (error) setMsg('Quem autoriza é o seu responsável. Fala com a liderança da Jump House.'); else { await refresh(); setCk('cam'); } }}>AUTORIZO</button><button className="btn ghost" onClick={() => setPede(false)}>Agora não</button></div>}
-      {local && <PedirLocal motivo={local.motivo} vezes={local.vezes} busy={ck === 'loc' || ck === 'send'} onTentar={() => (local.tipo === 'cel' ? doCelula : doCheckin)(local.blob)} onSair={() => setLocal(null)} onAjuda={local.tipo === 'jump' && ped?.status !== 'recusado' ? () => { setLocal(null); setAjuda(true); } : null} />}
+      {local && <PedirLocal motivo={local.motivo} vezes={local.vezes} busy={ck === 'loc' || ck === 'send'} onTentar={() => (local.tipo === 'cel' ? doCelula : doCheckin)(local.blob)} onSair={() => setLocal(null)} onAjuda={falhas > 1 && diaDeCulto() && local.tipo === 'jump' && ped?.status !== 'recusado' ? () => { setLocal(null); setAjuda(true); } : null} />}
       {ajuda && <AjudaCheckin uid={user.id} onSair={() => setAjuda(false)} onFim={(r) => { setAjuda(false); if (r === 'ja_fez_hoje') { marca(); setMsg(MSG.ja_fez_hoje); } else verPed(); }} />}
-      {ck === 'cam' && <div className="overlay"><h2 className="h2">Selfie do check-in</h2><Camera onShot={(b) => doCheckin(b)} label="FAZER CHECK-IN" /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}
+      {ck === 'cam' && <div className="overlay"><h2 className="h2">Selfie do check-in</h2><Camera onShot={(b) => doCheckin(b)} label="FAZER CHECK-IN" onAjuda={diaDeCulto() && ped?.status !== 'recusado' ? () => { setCk(null); setAjuda(true); } : null} /><button className="btn ghost" onClick={() => setCk(null)}>Cancelar</button></div>}
 
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <Link to="/perfil" className="row" aria-label="Abrir meu perfil" style={{ textDecoration: 'none', color: '#FFFDF6' }}>

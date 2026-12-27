@@ -9,7 +9,10 @@ const qc = new URLSearchParams(location.search).get('c'); if (qc && /^[a-z0-9]{4
 const qv = new URLSearchParams(location.search).get('v'); if (qv && /^[a-f0-9]{32}$/i.test(qv)) { ['jh_convite', 'jh_vip', 'jh_adm'].forEach((k) => localStorage.removeItem(k)); localStorage.setItem('jh_cv', qv.toLowerCase()); }
 const redir = sessionStorage.getItem('jh_redir'); if (redir) { sessionStorage.removeItem('jh_redir'); history.replaceState(null, '', redir); }
 import './lib/instalar.js';
+import { vigiarVersao } from './lib/atualiza.js';
 import App from './App.jsx';
 import './styles.css';
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {}));
 createRoot(document.getElementById('root')).render(<BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}><App /></BrowserRouter>);
+
+if (import.meta.env.PROD) vigiarVersao();
