@@ -1,3 +1,4 @@
+import Inclusao from '../components/Inclusao.jsx';
 import FotosCheckin from '../components/FotosCheckin.jsx';
 import { CARGO_LIDER, useLideres } from '../components/SeloLider.jsx';
 import { useOcupado } from '../lib/atualiza.js';
@@ -102,7 +103,7 @@ function Devos() {
     <button className="btn" disabled={!d.dev_date || !d.title} onClick={save}>SALVAR DEVOCIONAL</button>{msg && <p className="muted">{msg}</p>}
   </div>;
 }
-const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_domingo', 'Culto de domingo'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração'], ...EXTRAS.map(([k, , n]) => [k, 'Extra: ' + n]), ...PENAS.map(([k, , n]) => [k, 'Penalidade: ' + n])];
+const CAMPOS = [['podio_1', 'Acamp: 1º lugar'], ['podio_2', 'Acamp: 2º lugar'], ['podio_3', 'Acamp: 3º lugar'], ['podio_4', 'Acamp: 4º lugar'], ['presenca_jump', 'Presença no sábado'], ['presenca_domingo', 'Culto de domingo'], ['celula', 'Célula realizada (líder)'], ['devocional', 'Devocional com tudo certo'], ['inclusao', 'Inclusão (pra equipe, 1 vez por pessoa)'], ['nova_vida_g1', 'Nova vida: quem convidou'], ['nova_vida_g2', 'Nova vida: 2ª geração'], ['nova_vida_g3', 'Nova vida: 3ª geração'], ['presenca_g1', 'Presença do convidado'], ['presenca_g2', 'Presença: 2ª geração'], ['presenca_g3', 'Presença: 3ª geração'], ...EXTRAS.map(([k, , n]) => [k, 'Extra: ' + n]), ...PENAS.map(([k, , n]) => [k, 'Penalidade: ' + n])];
 function Valores() {
   const { s, reload } = useConfig(); const [v, setV] = useState(null); const [msg, setMsg] = useState('');
   useEffect(() => { if (s && !v) setV({ ...PADRAO, ...(s.pontos || {}) }); }, [s, v]);
@@ -256,7 +257,7 @@ function Eventos() {
     {(list || []).map((e) => <div key={e.id} className="card stack" style={{ gap: 8 }}><b>{e.titulo}</b><span className="muted">{quando(e)}</span><div className="row"><button className="chip" onClick={() => abre(e)}>Editar</button><button className="chip" onClick={() => apaga(e.id)}>{del === e.id ? 'Toque de novo pra apagar' : 'Apagar'}</button></div></div>)}{list?.length === 0 && <p className="muted">Nenhum evento marcado.</p>}</div>;
 }
 function AbaHistorico() { return <Historico campos={CAMPOS} />; }
-const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ...(TEM_SQUADS ? [['squads', 'Squads e escalas', Squads]] : []), ...(TEM_MEDALHAS ? [['medalhas', 'Medalhas', Medalhas]] : []), ['grupos', 'WhatsApp', Grupos], ['ajuda', 'Ajuda no check-in', PedidosAjuda], ['fotos', 'Fotos do check-in', FotosCheckin], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
+const TABS = [['lideres', 'Líderes', Leaders], ['celulas', 'Células', Celulas], ['provas', 'Provas', Provas], ['extras', 'Extras e penalidades', Extras], ['devos', 'Devocionais', Devos], ['jovens', 'Jovens', Jovens], ...(TEM_SQUADS ? [['squads', 'Squads e escalas', Squads]] : []), ...(TEM_MEDALHAS ? [['medalhas', 'Medalhas', Medalhas]] : []), ['grupos', 'WhatsApp', Grupos], ['ajuda', 'Ajuda no check-in', PedidosAjuda], ['fotos', 'Fotos do check-in', FotosCheckin], ['inclusao', 'Inclusão', Inclusao], ['config', 'Check-in', Config], ['eventos', 'Eventos', Eventos], ['avisos', 'Avisos', Avisos], ['valores', 'Pontos', Valores], ['adms', 'Admins', Adms], ['historico', 'Histórico', AbaHistorico], ['sac', 'SAC', SacEquipe]];
 // Lembra a administração de escrever mais antes de acabar.
 function DevosAcabando({ abrir }) {
   const [d, setD] = useState(null);
@@ -278,5 +279,5 @@ export default function Admin() {
     {staff && <DevosAcabando abrir={() => setT('devos')} />}
     {TEM_SQUADS && staff && <MinhaEscala uid={profile.id} />}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}
-    <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && ['adms', 'fotos'].includes(k)) && (k !== 'historico' || aud) && (k !== 'sac' || sac.sou)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && !['squads', 'sac'].includes(t) && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads', 'sac'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
+    <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && ['adms', 'fotos', 'inclusao'].includes(k)) && (k !== 'historico' || aud) && (k !== 'sac' || sac.sou)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && !['squads', 'sac'].includes(t) && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads', 'sac'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
 }
