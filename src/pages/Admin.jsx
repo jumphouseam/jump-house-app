@@ -267,7 +267,7 @@ function DevosAcabando({ abrir }) {
 }
 export default function Admin() {
   useOcupado();
-  const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false); const sac = useSac(); const pedidos = usePedidos();
+  const { profile, signOut, setPrevia } = useAuth(); const [t, setT] = useState('config'); const [aud, setAud] = useState(false); const sac = useSac(); const pedidos = usePedidos(); const [inc, setInc] = useState(false); useEffect(() => { supabase.rpc('pode_inclusao').then(({ data }) => setInc(data === true)); }, []);
   useEffect(() => { supabase.rpc('pode_auditar').then(({ data }) => setAud(data === true)); }, []);
   const staff = !profile.team_id;
   const ro = profile.role === 'observador';
@@ -279,5 +279,5 @@ export default function Admin() {
     {staff && <DevosAcabando abrir={() => setT('devos')} />}
     {TEM_SQUADS && staff && <MinhaEscala uid={profile.id} />}
     {staff && <button className="btn pulse" style={{ marginTop: 10 }} onClick={() => { setPrevia('aguia'); window.scrollTo(0, 0); }}>VER O APP COMO JOVEM</button>}
-    <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && ['adms', 'fotos', 'inclusao'].includes(k)) && (k !== 'historico' || aud) && (k !== 'sac' || sac.sou)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && !['squads', 'sac'].includes(t) && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads', 'sac'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
+    <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '14px 0' }}>{TABS.filter(([k]) => !(ro && ['adms', 'fotos'].includes(k)) && (k !== 'inclusao' || inc) && (k !== 'historico' || aud) && (k !== 'sac' || sac.sou)).map(([k, l]) => <button key={k} className={'chip' + (t === k ? ' on' : '')} onClick={() => setT(k)}>{l}</button>)}</div>{ro && !['squads', 'sac'].includes(t) && <p className="card" style={{ margin: '0 0 12px', padding: '10px 14px' }}>👀 <b>Modo visualização</b>: você vê tudo, mas aprovar e alterar fica com os administradores gerais. As escalas você pode montar.</p>}<fieldset disabled={ro && !['jovens', 'squads', 'sac'].includes(t)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><C /></fieldset></div>;
 }

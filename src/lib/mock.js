@@ -108,6 +108,7 @@ export const mockSupabase = {
     if (name === 'sac_responder') { const c = S.find((x) => x.id === a.p_id); c.msgs.push({ id: Date.now(), de: 'equipe', nome: db.profiles.find((p) => p.id === me)?.full_name, texto: a.p_texto, hora: hh.toISOString() }); c.espera = false; c.nova = true; save(); return { data: null, error: null }; }
     if (name === 'sac_encerrar') { Object.assign(S.find((x) => x.id === a.p_id), { encerrada: true, espera: false }); save(); return { data: null, error: null }; }
     const Px = (id) => db.profiles.find((x) => x.id === id), sm = db.squad_membros || (db.squad_membros = []), md = db.medalhas || (db.medalhas = []), mp = db.medalha_pessoas || (db.medalha_pessoas = []), pe = db.perfil_extra || (db.perfil_extra = {}), sqs = db.squads || (db.squads = []);
+    if (name === 'pode_inclusao') return { data: !db.semInclusao, error: null };
     if (name === 'ver_inclusao') return { data: (db.inclusao || []).map((id) => db.profiles.find((p) => p.id === id)).map((p) => ({ id: p.id, nome: p.full_name, equipe: p.team_id, pontuou: true })), error: null };
     if (name === 'marcar_inclusao') { db.inclusao = (db.inclusao || []).filter((x) => x !== a.p_user); if (a.p_on) db.inclusao.push(a.p_user); save(); return { data: a.p_on ? 'pontuou' : 'tirado', error: null }; }
     if (name === 'lideres_equipe') return { data: db.profiles.filter((p) => pe[p.id]?.cargo === 'Líder de equipe').map((p) => ({ id: p.id, nome: p.full_name, equipe: p.team_id })), error: null };
