@@ -9,7 +9,6 @@ import FotoPerfil, { enviarFoto } from '../components/FotoPerfil.jsx';
 import MeusSquads from '../components/MeusSquads.jsx';
 import Extrato from '../components/Extrato.jsx';
 import SeloLider, { CARGO_LIDER } from '../components/SeloLider.jsx';
-import { BotaoTroca } from '../components/TrocaEquipe.jsx';
 import Nav from '../components/Nav.jsx';
 const Boneco = lazy(() => import('../components/Boneco.jsx'));
 const dia = (d) => new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Manaus' });
@@ -39,7 +38,6 @@ export default function Perfil() {
     {eu && p.adm && <><input ref={arq} type="file" accept="image/*" hidden onChange={troca} /><button className="btn ghost" style={{ marginTop: 10 }} disabled={busy} onClick={() => arq.current.click()}>{busy ? 'ENVIANDO...' : p.foto ? 'Trocar foto' : 'Colocar minha foto'}</button><p className="muted" style={{ margin: '6px 4px 0', fontSize: 14 }}>Essa foto aparece pra todo mundo que usa o app.</p></>}{msg && <p role="status">{msg}</p>}
     <div style={{ marginTop: 12, display: 'grid', gap: 8, gridTemplateColumns: `repeat(${Math.max(1, (p.adm ? 0 : 1) + (TEM_SQUADS ? 1 : 0) + (TEM_MEDALHAS ? 1 : 0))},minmax(0,1fr))` }}>{[...(p.adm ? [] : [[fmt(p.pontos), 'Pontos']]), ...(TEM_MEDALHAS ? [[mural.length, mural.length === 1 ? 'Medalha' : 'Medalhas']] : []), ...(TEM_SQUADS ? [[p.squads.length, p.squads.length === 1 ? 'Squad' : 'Squads']] : [])].map(([v, l]) => <div key={l} className="card" style={{ textAlign: 'center', padding: '12px 4px' }}><div style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 24, color: '#F5F04E' }}>{v}</div><div style={{ fontSize: 14 }}>{l}</div></div>)}</div>
     {!p.adm && <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => setPts(true)}>Ver de onde vêm os pontos</button>}
-    {eu && !p.adm && <BotaoTroca cargo={p.cargo} />}
     {TEM_MEDALHAS && <><h2 className="h2" style={{ marginTop: 24 }}>Mural de medalhas</h2>
     {mural.length ? <div className="card" style={{ marginTop: 10, padding: '18px 8px', background: 'linear-gradient(180deg,rgba(90,30,160,.55),rgba(26,11,46,.9))' }}><div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '18px 6px' }}>{mural.map((x) => <button key={x.id} aria-pressed={m === x.id} onClick={() => setM(m === x.id ? null : x.id)} style={{ background: 'none', border: 0, padding: 0, color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}><Medalha icone={x.icone} cor={x.cor} lider={x.lider} t={76} /><span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.25 }}>{x.nome}</span></button>)}</div>
       {sel && <div className="fade" role="status" style={{ margin: '16px 8px 0', padding: 14, borderRadius: 16, background: 'rgba(10,6,20,.6)' }}><b style={{ fontSize: 16 }}>{sel.nome}</b>{sel.descricao && <p style={{ margin: '4px 0 0', fontSize: 15, lineHeight: 1.5 }}>{sel.descricao}</p>}{sel.em && <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Recebida em {dia(sel.em)}{sel.por ? `, de ${sel.por}` : ''}</p>}</div>}</div>

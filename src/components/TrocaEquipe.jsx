@@ -3,11 +3,10 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS } from '../lib/data.js';
 import { useConfig } from '../lib/pontos.js';
-import { CARGO_LIDER } from './SeloLider.jsx';
 // Janela de transferências: chamada em tela cheia, pedido do jovem e aprovação no painel. O prazo fica em settings.troca_ate.
 export const janelaAberta = (s) => Boolean(s?.troca_ate && Date.now() <= Date.parse(s.troca_ate));
 const ate = (s) => new Date(s.troca_ate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Manaus' });
-const o = (id) => ['jacare', 'camaleao'].includes(id);
+const o = (id) => ['jacare', 'camaleao'].includes(id); // o Jacaré, a Onça
 const RESP = { encerrado: 'A janela de transferências já fechou.', lider: 'Líder de equipe não troca pelo app. Fala com a liderança da rede.', mesma_equipe: 'Você já é dessa equipe.', ja_pediu: 'Você já fez o seu pedido.', sem_equipe: 'Só quem já tem equipe pode pedir a troca.' };
 export function useTroca() {
   const { user } = useAuth(); const { s } = useConfig(); const [t, setT] = useState(undefined);
@@ -35,21 +34,21 @@ export function TelaTroca({ s, t, load, onSair }) {
 // Vem depois da chamada da virada, toda vez que o app abre, até a pessoa pedir a troca ou a janela fechar.
 let vista = false;
 export function ChamadaTroca() {
-  const { profile } = useAuth(); const { s, t, load } = useTroca(); const [fora, setFora] = useState(vista); const [tela, setTela] = useState(false); const adm = !profile.team_id;
+  const { s, t } = useTroca(); const [fora, setFora] = useState(vista);
   const sai = () => { vista = true; setFora(true); };
-  if (tela) return <TelaTroca s={s} t={t} load={load} onSair={() => { setTela(false); sai(); }} />;
   if (fora || t === undefined || t || !janelaAberta(s)) return null;
   return <div role="dialog" aria-modal="true" aria-label="Janela de transferências aberta" style={{ position: 'fixed', inset: 0, zIndex: 69, background: '#0E1206', display: 'flex', flexDirection: 'column', alignItems: 'center', overflow: 'hidden', paddingBottom: 'calc(14px + env(safe-area-inset-bottom))' }}>
     <button onClick={sai} aria-label="Fechar" style={{ position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', right: 14, width: 44, height: 44, borderRadius: '50%', border: 0, background: 'rgba(0,0,0,.65)', color: '#fff', fontSize: 22, lineHeight: 1, zIndex: 1 }}>✕</button>
     <img src="img/troca2.webp" alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(26px) brightness(.45)' }} />
     <img src="img/troca2.webp" alt="Vai virar a casaca? Você tem até dia 31 de dezembro pra fazer isso. Janela de transferências aberta." style={{ '--w': 'min(100vw, calc((100dvh - 150px) / 1.22))', position: 'absolute', left: '50%', top: 'min(0px, calc((100dvh - 150px - var(--w) * 1.25) / 2 - var(--w) * .392))', transform: 'translateX(-50%)', width: 'var(--w)', minHeight: '100%', objectFit: 'cover', display: 'block' }} />
-    <div className="stack" style={{ width: '100%', maxWidth: 440, padding: '0 18px', gap: 8, marginTop: 'auto', position: 'relative' }}>{adm ? <button className="btn" onClick={sai}>ENTRAR NO PAINEL</button> : <><button className="btn" style={{ background: '#C6F50B', color: '#141A02' }} onClick={() => setTela(true)}>QUERO TROCAR DE EQUIPE</button><button className="btn ghost" style={{ background: 'rgba(8,12,3,.78)' }} onClick={sai}>Fico {o(profile.team_id) ? 'no' : 'na'} {TEAMS[profile.team_id]?.name}</button></>}</div></div>;
+    <div className="stack" style={{ width: '100%', maxWidth: 440, padding: '0 18px', gap: 8, marginTop: 'auto', position: 'relative' }}><button className="btn" style={{ background: '#C6F50B', color: '#141A02' }} onClick={sai}>IR PARA O APP</button></div></div>;
 }
-// No perfil da própria pessoa, enquanto a janela estiver aberta ou se já tiver pedido
-export function BotaoTroca({ cargo }) {
-  const { s, t, load } = useTroca(); const [tela, setTela] = useState(false);
-  if (t === undefined || cargo === CARGO_LIDER || (!t && !janelaAberta(s))) return null;
-  return <><button className="btn ghost" style={{ marginTop: 10 }} onClick={() => setTela(true)}>{!t ? 'Trocar de equipe' : t.status === 'pendente' ? 'Ver meu pedido de troca' : 'Resultado da minha troca'}</button>{tela && <TelaTroca s={s} t={t} load={load} onSair={() => setTela(false)} />}</>;
+// Botão pequeno no fim da primeira página. Líder de equipe não vê: ele não troca pelo app.
+export function BotaoTroca() {
+  const { user } = useAuth(); const { s, t, load } = useTroca(); const [tela, setTela] = useState(false); const [lider, setLider] = useState(null);
+  useEffect(() => { supabase.rpc('lideres_equipe').then(({ data }) => setLider((data || []).some((x) => x.id === user.id))); }, [user.id]);
+  if (t === undefined || lider !== false || (!t && !janelaAberta(s))) return null;
+  return <div style={{ textAlign: 'center', marginTop: 14 }}><button className="chip" style={{ minHeight: 44 }} onClick={() => setTela(true)}>{!t ? 'Quero trocar de equipe' : t.status === 'pendente' ? 'Ver meu pedido de troca' : 'Resultado da minha troca'}</button>{tela && <TelaTroca s={s} t={t} load={load} onSair={() => setTela(false)} />}</div>;
 }
 // ---------- Painel ----------
 export function useTrocas() {

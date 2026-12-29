@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, CAMP, REASONS, TEM_SQUADS } from '../lib/data.js';
 import { useConfig, fmt, eventoAberto, eventoFuturo, hora } from '../lib/pontos.js';
+import { BotaoTroca } from '../components/TrocaEquipe.jsx';
 import ProximoEvento from '../components/ProximoEvento.jsx';
 import { VERSAO } from '../components/Assinatura.jsx';
 import { MinhaEscala } from '../components/Squads.jsx';
@@ -169,6 +170,7 @@ export default function Home() {
       </div>
       {profile.role === 'admin' && <Link to="/admin" className="btn ghost" style={{ marginTop: 12 }}>Painel de admin</Link>}
       <Link to="/jump" className="btn ghost" style={{ marginTop: 12 }}>CONHEÇA A JUMP HOUSE</Link>
+      <BotaoTroca />
       <Nav />
     </div>
   );
