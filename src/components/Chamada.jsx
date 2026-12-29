@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { acabou, faltam, quando, useEventos } from '../lib/eventos.js';
+import { ChamadaTroca } from './TrocaEquipe.jsx';
 import { fmt, hora, useConfig } from '../lib/pontos.js';
 // Chamada de evento em tela cheia: aparece uma vez por dia, ao abrir o app, até o evento acabar.
 const CORES = ['#D9A21B', '#C48A12', '#E3B94A', '#D9A21B', '#C99524'];
@@ -32,7 +33,7 @@ export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
 }
 // Uma vez por dia em cada aparelho, na tela inicial do jovem e no painel dos administradores.
 export function ChamadaDoDia({ link, onMsg }) {
-  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(false); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!e || viu) return null;
-  const k = `jh_chamada_${e.id}_${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' })}`; try { if (localStorage.getItem(k)) return null; } catch (x) {}
+  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(false); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!list) return null; if (!e || viu) return <ChamadaTroca />;
+  const k = `jh_chamada_${e.id}_${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' })}`; try { if (localStorage.getItem(k)) return <ChamadaTroca />; } catch (x) {}
   return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { try { localStorage.setItem(k, '1'); } catch (x) {} setViu(true); }} />;
 }
