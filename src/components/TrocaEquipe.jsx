@@ -1,3 +1,4 @@
+import { vistas } from '../lib/abertura.js';
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -33,12 +34,11 @@ function TelaTroca({ s, l, load, onSair }) {
     <button className="btn ghost" onClick={() => (p ? setP(null) : onSair())}>{p ? 'Escolher outra pessoa' : 'Voltar pro app'}</button></div></div>;
 }
 // Vem depois das outras chamadas, toda vez que o app abre, até a janela fechar.
-let vista = false;
 export function ChamadaTroca() {
-  const { s } = useConfig(); const [fora, setFora] = useState(vista);
-  const sai = () => { vista = true; setFora(true); };
+  const { s } = useConfig(); const [fora, setFora] = useState(Boolean(vistas.troca));
+  const sai = () => { vistas.troca = true; setFora(true); };
   if (fora || !janelaAberta(s)) return null;
-  return <div role="dialog" aria-modal="true" aria-label="Janela de transferências aberta" style={{ position: 'fixed', inset: 0, zIndex: 69, background: '#0E1206', display: 'flex', flexDirection: 'column', alignItems: 'center', overflow: 'hidden', paddingBottom: 'calc(14px + env(safe-area-inset-bottom))' }}>
+  return <div role="dialog" data-chamada="1" aria-modal="true" aria-label="Janela de transferências aberta" style={{ position: 'fixed', inset: 0, zIndex: 69, background: '#0E1206', display: 'flex', flexDirection: 'column', alignItems: 'center', overflow: 'hidden', paddingBottom: 'calc(14px + env(safe-area-inset-bottom))' }}>
     <button onClick={sai} aria-label="Fechar" style={{ position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', right: 14, width: 44, height: 44, borderRadius: '50%', border: 0, background: 'rgba(0,0,0,.65)', color: '#fff', fontSize: 22, lineHeight: 1, zIndex: 1 }}>✕</button>
     <img src="img/troca2.webp" alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(26px) brightness(.45)' }} />
     <img src="img/troca2.webp" alt="Vai virar a casaca? Você tem até dia 31 de dezembro pra fazer isso. Janela de transferências aberta." style={{ '--w': 'min(100vw, calc((100dvh - 150px) / 1.22))', position: 'absolute', left: '50%', top: 'min(0px, calc((100dvh - 150px - var(--w) * 1.25) / 2 - var(--w) * .392))', transform: 'translateX(-50%)', width: 'var(--w)', minHeight: '100%', objectFit: 'cover', display: 'block' }} />

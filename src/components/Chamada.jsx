@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { vistas } from '../lib/abertura.js';
 import { acabou, faltam, quando, useEventos } from '../lib/eventos.js';
 import { ChamadaTroca } from './TrocaEquipe.jsx';
 import ChamadaInscricao, { mostraInscricao } from './ChamadaInscricao.jsx';
@@ -14,7 +15,7 @@ export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
     try { if (navigator.share) await navigator.share({ text: `${text} ${link}` }); else { await navigator.clipboard.writeText(`${text} ${link}`); onMsg?.('Convite copiado!'); } setFoi(true); } catch (x) {}
   };
   const [a, ...resto] = e.titulo.split(' '); const fim = resto.pop();
-  return <div role="dialog" aria-modal="true" aria-label={e.titulo} style={{ position: 'fixed', inset: 0, zIndex: 70, overflowY: 'auto', background: 'linear-gradient(180deg,#FFFFFF 0%,#FFFEFA 36%,#FAEDCB 56%,#F1D898 70%,#FFFBF0 84%,#FFFFFF 100%)' }}>
+  return <div role="dialog" data-chamada="1" aria-modal="true" aria-label={e.titulo} style={{ position: 'fixed', inset: 0, zIndex: 70, overflowY: 'auto', background: 'linear-gradient(180deg,#FFFFFF 0%,#FFFEFA 36%,#FAEDCB 56%,#F1D898 70%,#FFFBF0 84%,#FFFFFF 100%)' }}>
     <style>{'@keyframes fogo{0%{transform:scale(.15);opacity:0}18%{opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.06);opacity:.55}}.fogo{animation:fogo 2.6s ease-out infinite alternate}@media (prefers-reduced-motion:reduce){.fogo{animation:none}}'}</style>
     <svg viewBox="0 0 390 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 420 }}>
       <Fogo x={62} y={96} r={58} c={CORES[0]} n={18} /><Fogo x={332} y={74} r={52} c={CORES[2]} d={0.5} /><Fogo x={196} y={46} r={36} c={CORES[1]} n={14} d={0.9} /><Fogo x={352} y={330} r={30} c={CORES[3]} n={14} d={0.3} /><Fogo x={38} y={338} r={28} c={CORES[4]} n={14} d={0.7} /></svg>
@@ -34,9 +35,8 @@ export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
 }
 // Ordem: virada, promoção da inscrição, troca de equipe.
 function Depois() { const [insc, setInsc] = useState(mostraInscricao); return insc ? <ChamadaInscricao onSair={() => setInsc(false)} /> : <ChamadaTroca />; }
-let vista = false;
 // Toda vez que o app abre, na tela inicial do jovem e no painel dos administradores.
 export function ChamadaDoDia({ link, onMsg }) {
-  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(vista); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!list) return null; if (!e || viu) return <Depois />;
-  return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { vista = true; setViu(true); }} />;
+  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(Boolean(vistas.virada)); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!list) return null; if (!e || viu) return <Depois />;
+  return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { vistas.virada = true; setViu(true); }} />;
 }
