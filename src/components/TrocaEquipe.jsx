@@ -32,18 +32,18 @@ export function TelaTroca({ s, t, load, onSair }) {
     {err && <p role="alert" style={{ margin: 0, fontWeight: 700, color: '#FFC2A8' }}>{err}</p>}
     <button className="btn ghost" onClick={onSair}>{t ? 'Voltar pro app' : 'Ficar na minha equipe'}</button></div></div>;
 }
-// Vem depois da chamada da virada, toda vez que o app abre, até a pessoa decidir ou a janela fechar.
-let vista = false; const FICO = 'jh_fico_2026';
+// Vem depois da chamada da virada, toda vez que o app abre, até a pessoa pedir a troca ou a janela fechar.
+let vista = false;
 export function ChamadaTroca() {
   const { profile } = useAuth(); const { s, t, load } = useTroca(); const [fora, setFora] = useState(vista); const [tela, setTela] = useState(false); const adm = !profile.team_id;
-  let fico = false; try { fico = Boolean(localStorage.getItem(FICO)); } catch (x) {}
-  const sai = (nunca) => { vista = true; if (nunca) try { localStorage.setItem(FICO, '1'); } catch (x) {} setFora(true); };
-  if (tela) return <TelaTroca s={s} t={t} load={load} onSair={() => { setTela(false); sai(false); }} />;
-  if (fora || fico || t === undefined || t || !janelaAberta(s)) return null;
-  return <div role="dialog" aria-modal="true" aria-label="Janela de transferências aberta" style={{ position: 'fixed', inset: 0, zIndex: 69, background: '#0E1206', display: 'flex', flexDirection: 'column', alignItems: 'center', overflowY: 'auto', paddingBottom: 'calc(14px + env(safe-area-inset-bottom))' }}>
-    <button onClick={() => sai(false)} aria-label="Fechar" style={{ position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', right: 14, width: 44, height: 44, borderRadius: '50%', border: 0, background: 'rgba(0,0,0,.65)', color: '#fff', fontSize: 22, lineHeight: 1, zIndex: 1 }}>✕</button>
-    <img className="pop" src="img/troca.webp" alt="Vai virar a casaca? Você tem até dia 31 de dezembro. Janela de transferências aberta." style={{ width: '100%', maxWidth: 520, display: 'block', flexShrink: 0, margin: 'auto 0' }} />
-    <div className="stack" style={{ width: '100%', maxWidth: 440, padding: '14px 18px 0', gap: 8, flexShrink: 0 }}>{adm ? <button className="btn" onClick={() => sai(false)}>ENTRAR NO PAINEL</button> : <><button className="btn" style={{ background: '#C6F50B', color: '#141A02' }} onClick={() => setTela(true)}>QUERO TROCAR DE EQUIPE</button><button className="btn ghost" onClick={() => sai(true)}>Fico {o(profile.team_id) ? 'no' : 'na'} {TEAMS[profile.team_id]?.name}</button></>}</div></div>;
+  const sai = () => { vista = true; setFora(true); };
+  if (tela) return <TelaTroca s={s} t={t} load={load} onSair={() => { setTela(false); sai(); }} />;
+  if (fora || t === undefined || t || !janelaAberta(s)) return null;
+  return <div role="dialog" aria-modal="true" aria-label="Janela de transferências aberta" style={{ position: 'fixed', inset: 0, zIndex: 69, background: '#0E1206', display: 'flex', flexDirection: 'column', alignItems: 'center', overflow: 'hidden', paddingBottom: 'calc(14px + env(safe-area-inset-bottom))' }}>
+    <button onClick={sai} aria-label="Fechar" style={{ position: 'absolute', top: 'calc(12px + env(safe-area-inset-top))', right: 14, width: 44, height: 44, borderRadius: '50%', border: 0, background: 'rgba(0,0,0,.65)', color: '#fff', fontSize: 22, lineHeight: 1, zIndex: 1 }}>✕</button>
+    <img src="img/troca2.webp" alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(26px) brightness(.45)' }} />
+    <img src="img/troca2.webp" alt="Vai virar a casaca? Você tem até dia 31 de dezembro pra fazer isso. Janela de transferências aberta." style={{ '--w': 'min(100vw, calc((100dvh - 150px) / 1.22))', position: 'absolute', left: '50%', top: 'min(0px, calc((100dvh - 150px - var(--w) * 1.25) / 2 - var(--w) * .392))', transform: 'translateX(-50%)', width: 'var(--w)', minHeight: '100%', objectFit: 'cover', display: 'block' }} />
+    <div className="stack" style={{ width: '100%', maxWidth: 440, padding: '0 18px', gap: 8, marginTop: 'auto', position: 'relative' }}>{adm ? <button className="btn" onClick={sai}>ENTRAR NO PAINEL</button> : <><button className="btn" style={{ background: '#C6F50B', color: '#141A02' }} onClick={() => setTela(true)}>QUERO TROCAR DE EQUIPE</button><button className="btn ghost" style={{ background: 'rgba(8,12,3,.78)' }} onClick={sai}>Fico {o(profile.team_id) ? 'no' : 'na'} {TEAMS[profile.team_id]?.name}</button></>}</div></div>;
 }
 // No perfil da própria pessoa, enquanto a janela estiver aberta ou se já tiver pedido
 export function BotaoTroca({ cargo }) {

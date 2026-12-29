@@ -3,7 +3,7 @@ import { acabou, faltam, quando, useEventos } from '../lib/eventos.js';
 import { ChamadaTroca } from './TrocaEquipe.jsx';
 import ChamadaInscricao, { mostraInscricao } from './ChamadaInscricao.jsx';
 import { fmt, hora, useConfig } from '../lib/pontos.js';
-// Chamada de evento em tela cheia: aparece uma vez por dia, ao abrir o app, até o evento acabar.
+// Chamada de evento em tela cheia: aparece toda vez que o app abre, até o evento acabar.
 const CORES = ['#D9A21B', '#C48A12', '#E3B94A', '#D9A21B', '#C99524'];
 const Fogo = ({ x, y, r, c, n = 16, d = 0 }) => <g transform={`translate(${x} ${y})`}><g className="fogo" style={{ animationDelay: `${d}s` }}>{Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, l = i % 2 ? r : r * 0.74, u = [Math.cos(a), Math.sin(a)]; return <g key={i}><line x1={u[0] * l * 0.3} y1={u[1] * l * 0.3} x2={u[0] * l * 0.86} y2={u[1] * l * 0.86} stroke={c} strokeWidth="2.600" strokeLinecap="round" /><circle cx={u[0] * l} cy={u[1] * l} r="3" fill={c} /></g>; })}</g></g>;
 export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
@@ -34,9 +34,9 @@ export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
 }
 // Ordem: virada, promoção da inscrição, troca de equipe.
 function Depois() { const [insc, setInsc] = useState(mostraInscricao); return insc ? <ChamadaInscricao onSair={() => setInsc(false)} /> : <ChamadaTroca />; }
-// Uma vez por dia em cada aparelho, na tela inicial do jovem e no painel dos administradores.
+let vista = false;
+// Toda vez que o app abre, na tela inicial do jovem e no painel dos administradores.
 export function ChamadaDoDia({ link, onMsg }) {
-  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(false); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!list) return null; if (!e || viu) return <Depois />;
-  const k = `jh_chamada_${e.id}_${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' })}`; try { if (localStorage.getItem(k)) return <Depois />; } catch (x) {}
-  return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { try { localStorage.setItem(k, '1'); } catch (x) {} setViu(true); }} />;
+  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(vista); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!list) return null; if (!e || viu) return <Depois />;
+  return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { vista = true; setViu(true); }} />;
 }
