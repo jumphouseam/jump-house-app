@@ -16,6 +16,7 @@ export const LEADERS = [
 export const CAMP = new Date('2027-03-19T00:00:00-04:00');
 export const REASONS = {
   presenca_jump: 'marcou presença na Jump House',
+  inscricao: 'se inscreveu no Acamp',
   presenca_evento: 'marcou presença no Culto da Virada',
   presenca_domingo: 'marcou presença no culto de domingo',
   nova_vida_g1: 'trouxe uma nova vida',
