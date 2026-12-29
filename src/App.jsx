@@ -26,6 +26,7 @@ import Autorizar, { EsperandoResponsavel, PedirResponsavel } from './pages/Autor
 import { noPrazo } from './lib/prazo.js';
 import PedirAvisos from './components/PedirAvisos.jsx';
 import Admin from './pages/Admin.jsx';
+import AreaAdm from './pages/AreaAdm.jsx';
 
 function Convite() {
   const { code } = useParams();
@@ -85,6 +86,8 @@ function Gate() {
   if (staff) return (
     <><PedirAvisos /><Routes>
       <Route path="/" element={<Admin />} />
+      <Route path="/minha-area" element={<AreaAdm />} />
+      <Route path="/devocional" element={<Devocional />} />
       <Route path="/perfil" element={<Suspense fallback={<div className="screen" />}><Perfil /></Suspense>} />
       <Route path="/perfil/:id" element={<Suspense fallback={<div className="screen" />}><Perfil /></Suspense>} />
       <Route path="/avatar" element={<Suspense fallback={<div className="screen" />}><AvatarPage /></Suspense>} />
