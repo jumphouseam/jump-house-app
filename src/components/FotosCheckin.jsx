@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { TEAMS } from '../lib/data.js';
 // Só administrador geral: confere, pela foto, quem fez check-in no culto.
-const TIPO = { jump: 'Jump House', domingo: 'Culto de domingo', evento: 'Encontro' };
+const TIPO = { jump: 'Jump House', domingo: 'Culto de domingo', evento: 'Culto da Virada' };
 const hora = (d) => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Manaus' });
 const metros = (a, b, c, d) => { if ([a, b, c, d].some((x) => x == null)) return null; const r = Math.PI / 180, h = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2; return Math.round(12742000 * Math.asin(Math.sqrt(h))); };
 const links = async (ps) => { const out = {}; for (let i = 0; i < ps.length; i += 100) { const { data } = await supabase.storage.from('selfies').createSignedUrls(ps.slice(i, i + 100), 3600); (data || []).forEach((x) => { if (x.signedUrl) out[x.path] = x.signedUrl; }); } return out; };

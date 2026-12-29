@@ -1,0 +1,32 @@
+import React, { useEffect, useState } from 'react';
+import { faltam, quando } from '../lib/eventos.js';
+import { fmt } from '../lib/pontos.js';
+// Chamada de evento em tela cheia: aparece uma vez por dia, ao abrir o app, até o evento acabar.
+const CORES = ['#D9A21B', '#C48A12', '#E3B94A', '#D9A21B', '#C99524'];
+const Fogo = ({ x, y, r, c, n = 16, d = 0 }) => <g transform={`translate(${x} ${y})`}><g className="fogo" style={{ animationDelay: `${d}s` }}>{Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, l = i % 2 ? r : r * 0.74, u = [Math.cos(a), Math.sin(a)]; return <g key={i}><line x1={u[0] * l * 0.3} y1={u[1] * l * 0.3} x2={u[0] * l * 0.86} y2={u[1] * l * 0.86} stroke={c} strokeWidth="2.600" strokeLinecap="round" /><circle cx={u[0] * l} cy={u[1] * l} r="3" fill={c} /></g>; })}</g></g>;
+export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
+  const [foi, setFoi] = useState(false);
+  useEffect(() => { const esc = (k) => k.key === 'Escape' && onSair(); window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc); }, [onSair]);
+  const chama = async () => {
+    const text = `Bora virar o ano juntos! 🎆 ${e.titulo}: ${quando(e)}${e.local ? `, no ${e.local}` : ''}. Fazendo o check-in no app, vale ${fmt(pontos)} pontos pra equipe!`;
+    try { if (navigator.share) await navigator.share({ text: `${text} ${link}` }); else { await navigator.clipboard.writeText(`${text} ${link}`); onMsg?.('Convite copiado!'); } setFoi(true); } catch (x) {}
+  };
+  const [a, ...resto] = e.titulo.split(' '); const fim = resto.pop();
+  return <div role="dialog" aria-modal="true" aria-label={e.titulo} style={{ position: 'fixed', inset: 0, zIndex: 70, overflowY: 'auto', background: 'linear-gradient(180deg,#FFFFFF 0%,#FFFEFA 36%,#FAEDCB 56%,#F1D898 70%,#FFFBF0 84%,#FFFFFF 100%)' }}>
+    <style>{'@keyframes fogo{0%{transform:scale(.15);opacity:0}18%{opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.06);opacity:.55}}.fogo{animation:fogo 2.6s ease-out infinite alternate}@media (prefers-reduced-motion:reduce){.fogo{animation:none}}'}</style>
+    <svg viewBox="0 0 390 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 420 }}>
+      <Fogo x={62} y={96} r={58} c={CORES[0]} n={18} /><Fogo x={332} y={74} r={52} c={CORES[2]} d={0.5} /><Fogo x={196} y={46} r={36} c={CORES[1]} n={14} d={0.9} /><Fogo x={350} y={236} r={36} c={CORES[3]} n={14} d={0.3} /><Fogo x={34} y={252} r={34} c={CORES[4]} n={14} d={0.7} /></svg>
+    <div style={{ position: 'relative', minHeight: '100%', maxWidth: 460, margin: '0 auto', display: 'flex', flexDirection: 'column', textAlign: 'center', padding: 'calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))' }}>
+      <button onClick={onSair} aria-label="Fechar" style={{ alignSelf: 'flex-end', width: 44, height: 44, borderRadius: '50%', border: 0, background: '#3A2705', color: '#fff', fontSize: 22, lineHeight: 1 }}>✕</button>
+      <div className="pop" style={{ marginTop: 'clamp(20px, calc((100dvh - 680px) * .3 + 20px), 70px)' }}>
+        <div style={{ fontFamily: 'Unbounded', fontWeight: 800, fontSize: 25, color: '#3A2705', textTransform: 'uppercase' }}>{a} {resto.join(' ')}</div>
+        <div style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 'min(17.500vw,82px)', lineHeight: 1, letterSpacing: '-.045em', textTransform: 'uppercase', background: 'linear-gradient(180deg,#E9BC45 5%,#C48A12 40%,#8A5A05 58%,#D9A21B 96%)', WebkitBackgroundClip: 'text', color: 'transparent', filter: 'none' }}>{fim}</div>
+        <div style={{ marginTop: 10, fontSize: 18, fontWeight: 700, color: '#3A2705' }}>{quando(e).replace(/^./, (c) => c.toUpperCase())}{e.local && <><br />{e.local}</>}</div>
+        <div style={{ marginTop: 4, fontFamily: 'Big Shoulders Display', fontWeight: 800, fontSize: 21, letterSpacing: '.05em', color: '#8A5A05', textTransform: 'uppercase' }}>{faltam(e)}</div></div>
+      <div style={{ position: 'relative', marginTop: 'auto', paddingTop: 14 }}>
+        <img src="img/virada.webp" alt="Os mascotes das quatro equipes de branco e dourado" style={{ display: 'block', width: 'calc(100% + 36px)', maxWidth: 'none', margin: '0 -18px', WebkitMaskImage: 'linear-gradient(#000 84%,transparent)', maskImage: 'linear-gradient(#000 84%,transparent)' }} />
+        <div style={{ position: 'relative', marginTop: 'clamp(-76px, calc((100dvh - 680px) * .5 - 76px), -26px)', padding: '14px 16px', borderRadius: 24, background: 'linear-gradient(120deg,#C48A12,#F4D06F 45%,#E3B03A 75%,#C48A12)', color: '#2A1B02', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, boxShadow: '0 10px 24px rgba(90,58,5,.35)' }}><b style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 46, lineHeight: 1, letterSpacing: '-.04em' }}>+{fmt(pontos)}</b><span style={{ textAlign: 'left', fontWeight: 800, fontSize: 18, lineHeight: 1.2 }}>pontos no check-in{janela && <><br />{janela}</>}</span></div>
+        <p style={{ margin: '16px 0 12px', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 19, color: '#3A2705' }}>Chama toda a sua equipe!</p>
+        <button className="btn" style={{ background: '#3A2705', color: '#FFE9AE' }} onClick={chama}>{foi ? 'CHAMAR MAIS GENTE' : 'CHAMAR A GALERA'}</button><button className="btn ghost" style={{ marginTop: 8, background: 'transparent', color: '#3A2705', borderColor: '#8A5A05' }} onClick={onSair}>Entrar no app</button></div>
+    </div></div>;
+}
