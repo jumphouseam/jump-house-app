@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { faltam, quando } from '../lib/eventos.js';
-import { fmt } from '../lib/pontos.js';
+import { acabou, faltam, quando, useEventos } from '../lib/eventos.js';
+import { fmt, hora, useConfig } from '../lib/pontos.js';
 // Chamada de evento em tela cheia: aparece uma vez por dia, ao abrir o app, até o evento acabar.
 const CORES = ['#D9A21B', '#C48A12', '#E3B94A', '#D9A21B', '#C99524'];
 const Fogo = ({ x, y, r, c, n = 16, d = 0 }) => <g transform={`translate(${x} ${y})`}><g className="fogo" style={{ animationDelay: `${d}s` }}>{Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, l = i % 2 ? r : r * 0.74, u = [Math.cos(a), Math.sin(a)]; return <g key={i}><line x1={u[0] * l * 0.3} y1={u[1] * l * 0.3} x2={u[0] * l * 0.86} y2={u[1] * l * 0.86} stroke={c} strokeWidth="2.600" strokeLinecap="round" /><circle cx={u[0] * l} cy={u[1] * l} r="3" fill={c} /></g>; })}</g></g>;
@@ -29,4 +29,10 @@ export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
         <p style={{ margin: '16px 0 12px', fontFamily: 'Unbounded', fontWeight: 800, fontSize: 19, color: '#3A2705' }}>Chama toda a sua equipe!</p>
         <button className="btn" style={{ background: '#3A2705', color: '#FFE9AE' }} onClick={chama}>{foi ? 'CHAMAR MAIS GENTE' : 'CHAMAR A GALERA'}</button><button className="btn ghost" style={{ marginTop: 8, background: 'transparent', color: '#3A2705', borderColor: '#8A5A05' }} onClick={onSair}>Entrar no app</button></div>
     </div></div>;
+}
+// Uma vez por dia em cada aparelho, na tela inicial do jovem e no painel dos administradores.
+export function ChamadaDoDia({ link, onMsg }) {
+  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(false); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!e || viu) return null;
+  const k = `jh_chamada_${e.id}_${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' })}`; try { if (localStorage.getItem(k)) return null; } catch (x) {}
+  return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { try { localStorage.setItem(k, '1'); } catch (x) {} setViu(true); }} />;
 }

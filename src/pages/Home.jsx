@@ -1,5 +1,4 @@
-import Chamada from '../components/Chamada.jsx';
-import { acabou, useEventos } from '../lib/eventos.js';
+import { ChamadaDoDia } from '../components/Chamada.jsx';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
@@ -74,10 +73,6 @@ export default function Home() {
 
   // Se a localização falhar, a selfie fica guardada aqui e a tela pede a permissão de novo.
   const semLocal = (tipoCk, blob) => (motivo) => { setCk(null); setFalhas((n) => n + 1); setLocal((x) => ({ motivo, blob, tipo: tipoCk, vezes: (x?.vezes || 0) + 1 })); };
-  // Evento com chamada em tela cheia: uma vez por dia em cada aparelho.
-  const { list: evs } = useEventos(); const [viu, setViu] = useState(false); const cha = evs?.find((x) => x.arte === 'virada' && !acabou(x));
-  const kCha = cha && `jh_chamada_${cha.id}_${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Manaus' })}`; let jaViu = false; try { jaViu = Boolean(kCha && localStorage.getItem(kCha)); } catch (e) {}
-  const fechaCha = () => { try { localStorage.setItem(kCha, '1'); } catch (e) {} setViu(true); };
   const doCheckin = (blob) => {
     if (previa) { setCk(null); marca(); setWon(Number(vale)); setParty(true); return; }
     setCk('loc');
@@ -108,7 +103,7 @@ export default function Home() {
 
   return (
     <div className="screen">
-      {cha && !viu && !jaViu && !ck && !party && !local && !ajuda && <Chamada e={cha} pontos={pt.presenca_evento} link={link} janela={cfg?.evento?.nome === cha.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={fechaCha} onMsg={setMsg} />}
+      {!ck && !party && !local && !ajuda && <ChamadaDoDia link={link} onMsg={setMsg} />}
       {msg && <div className="toast" onClick={() => setMsg('')}>{msg}</div>}
       {party && <div className="overlay" onClick={() => setParty(false)}><Confetti /><span className="tag">Check-in feito</span><h1 className="h1 pop" style={{ fontSize: 54 }}>UHUL!</h1><span className="pop" style={{ fontFamily: 'Unbounded', fontWeight: 900, fontSize: 24, color: '#F5F04E', animationDelay: '.25s' }}>ISSO É JUMP!</span><img className="pop float" src={T.img} alt="" style={{ height: 280 }} /><div className="pop" style={{ padding: '10px 18px', borderRadius: 20, background: '#F5F04E', color: '#1A0B2E', fontFamily: 'Unbounded', fontWeight: 900, fontSize: 34, animationDelay: '.6s' }}>+{fmt(won)}</div><button className="btn" style={{ marginTop: 16 }}>BORA!</button></div>}
       {pede && <div className="overlay" role="dialog" aria-modal="true"><h2 className="h2">Selfie e localização</h2><p style={{ fontSize: 16, lineHeight: 1.5, maxWidth: 320 }}>O check-in usa uma selfie e a sua localização na hora, pra confirmar que você está no lugar. Você não autorizou isso no cadastro.</p><button className="btn" onClick={async () => { const { error } = await supabase.rpc('autorizar_checkin', { p_versao: VERSAO }); setPede(false); if (error) setMsg('Quem autoriza é o seu responsável. Fala com a liderança da Jump House.'); else { await refresh(); setCk('cam'); } }}>AUTORIZO</button><button className="btn ghost" onClick={() => setPede(false)}>Agora não</button></div>}
