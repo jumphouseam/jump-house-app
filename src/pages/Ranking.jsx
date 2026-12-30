@@ -5,10 +5,11 @@ import { useAuth } from '../lib/auth.jsx';
 import { TEAMS, TEM_MEDALHAS } from '../lib/data.js';
 import Extrato from '../components/Extrato.jsx';
 import SeloLider, { useLideres } from '../components/SeloLider.jsx';
+import Laco, { useLacos } from '../components/Laco.jsx';
 import Nav from '../components/Nav.jsx';
 export default function Ranking() {
   const { user, profile } = useAuth(); const nav = useNavigate(); const T = TEAMS[profile.team_id];
-  const [lids] = useLideres(); const [ver, setVer] = useState(null); const [tab, setTab] = useState(0); const [ind, setInd] = useState([]); const [teams, setTeams] = useState([]);
+  const [lids] = useLideres(); const [lacos] = useLacos(); const [ver, setVer] = useState(null); const [tab, setTab] = useState(0); const [ind, setInd] = useState([]); const [teams, setTeams] = useState([]);
   useEffect(() => {
     supabase.from('ranking_individual').select('*').order('total', { ascending: false }).limit(300).then(({ data }) => setInd(data || []));
     supabase.from('ranking_equipes').select('*').order('total', { ascending: false }).then(({ data }) => setTeams(data || []));
@@ -31,7 +32,7 @@ export default function Ranking() {
           <button key={r.id} onClick={() => (tab === 2 ? setVer(r) : nav(`/perfil/${r.id}`))} className="fade row" style={{ width: '100%', textAlign: 'left', color: '#FFFDF6', cursor: 'pointer', animationDelay: `${Math.min(i, 10) * 50}ms`, height: 54, borderRadius: 16, padding: '0 14px', background: mine ? '#3A3416' : '#1E0E42', border: mine ? '1px solid #F5F04E' : '1px solid rgba(200,170,255,.15)' }}>
             <b style={{ width: 26, fontFamily: 'Unbounded', color: i < 3 ? medal[i] : '#A9A38E' }}>{i + 1}</b>
             <span style={{ width: 10, height: 10, borderRadius: '50%', background: TEAMS[r.team_id]?.texto }} />
-            <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><b style={{ minWidth: 0, fontSize: 15, color: tab === 2 ? TEAMS[r.team_id]?.texto : '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.full_name || 'Sem nome'}</b>{tab !== 2 && lids.some((l) => l.id === r.id) && <SeloLider mini />}</span><span className="muted" style={{ fontSize: 12.5 }}>{tab === 2 ? r.bairro : <><b style={{ color: TEAMS[r.team_id]?.texto }}>{TEAMS[r.team_id]?.name || ''}</b> · {r.bairro || ''}</>}</span></span>
+            <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><b style={{ minWidth: 0, fontSize: 15, color: tab === 2 ? TEAMS[r.team_id]?.texto : '#FFFFFF', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.full_name || 'Sem nome'}</b>{tab !== 2 && lids.some((l) => l.id === r.id) && <SeloLider mini />}{tab !== 2 && lacos.includes(r.id) && <Laco t={20} />}</span><span className="muted" style={{ fontSize: 12.5 }}>{tab === 2 ? r.bairro : <><b style={{ color: TEAMS[r.team_id]?.texto }}>{TEAMS[r.team_id]?.name || ''}</b> · {r.bairro || ''}</>}</span></span>
             <b style={{ fontFamily: 'Unbounded', color: '#F5F04E' }}>{Number(r.total).toLocaleString('pt-BR')}</b>
           </button>); })}
         {!rows.length && <p className="muted">O ranking começa no primeiro check-in. Bora!</p>}
