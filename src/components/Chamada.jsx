@@ -33,10 +33,14 @@ export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
         <button className="btn" style={{ background: '#3A2705', color: '#FFE9AE' }} onClick={chama}>{foi ? 'CHAMAR MAIS GENTE' : 'CHAMAR A GALERA'}</button><button className="btn ghost" style={{ marginTop: 8, background: 'transparent', color: '#3A2705', borderColor: '#8A5A05' }} onClick={onSair}>Entrar no app</button></div>
     </div></div>;
 }
+// Confere a hora a cada 20 segundos e quando a pessoa volta pro app: chamada vencida sai sozinha, mesmo com o app aberto.
+function useRelogio() { const [, bate] = useState(0); useEffect(() => { const f = () => bate((n) => n + 1); const t = setInterval(f, 20000); document.addEventListener('visibilitychange', f); return () => { clearInterval(t); document.removeEventListener('visibilitychange', f); }; }, []); }
+// Com horário de check-in, a chamada sai quando o check-in fecha; sem ele, no fim do dia do evento.
+const passou = (e, cfg) => acabou(e) || (cfg?.evento?.nome === e.titulo && Date.now() > Date.parse(cfg.evento.fim));
 // Ordem: virada, promoção da inscrição, troca de equipe.
-function Depois() { const [insc, setInsc] = useState(mostraInscricao); return insc ? <ChamadaInscricao onSair={() => setInsc(false)} /> : <ChamadaTroca />; }
+function Depois() { const [insc, setInsc] = useState(mostraInscricao); return insc && mostraInscricao() ? <ChamadaInscricao onSair={() => setInsc(false)} /> : <ChamadaTroca />; }
 // Toda vez que o app abre, na tela inicial do jovem e no painel dos administradores.
 export function ChamadaDoDia({ link, onMsg }) {
-  const { list } = useEventos(); const { s: cfg, p } = useConfig(); const [viu, setViu] = useState(Boolean(vistas.virada)); const e = list?.find((x) => x.arte === 'virada' && !acabou(x)); if (!list) return null; if (!e || viu) return <Depois />;
+  const { list } = useEventos(); const { s: cfg, p } = useConfig(); useRelogio(); const [viu, setViu] = useState(Boolean(vistas.virada)); const e = list?.find((x) => x.arte === 'virada' && !passou(x, cfg)); if (!list || !cfg) return null; if (!e || viu) return <Depois />;
   return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { vistas.virada = true; setViu(true); }} />;
 }
