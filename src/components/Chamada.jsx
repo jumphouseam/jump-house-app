@@ -37,10 +37,23 @@ export default function Chamada({ e, pontos, link, janela, onSair, onMsg }) {
 function useRelogio() { const [, bate] = useState(0); useEffect(() => { const f = () => bate((n) => n + 1); const t = setInterval(f, 20000); document.addEventListener('visibilitychange', f); return () => { clearInterval(t); document.removeEventListener('visibilitychange', f); }; }, []); }
 // Com horário de check-in, a chamada sai quando o check-in fecha; sem ele, no fim do dia do evento.
 const passou = (e, cfg) => acabou(e) || (cfg?.evento?.nome === e.titulo && Date.now() > Date.parse(cfg.evento.fim));
-// Ordem: virada, promoção da inscrição, troca de equipe.
+// Ação dos brinquedos: duas artes, a do convite e a do que vale. Sai no fim do dia da entrega.
+const TELAS = [{ img: 'brinquedos1', bg: 'linear-gradient(#EB6D04 79.17%,#4A1C17 79.17%)', fim: '#4A1C17', alt: 'Deu a louca no Big Boss! Cada brinquedo funcional vale 5 pontos. Sábado, 19h30, no MIR Sede. Os pais podem e devem doar! Sem limite: quanto mais doar, mais a sua equipe pontua no Acamp.' }, { img: 'brinquedos2', bg: 'linear-gradient(#FDE54E 51.3%,#503A24 51.3%)', fim: '#503A24', alt: 'Vale 5 pontos: brinquedo inteiro, completo, limpo e seguro. Se usa pilha, vem com pilha e ligando. Não vale: brinde de festa ou chaveiro; quebrado, sujo ou faltando peça; peça solta ou arma de brinquedo.' }];
+function ChamadaBrinquedos({ e, onSair }) {
+  const [n, setN] = useState(0); const t = TELAS[n]; const claro = { background: '#FFE14D', color: '#4A1C17' }; const vazado = { marginTop: 8, background: 'transparent', color: '#FFFDF6', borderColor: '#FFE14D' };
+  return <div role="dialog" data-chamada="1" aria-modal="true" aria-label={e.titulo} style={{ position: 'fixed', inset: 0, zIndex: 70, overflowY: 'auto', background: t.fim }}>
+    <button onClick={onSair} aria-label="Fechar" style={{ position: 'fixed', top: 'calc(12px + env(safe-area-inset-top))', right: 14, width: 44, height: 44, borderRadius: '50%', border: 0, background: '#4A1C17', color: '#fff', fontSize: 22, lineHeight: 1, zIndex: 1 }}>✕</button>
+    <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: t.bg }}><img src={`img/${t.img}.webp`} alt={t.alt} width="1080" height="1920" style={{ display: 'block', height: 'auto', width: 'min(100vw, calc((100dvh - 136px - env(safe-area-inset-bottom)) * .5625))', margin: '0 auto' }} /></div>
+      <div style={{ width: '100%', maxWidth: 440, margin: 'auto auto 0', padding: '4px 18px calc(14px + env(safe-area-inset-bottom))' }}>
+        <button className="btn" style={claro} onClick={() => (n ? onSair() : setN(1))}>{n ? 'ENTRAR NO APP' : 'VER O QUE VALE'}</button><button className="btn ghost" style={vazado} onClick={() => (n ? setN(0) : onSair())}>{n ? 'Voltar' : 'Entrar no app'}</button></div></div></div>;
+}
+// Ordem: virada, brinquedos, promoção da inscrição, troca de equipe.
 function Depois() { const [insc, setInsc] = useState(mostraInscricao); return insc && mostraInscricao() ? <ChamadaInscricao onSair={() => setInsc(false)} /> : <ChamadaTroca />; }
 // Toda vez que o app abre, na tela inicial do jovem e no painel dos administradores.
 export function ChamadaDoDia({ link, onMsg }) {
-  const { list } = useEventos(); const { s: cfg, p } = useConfig(); useRelogio(); const [viu, setViu] = useState(Boolean(vistas.virada)); const e = list?.find((x) => x.arte === 'virada' && !passou(x, cfg)); if (!list || !cfg) return null; if (!e || viu) return <Depois />;
-  return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => { vistas.virada = true; setViu(true); }} />;
+  const { list } = useEventos(); const { s: cfg, p } = useConfig(); useRelogio(); const [, viu] = useState(0); if (!list || !cfg) return null;
+  const acha = (arte) => !vistas[arte] && list.find((x) => x.arte === arte && !passou(x, cfg)); const e = acha('virada'); const b = !e && acha('brinquedos'); const fecha = (arte) => { vistas[arte] = true; viu((n) => n + 1); };
+  if (b) return <ChamadaBrinquedos e={b} onSair={() => fecha('brinquedos')} />; if (!e) return <Depois />;
+  return <Chamada e={e} pontos={p.presenca_evento} link={link} onMsg={onMsg} janela={cfg?.evento?.nome === e.titulo ? `das ${hora(cfg.evento.inicio)} às ${hora(cfg.evento.fim)}` : null} onSair={() => fecha('virada')} />;
 }
