@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ADM: Futebol Solidário</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#06291b;color:#fff;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:40px;line-height:1;color:#f5c542}
+.sub{color:#b9d3c5;margin-top:6px}
+.login{margin-top:28px;display:flex;gap:8px}
+input{flex:1;font:600 17px Inter;padding:14px 16px;border-radius:12px;border:0;outline:none}
+button{font:800 15px Inter;border:0;border-radius:12px;padding:0 18px;background:#f5c542;color:#06291b;cursor:pointer;min-height:48px}
+.err{color:#ffb4b3;margin-top:10px;display:none}
+.top{display:none;margin-top:24px;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.total{font-family:Anton,Impact,sans-serif;font-size:64px;line-height:1;color:#f5c542}
+.total small{font-family:Inter;font-size:15px;color:#b9d3c5;display:block;margin-top:4px}
+.acts{display:flex;gap:8px}
+.acts button.sec{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35)}
+ul{list-style:none;margin-top:18px}
+li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;background:rgba(0,0,0,.3);border:1px solid rgba(245,197,66,.25);border-radius:14px;margin-top:8px}
+li b{display:block;font-size:16px}
+li span{color:#b9d3c5;font-size:13px}
+li a{color:#f5c542;font-weight:800;text-decoration:none;white-space:nowrap}
+.upd{color:#b9d3c5;font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Confirmados</h1>
+  <p class="sub">Futebol Solidário · sexta, 18/12, 17h · Estádio Carlos Zamith</p>
+  <form class="login" id="login">
+    <input id="senha" type="password" placeholder="Senha de ADM" autocomplete="current-password" required>
+    <button>Ver os confirmados</button>
+  </form>
+  <p class="err" id="err">Senha incorreta.</p>
+  <div class="top" id="top">
+    <div class="total"><span id="n">0</span><small>confirmados</small></div>
+    <div class="acts"><button class="sec" id="atual" type="button">Atualizar</button><button id="csv" type="button">Baixar planilha</button></div>
+  </div>
+  <ul id="lista"></ul>
+  <p class="upd" id="upd"></p>
+</div>
+<script>
+{
+const SB='https://kqwsdccxdzoitamggdbx.supabase.co',KEY='sb_publishable_fQ7D03lkMd2xb-Eo4SPJag_3MScRtdt';
+const $=i=>document.getElementById(i);
+let senha='',dados=[];
+try{senha=localStorage.getItem('fs_senha')||''}catch(_){}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hora=d=>new Date(d).toLocaleString('pt-BR',{timeZone:'America/Manaus',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function carregar(){
+  const r=await fetch(SB+'/rest/v1/rpc/lista_convocados',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({senha})});
+  if(!r.ok){$('err').style.display='block';$('login').style.display='flex';$('top').style.display='none';$('lista').innerHTML='';try{localStorage.removeItem('fs_senha')}catch(_){}return}
+  dados=await r.json();
+  try{localStorage.setItem('fs_senha',senha)}catch(_){}
+  $('err').style.display='none';$('login').style.display='none';$('top').style.display='flex';
+  $('n').textContent=dados.length;
+  $('lista').innerHTML=dados.map(d=>{const w=String(d.telefone).replace(/\D/g,'');return `<li><div><b>${esc(d.nome)}</b><span>${esc(d.telefone)} · ${esc(hora(d.criado_em))}</span></div><a href="https://wa.me/55${esc(w)}" target="_blank" rel="noopener">WhatsApp</a></li>`}).join('')||'<li><span>Ninguém confirmou ainda.</span></li>';
+  $('upd').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Manaus',hour:'2-digit',minute:'2-digit'})+' · atualiza sozinho a cada 30 segundos';
+}
+$('login').addEventListener('submit',e=>{e.preventDefault();senha=$('senha').value.trim();carregar()});
+$('atual').addEventListener('click',carregar);
+$('csv').addEventListener('click',()=>{
+  const linhas=[['Nome','WhatsApp','Confirmou em'],...dados.map(d=>[d.nome,d.telefone,hora(d.criado_em)])];
+  const csv='\ufeff'+linhas.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='convocados-futebol-solidario.csv';a.click();
+});
+setInterval(()=>{if(senha&&$('top').style.display==='flex')carregar()},30000);
+if(senha)carregar();
+}
+</script>
+</body>
+</html>

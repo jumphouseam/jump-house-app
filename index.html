@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#2A0B52" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jump House" />
+  <base href="/jump-house-app/" />
+  <script>
+    // No iPhone, o app instalado abre pelo endereço do manifest e esquece o convite. Quando há convite, o manifest nem entra.
+    (function () {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), leva = /[?&](v|c|adm|lider|boss)=|\/(c|adm|lideres|boss)(\/|$)/.test(location.search + location.pathname);
+      try { leva = leva || ['jh_cv', 'jh_convite', 'jh_adm', 'jh_vip'].some(function (k) { return localStorage.getItem(k); }); } catch (e) {}
+      if (ios && leva) return;
+      var l = document.createElement('link'); l.rel = 'manifest'; l.href = '/jump-house-app/manifest.webmanifest'; document.head.appendChild(l);
+    })();
+  </script>
+  <link rel="apple-touch-icon" href="/jump-house-app/icon-192.png" />
+  <link rel="icon" href="/jump-house-app/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Big+Shoulders+Display:wght@800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>Jump House</title>
+  <script type="module" crossorigin src="/jump-house-app/assets/index-DBeaBjij.js"></script>
+  <link rel="stylesheet" crossorigin href="/jump-house-app/assets/index-jiWODDom.css">
+</head>
+<body>
+  <div id="root"></div>
+</body>
+</html>
